@@ -4367,6 +4367,7 @@ MonoBehaviour:
   cmdTopic: /sim/episode_cmd
   statusTopic: /sim/episode_status
   statusRate: 5
+  logMaterials: 1
 --- !u!114 &118486665
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4386,7 +4387,12 @@ MonoBehaviour:
   behindDistance: 0.3
   profileStep: 0.25
   profileCount: 8
+  profileTimingLogInterval: 500
   wedgeLength: 1
+  cutAheadDistance: 0.5
+  cutTimingLogInterval: 500
+  pileFrontLength: 2
+  pileHalfWidth: 1.48
   topicName: /d37pxi_24/blade_state
   publishRate: 50
 --- !u!114 &118486666
@@ -48033,6 +48039,7 @@ GameObject:
   - component: {fileID: 1062378305}
   - component: {fileID: 1062378304}
   - component: {fileID: 118486666}
+  - component: {fileID: 1062378306}
   m_Layer: 0
   m_Name: Experiments
   m_TagString: Untagged
@@ -48105,6 +48112,29 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   machineRoot: {fileID: 488108186}
+--- !u!114 &1062378306
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1062378301}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3b6fb33263623ed47b009c428be84d4e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  terrain: {fileID: 573832392}
+  shovel: {fileID: 659973830}
+  referenceFrame: {fileID: 1892569716}
+  episodeManager: {fileID: 118486664}
+  xMin: -1
+  xMax: 17
+  yHalf: 2.5
+  step: 0.3125
+  sampleInterval: 1
+  cmdTopic: /sim/episode_cmd
+  gridTopic: /sim/height_grid
 --- !u!1 &1067374239
 GameObject:
   m_ObjectHideFlags: 0
