@@ -51,7 +51,7 @@ namespace PWRISimulator.ROS
         [SerializeField] float xMax = 17.0f;                 // 14 m 進んだ刃先の前の土の山を含める
         [SerializeField] float yHalf = 2.5f;                 // 左右の範囲 ±yHalf [m]
         [SerializeField] float step = 0.3125f;               // 格子の間隔 [m]（地形のマスと同じ）
-        [SerializeField] float sampleInterval = 1.0f;        // 記録の間隔 [s]（シミュレーション時刻）
+        [SerializeField] float sampleInterval = 0.5f;        // 記録の間隔 [s]（シミュレーション時刻）
 
         [Header("ROS")]
         [SerializeField] string cmdTopic = "/sim/episode_cmd";

@@ -48132,7 +48132,7 @@ MonoBehaviour:
   xMax: 17
   yHalf: 2.5
   step: 0.3125
-  sampleInterval: 1
+  sampleInterval: 0.5
   cmdTopic: /sim/episode_cmd
   gridTopic: /sim/height_grid
 --- !u!1 &1067374239
