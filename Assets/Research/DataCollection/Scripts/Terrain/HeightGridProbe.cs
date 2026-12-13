@@ -30,7 +30,7 @@ namespace PWRISimulator.ROS
     ///   {"request_id": …, "episode_name": …, "final": false, "header": "sim_time,…", "rows": "…\n…\n"}
     ///   final が true のメッセージが、そのエピソードの最後の記録。
     ///
-    /// 記録の開始：SimEpisodeManager の phase が "lowering" になり、そのエピソードの setup 指令の record_height_grid が true のとき。
+    /// 記録の開始：SimEpisodeManager の phase が "lowering"（または "running"。T65）になり、そのエピソードの setup 指令の record_height_grid が true のとき。
     ///             このときの格子を最初の記録（開始時）として送る。
     /// 記録の間隔：sampleInterval 秒（シミュレーション時刻）ごと。
     /// 記録の終了：phase が "done"（または "idle"）になった時点で、最後の記録を final として送る。
@@ -128,7 +128,9 @@ namespace PWRISimulator.ROS
 
             if (!recording)
             {
-                if (pendingRecord && st.phase == "lowering" && st.request_id == pendingRequest && doneRequest != pendingRequest)
+                // T65：ROS 側が lowering を一瞬で終えると物理のステップが "lowering" を見ないことがあるので、"running" からも始める
+                if (pendingRecord && (st.phase == "lowering" || st.phase == "running")
+                    && st.request_id == pendingRequest && doneRequest != pendingRequest)
                 {
                     recording = true;
                     snapshots = 0;

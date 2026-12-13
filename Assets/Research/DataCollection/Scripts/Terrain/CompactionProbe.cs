@@ -30,7 +30,9 @@ namespace PWRISimulator.ROS
     /// 列の名前は「track_L-0.16」のように、履帯の中心線からのマスの中心の横の位置（左方が正）[m] を付ける。
     /// 機体の中心（center）と対照（control）は1列だけ記録する。
     ///
-    /// 記録の開始：SimEpisodeManager の phase が "lowering" になり、record_compaction が true のとき。
+    /// 記録の開始：SimEpisodeManager の phase が "lowering"（または "running"）になり、record_compaction が true のとき。
+    ///             ROS 側が lowering を一瞬で終えると物理のステップが "lowering" を見ないことがあるので、
+    ///             "running" からも始める（T65）。このシーンで一度記録を終えたら（finished）始め直さない。
     ///             このときの referenceFrame の位置と向きを、列の座標の原点と前方向にする。
     ///             referenceFrame には、走行とともに動く剛体のオブジェクト（body_link など）を設定する。
     /// 記録の終了：phase が "done"（または "idle"）になった時点で、最後の記録を final として送る。
@@ -112,7 +114,7 @@ namespace PWRISimulator.ROS
 
             if (!recording)
             {
-                if (st.phase == "lowering" && st.record_compaction)
+                if ((st.phase == "lowering" || st.phase == "running") && st.record_compaction)   // T65：running からも始める
                     Begin(st.episode_name, st.request_id);
                 return;
             }
