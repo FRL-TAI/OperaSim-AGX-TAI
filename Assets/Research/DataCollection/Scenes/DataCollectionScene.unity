@@ -26378,20 +26378,20 @@ MonoBehaviour:
   m_topEdge:
     m_start:
       m_parent: {fileID: 633771106}
-      m_localPosition: {x: 1.48, y: 0.22, z: 0.029999975}
+      m_localPosition: {x: 1.48, y: 0.23, z: 0.02}
       m_localRotation: {x: 0.00000008846148, y: 0.7071068, z: 0.000000025285818, w: 0.7071068}
     m_end:
       m_parent: {fileID: 633771106}
-      m_localPosition: {x: -1.4799995, y: 0.22, z: 0.029999975}
+      m_localPosition: {x: -1.48, y: 0.23, z: 0.02}
       m_localRotation: {x: -0.7071068, y: -0.000000025285818, z: 0.7071068, w: 0.00000008846148}
   m_cuttingEdge:
     m_start:
       m_parent: {fileID: 1708313547}
-      m_localPosition: {x: 1.48, y: -0.25000012, z: 0.030000195}
+      m_localPosition: {x: 1.6, y: -0.07, z: 0.02}
       m_localRotation: {x: 0.5, y: 0.5, z: 0.49999994, w: 0.5}
     m_end:
       m_parent: {fileID: 1708313547}
-      m_localPosition: {x: -1.4799995, y: -0.25000012, z: 0.030000195}
+      m_localPosition: {x: -1.6, y: -0.07, z: 0.02}
       m_localRotation: {x: -0.5, y: -0.49999994, z: 0.5, w: 0.5}
   m_hasTeeth: 1
   m_cuttingDirection:
@@ -26406,11 +26406,11 @@ MonoBehaviour:
   m_toothDirection:
     m_start:
       m_parent: {fileID: 1708313547}
-      m_localPosition: {x: 1.48, y: -0.25000006, z: -0.029999912}
+      m_localPosition: {x: 1.6, y: -0.07, z: -0.029999912}
       m_localRotation: {x: 0.7071068, y: 0.7071068, z: 0.00000031992667, w: -0.00000031992667}
     m_end:
       m_parent: {fileID: 1708313547}
-      m_localPosition: {x: 1.48, y: -0.25000146, z: 0.9700007}
+      m_localPosition: {x: 1.6, y: -0.07, z: 0.9700007}
       m_localRotation: {x: 0.7071068, y: 0.7071068, z: 0.0000003285351, w: -0.0000003285351}
   m_settings: {fileID: 0}
 --- !u!114 &659973831
