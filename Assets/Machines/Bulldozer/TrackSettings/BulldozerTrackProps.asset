@@ -16,9 +16,9 @@ MonoBehaviour:
   m_hingeComplianceRotational: {x: 8e-10, y: 8e-10}
   m_hingeDampingRotational: {x: 0.04, y: 0.04}
   <FullDoF>k__BackingField: 1
-  m_hingeStiffnessTranslational: {x: 235536000, y: 235536000, z: 235536000}
+  m_hingeStiffnessTranslational: {x: 11000000000, y: 11000000000, z: 11000000000}
   m_hingeAttenuationTranslational: {x: 2, y: 2, z: 2}
-  m_hingeStiffnessRotational: {x: 235536000, y: 235536000, z: 100}
+  m_hingeStiffnessRotational: {x: 11000000000, y: 11000000000, z: 50}
   m_hingeAttenuationRotational: {x: 2, y: 2, z: 2}
   m_hingeRangeEnabled: 1
   m_hingeRangeRange:
