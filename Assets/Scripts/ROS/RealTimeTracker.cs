@@ -88,6 +88,7 @@ namespace PWRISimulator.ROS
 
         double skippedGameTime = 0.0; // パフォーマンスなどのせいでUnityがカットしたGameTime（とFixedTime）。 
         double skippedGameTimePrev = 0.0;
+        int framesSinceStart = 0; // このコンポーネントの LateUpdate が呼ばれた回数（T82b）
 
         bool resyncRequested = true;  // unscaledTimeCorrectionをまた計算して更新したいかどうか
         double unscaledTimeCorrection = 0.0; //　Time.unscaledTimeとrealTimeWatchの差
@@ -149,14 +150,24 @@ namespace PWRISimulator.ROS
 
             // 第一Frameに、リアルタイムと比べてunscaledTimeがおかしく増えてくるので使えない。Frame２からリアルタイムと同じ
             // ように増えるので、Frame2からunscaledTimeとtimeを比べてskippedGameTimeを計算できる。
-            if (Time.frameCount >= 2)
+            // Time.frameCount は Play の開始から数えるので、シーンの読み込み直しで作り直された後は最初のフレームから 2 以上になる。
+            // このコンポーネントが動き始めてからのフレームで数える（T82b。最初の読み込みでは前と同じ）
+            framesSinceStart++;
+            if (framesSinceStart >= 2)
             {
                 // 第一FrameにunscaledTimeがおかしく増えてくたので、Frame2にunscaledTimeとリアルタイムの差を保存して、これから
                 // unscaledTimeとtimeを比べるのにその差を含む。
-                if (resyncRequested)
+                // 読み込み直しの直後は、読み込みで止まったフレームの次に GameTime が実時間より数 ms 多く進むことがある。
+                // 動き始めてから 5 フレームまでは基準を取り直し続ける（T82b）
+                if (resyncRequested || framesSinceStart <= 5)
                 {
                     unscaledTimeCorrection = Time.unscaledTimeAsDouble - RealTimeAtStartOfFrame;
                     resyncRequested = false;
+                    skippedGameTime = (Time.unscaledTimeAsDouble - unscaledTimeCorrection) - Time.timeAsDouble;
+                    // シーンの読み込み直しで作り直されると、RealTime は 0 から、GameTime は続きから数えるので、
+                    // 最初の値は大きな負になる。これは基準の取り直しで、カットされた時間の変化ではないので、
+                    // 前の値もそろえて「減った」と報告しない（T82b。ConvertUnityTimeToRealTime の値は変わらない）
+                    skippedGameTimePrev = skippedGameTime;
                 }
                 skippedGameTime = (Time.unscaledTimeAsDouble - unscaledTimeCorrection) - Time.timeAsDouble;
             }

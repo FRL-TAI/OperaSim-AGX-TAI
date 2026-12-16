@@ -21,6 +21,10 @@ namespace PWRISimulator.ROS
     {
         static float reloadStartedAt = -1f;   // 読み込み直しを始めた実時間 [s]
         static int reloadCount = 0;            // Play 開始からの読み込み直しの回数
+        // AGXUnity の DeformableTerrainShovel は、Settings が未設定だと初期化のたびに "[Temporary]Shovel Settings" を
+        // ScriptAsset.Create で作り、破棄しない（読み込み直しのたびに 1 個ずつ残る。T82b）。読み込み直しの後に破棄する
+        const string TempShovelSettingsName = "[Temporary]Shovel Settings";
+        static readonly System.Collections.Generic.List<Object> pendingDestroy = new System.Collections.Generic.List<Object>();
 
         public static int ReloadCount => reloadCount;
 
@@ -33,6 +37,10 @@ namespace PWRISimulator.ROS
                 Debug.Log($"SceneReloader: 読み込み直しが完了しました（{reloadCount} 回目、{elapsed:F2} 秒）");
                 reloadStartedAt = -1f;
             }
+            // 前のシーンの Shovel が作った一時的な設定を破棄する（前のシーンの Shovel はもう破棄されている）
+            foreach (var o in pendingDestroy)
+                if (o != null) Destroy(o);
+            pendingDestroy.Clear();
         }
 
         [ContextMenu("Reload Scene")]
@@ -49,6 +57,7 @@ namespace PWRISimulator.ROS
                 Debug.LogWarning("SceneReloader: 読み込み直しの途中なので無視します");
                 return;
             }
+            ReloadDiagnostics.MeasureBeforeReload();   // メモリとオブジェクトの数（T82b）
             reloadStartedAt = Time.realtimeSinceStartup;
             reloadCount++;
 
@@ -62,6 +71,9 @@ namespace PWRISimulator.ROS
             foreach (var ros in Object.FindObjectsOfType<ROSConnection>())
                 ros.Disconnect();
             ClearHudHeaders();
+            foreach (var shovel in Object.FindObjectsOfType<AGXUnity.Model.DeformableTerrainShovel>(true))
+                if (shovel.Settings != null && shovel.Settings.name == TempShovelSettingsName)
+                    pendingDestroy.Add(shovel.Settings);
 
             if (scene.buildIndex >= 0)
             {

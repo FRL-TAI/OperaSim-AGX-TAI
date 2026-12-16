@@ -79,10 +79,8 @@ namespace PWRISimulator.ROS
                 if (shovel != null && shovel.Native != null)
                 {
                     Dump(Line, "terrain.getShovelAggregateContactMaterial", TryCall(native, "getShovelAggregateContactMaterial", shovel.Native));
-                    var tc = TryCall(native, "getToolCollection", shovel.Native);
-                    var dc = TryCall(tc, "getDeformController");
-                    Dump(Line, "deformController.getAggregateTerrainContactMaterial", TryCall(dc, "getAggregateTerrainContactMaterial"));
-                    Dump(Line, "deformController.getAggregateShovelContactMaterial", TryCall(dc, "getAggregateShovelContactMaterial"));
+                    // TerrainToolCollection（getToolCollection・getDeformController）は 2.42 で非推奨になり、呼ぶと警告が出る。
+                    // 2.42 では deformController の接触材料も null（n/a）だったので読まない（T82b）
                     foreach (var bm in bladeMats)
                         Dump(Line, $"terrain.getContactMaterial({bm.getName()})", TryCall(native, "getContactMaterial", bm));
                     Dump(Line, "shovel.excavationSettings(PRIMARY)", TryCall(shovel.Native, "getExcavationSettings", EnumValue(shovel.Native, "getExcavationSettings", "PRIMARY")));
