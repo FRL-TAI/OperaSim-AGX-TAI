@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 453132461}
-  m_IndirectSpecularColor: {r: 0.5059164, g: 0.5240983, b: 0.53696805, a: 1}
+  m_IndirectSpecularColor: {r: 0, g: 0, b: 0, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -33215,17 +33215,42 @@ MonoBehaviour:
   m_drawGizmosEnable: 1
   m_connectedFrameNativeSyncEnabled: 0
   m_elementaryConstraintsNew:
-  - rid: 5174317484449726524
-  - rid: 5174317484449726525
-  - rid: 5174317484449726526
-  - rid: 5174317484449726527
-  - rid: 5174317484449726528
-  - rid: 5174317484449726529
-  - rid: 5174317484449726530
+  - rid: 5174317485500137472
+  - rid: 5174317485500137473
+  - rid: 5174317485500137474
+  - rid: 5174317485500137475
+  - rid: 5174317485500137476
+  - rid: 5174317485500137477
+  - rid: 5174317485500137478
+  - rid: 5174317485500137479
   references:
     version: 2
     RefIds:
-    - rid: 5174317484449726524
+    - rid: 5174317485500137472
+      type: {class: ElementaryConstraint, ns: AGXUnity, asm: AGXUnity}
+      data:
+        <NativeName>k__BackingField: SR
+        m_enable: 1
+        <RowData>k__BackingField:
+        - m_row: 0
+          m_compliance: 0.00000001
+          m_damping: 0.040000003
+          m_forceRange:
+            Min: -Infinity
+            Max: Infinity
+        - m_row: 1
+          m_compliance: 0.00000001
+          m_damping: 0.040000003
+          m_forceRange:
+            Min: -Infinity
+            Max: Infinity
+        - m_row: 2
+          m_compliance: 0.00000001
+          m_damping: 0.040000003
+          m_forceRange:
+            Min: -Infinity
+            Max: Infinity
+    - rid: 5174317485500137473
       type: {class: ElementaryConstraint, ns: AGXUnity, asm: AGXUnity}
       data:
         <NativeName>k__BackingField: CL
@@ -33237,11 +33262,11 @@ MonoBehaviour:
           m_forceRange:
             Min: 0
             Max: Infinity
-    - rid: 5174317484449726525
-      type: {class: ElementaryConstraint, ns: AGXUnity, asm: AGXUnity}
+    - rid: 5174317485500137474
+      type: {class: FrictionController, ns: AGXUnity, asm: AGXUnity}
       data:
         <NativeName>k__BackingField: FU
-        m_enable: 1
+        m_enable: 0
         <RowData>k__BackingField:
         - m_row: 0
           m_compliance: 0.00000001
@@ -33249,23 +33274,30 @@ MonoBehaviour:
           m_forceRange:
             Min: -Infinity
             Max: Infinity
-    - rid: 5174317484449726526
-      type: {class: RangeController, ns: AGXUnity, asm: AGXUnity}
+        m_frictionCoefficient: 0.41666666
+        m_nonLinearDirectSolveEnabled: 0
+        m_minimumStaticFrictionForceRange:
+          Min: -0
+          Max: 0
+    - rid: 5174317485500137475
+      type: {class: FrictionController, ns: AGXUnity, asm: AGXUnity}
       data:
         <NativeName>k__BackingField: FV
         m_enable: 0
         <RowData>k__BackingField:
         - m_row: 0
-          m_compliance: 1e-10
+          m_compliance: 0.00000001
           m_damping: 0.040000003
           m_forceRange:
             Min: -Infinity
             Max: Infinity
-        m_range:
-          Min: -Infinity
-          Max: Infinity
-    - rid: 5174317484449726527
-      type: {class: TargetSpeedController, ns: AGXUnity, asm: AGXUnity}
+        m_frictionCoefficient: 0.41666666
+        m_nonLinearDirectSolveEnabled: 0
+        m_minimumStaticFrictionForceRange:
+          Min: -0
+          Max: 0
+    - rid: 5174317485500137476
+      type: {class: FrictionController, ns: AGXUnity, asm: AGXUnity}
       data:
         <NativeName>k__BackingField: FN
         m_enable: 0
@@ -33276,10 +33308,13 @@ MonoBehaviour:
           m_forceRange:
             Min: -Infinity
             Max: Infinity
-        m_speed: 0
-        m_lockAtZeroSpeed: 0
-    - rid: 5174317484449726528
-      type: {class: LockController, ns: AGXUnity, asm: AGXUnity}
+        m_frictionCoefficient: 0.41666666
+        m_nonLinearDirectSolveEnabled: 0
+        m_minimumStaticFrictionForceRange:
+          Min: -0
+          Max: 0
+    - rid: 5174317485500137477
+      type: {class: FrictionController, ns: AGXUnity, asm: AGXUnity}
       data:
         <NativeName>k__BackingField: CLF
         m_enable: 0
@@ -33290,9 +33325,13 @@ MonoBehaviour:
           m_forceRange:
             Min: -Infinity
             Max: Infinity
-        m_position: 0
-    - rid: 5174317484449726529
-      type: {class: ElectricMotorController, ns: AGXUnity, asm: AGXUnity}
+        m_frictionCoefficient: 0.41666666
+        m_nonLinearDirectSolveEnabled: 0
+        m_minimumStaticFrictionForceRange:
+          Min: -0
+          Max: 0
+    - rid: 5174317485500137478
+      type: {class: FrictionController, ns: AGXUnity, asm: AGXUnity}
       data:
         <NativeName>k__BackingField: CLFR
         m_enable: 0
@@ -33303,14 +33342,16 @@ MonoBehaviour:
           m_forceRange:
             Min: -Infinity
             Max: Infinity
-        m_voltage: 0
-        m_armatureResistance: 0
-        m_torqueConstant: 0
-    - rid: 5174317484449726530
-      type: {class: FrictionController, ns: AGXUnity, asm: AGXUnity}
+        m_frictionCoefficient: 0.41666666
+        m_nonLinearDirectSolveEnabled: 0
+        m_minimumStaticFrictionForceRange:
+          Min: -0
+          Max: 0
+    - rid: 5174317485500137479
+      type: {class: ElementaryConstraint, ns: AGXUnity, asm: AGXUnity}
       data:
         <NativeName>k__BackingField: TR
-        m_enable: 1
+        m_enable: 0
         <RowData>k__BackingField:
         - m_row: 0
           m_compliance: 0.00000001
@@ -33318,11 +33359,6 @@ MonoBehaviour:
           m_forceRange:
             Min: 0
             Max: Infinity
-        m_frictionCoefficient: 0.4167
-        m_nonLinearDirectSolveEnabled: 0
-        m_minimumStaticFrictionForceRange:
-          Min: -0
-          Max: 0
 --- !u!1 &820208728
 GameObject:
   m_ObjectHideFlags: 0
@@ -316682,17 +316718,42 @@ MonoBehaviour:
   m_drawGizmosEnable: 1
   m_connectedFrameNativeSyncEnabled: 0
   m_elementaryConstraintsNew:
-  - rid: 5174317484449726548
-  - rid: 5174317484449726549
-  - rid: 5174317484449726550
-  - rid: 5174317484449726551
-  - rid: 5174317484449726552
-  - rid: 5174317484449726553
-  - rid: 5174317484449726554
+  - rid: 5174317485500137480
+  - rid: 5174317485500137481
+  - rid: 5174317485500137482
+  - rid: 5174317485500137483
+  - rid: 5174317485500137484
+  - rid: 5174317485500137485
+  - rid: 5174317485500137486
+  - rid: 5174317485500137487
   references:
     version: 2
     RefIds:
-    - rid: 5174317484449726548
+    - rid: 5174317485500137480
+      type: {class: ElementaryConstraint, ns: AGXUnity, asm: AGXUnity}
+      data:
+        <NativeName>k__BackingField: SR
+        m_enable: 1
+        <RowData>k__BackingField:
+        - m_row: 0
+          m_compliance: 0.00000001
+          m_damping: 0.040000003
+          m_forceRange:
+            Min: -Infinity
+            Max: Infinity
+        - m_row: 1
+          m_compliance: 0.00000001
+          m_damping: 0.040000003
+          m_forceRange:
+            Min: -Infinity
+            Max: Infinity
+        - m_row: 2
+          m_compliance: 0.00000001
+          m_damping: 0.040000003
+          m_forceRange:
+            Min: -Infinity
+            Max: Infinity
+    - rid: 5174317485500137481
       type: {class: ElementaryConstraint, ns: AGXUnity, asm: AGXUnity}
       data:
         <NativeName>k__BackingField: CL
@@ -316704,11 +316765,11 @@ MonoBehaviour:
           m_forceRange:
             Min: 0
             Max: Infinity
-    - rid: 5174317484449726549
-      type: {class: ElementaryConstraint, ns: AGXUnity, asm: AGXUnity}
+    - rid: 5174317485500137482
+      type: {class: FrictionController, ns: AGXUnity, asm: AGXUnity}
       data:
         <NativeName>k__BackingField: FU
-        m_enable: 1
+        m_enable: 0
         <RowData>k__BackingField:
         - m_row: 0
           m_compliance: 0.00000001
@@ -316716,23 +316777,30 @@ MonoBehaviour:
           m_forceRange:
             Min: -Infinity
             Max: Infinity
-    - rid: 5174317484449726550
-      type: {class: RangeController, ns: AGXUnity, asm: AGXUnity}
+        m_frictionCoefficient: 0.41666666
+        m_nonLinearDirectSolveEnabled: 0
+        m_minimumStaticFrictionForceRange:
+          Min: -0
+          Max: 0
+    - rid: 5174317485500137483
+      type: {class: FrictionController, ns: AGXUnity, asm: AGXUnity}
       data:
         <NativeName>k__BackingField: FV
         m_enable: 0
         <RowData>k__BackingField:
         - m_row: 0
-          m_compliance: 1e-10
+          m_compliance: 0.00000001
           m_damping: 0.040000003
           m_forceRange:
             Min: -Infinity
             Max: Infinity
-        m_range:
-          Min: -Infinity
-          Max: Infinity
-    - rid: 5174317484449726551
-      type: {class: TargetSpeedController, ns: AGXUnity, asm: AGXUnity}
+        m_frictionCoefficient: 0.41666666
+        m_nonLinearDirectSolveEnabled: 0
+        m_minimumStaticFrictionForceRange:
+          Min: -0
+          Max: 0
+    - rid: 5174317485500137484
+      type: {class: FrictionController, ns: AGXUnity, asm: AGXUnity}
       data:
         <NativeName>k__BackingField: FN
         m_enable: 0
@@ -316743,10 +316811,13 @@ MonoBehaviour:
           m_forceRange:
             Min: -Infinity
             Max: Infinity
-        m_speed: 0
-        m_lockAtZeroSpeed: 0
-    - rid: 5174317484449726552
-      type: {class: LockController, ns: AGXUnity, asm: AGXUnity}
+        m_frictionCoefficient: 0.41666666
+        m_nonLinearDirectSolveEnabled: 0
+        m_minimumStaticFrictionForceRange:
+          Min: -0
+          Max: 0
+    - rid: 5174317485500137485
+      type: {class: FrictionController, ns: AGXUnity, asm: AGXUnity}
       data:
         <NativeName>k__BackingField: CLF
         m_enable: 0
@@ -316757,9 +316828,13 @@ MonoBehaviour:
           m_forceRange:
             Min: -Infinity
             Max: Infinity
-        m_position: 0
-    - rid: 5174317484449726553
-      type: {class: ElectricMotorController, ns: AGXUnity, asm: AGXUnity}
+        m_frictionCoefficient: 0.41666666
+        m_nonLinearDirectSolveEnabled: 0
+        m_minimumStaticFrictionForceRange:
+          Min: -0
+          Max: 0
+    - rid: 5174317485500137486
+      type: {class: FrictionController, ns: AGXUnity, asm: AGXUnity}
       data:
         <NativeName>k__BackingField: CLFR
         m_enable: 0
@@ -316770,14 +316845,16 @@ MonoBehaviour:
           m_forceRange:
             Min: -Infinity
             Max: Infinity
-        m_voltage: 0
-        m_armatureResistance: 0
-        m_torqueConstant: 0
-    - rid: 5174317484449726554
-      type: {class: FrictionController, ns: AGXUnity, asm: AGXUnity}
+        m_frictionCoefficient: 0.41666666
+        m_nonLinearDirectSolveEnabled: 0
+        m_minimumStaticFrictionForceRange:
+          Min: -0
+          Max: 0
+    - rid: 5174317485500137487
+      type: {class: ElementaryConstraint, ns: AGXUnity, asm: AGXUnity}
       data:
         <NativeName>k__BackingField: TR
-        m_enable: 1
+        m_enable: 0
         <RowData>k__BackingField:
         - m_row: 0
           m_compliance: 0.00000001
@@ -316785,11 +316862,6 @@ MonoBehaviour:
           m_forceRange:
             Min: 0
             Max: Infinity
-        m_frictionCoefficient: 0.4167
-        m_nonLinearDirectSolveEnabled: 0
-        m_minimumStaticFrictionForceRange:
-          Min: -0
-          Max: 0
 --- !u!1 &1996419744
 GameObject:
   m_ObjectHideFlags: 0
