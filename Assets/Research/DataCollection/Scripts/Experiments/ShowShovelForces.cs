@@ -10,5 +10,9 @@ public class ShowShovelForces : MonoBehaviour
     [SerializeField] DeformableTerrain terrain;
 
     [ContextMenu("Toggle Shovel Forces")]
-    void Toggle() { terrain.TempDisplayShovelForces = !terrain.TempDisplayShovelForces; }
+    void Toggle()
+    {
+        // AGXUnity 5.6.1 では DeformableTerrain.TempDisplayShovelForces がなくなった。
+        Debug.LogWarning("ShowShovelForces: AGXUnity 5.6.1 には Shovel forces ウィンドウがないため、何もしない。", this);
+    }
 }

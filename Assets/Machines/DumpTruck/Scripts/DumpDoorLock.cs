@@ -46,7 +46,8 @@ namespace PWRISimulator
 
         void SetLock(bool lockEnabled)
         {
-            if (backDoorJoint.GetInitialized<LockController>() == null)
+            // AGXUnity 5.2.0 以降、LockController は ScriptAsset ではなく Constraint の中の要素になった。
+            if (backDoorJoint == null)
                 return;
 
             if (lockEnabled == backDoorJoint.Enable)
@@ -58,7 +59,7 @@ namespace PWRISimulator
             if (printToConsole)
             {
                 string lockedMsg = lockEnabled ? "Locked" : "Unlocked";
-                Debug.Log($"{name} : {lockedMsg} door ({backDoorJoint.name})");
+                Debug.Log($"{name} : {lockedMsg} door ({backDoorJoint.NativeName})");
             }
 
             // InspectorのGUIから設定したEventを呼び出す

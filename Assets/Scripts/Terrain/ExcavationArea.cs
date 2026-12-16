@@ -18,12 +18,18 @@ namespace PWRISimulator
             if (deformableTerrain == null)
                 deformableTerrain = GetComponent<DeformableTerrain>();
             
-            for (int i = 0; i < deformableTerrain.Shovels.Length; i++)
+            // AGXUnity 5.3.0 以降、Shovel は地形に登録せずシミュレーション全体に足されるため、
+            // DeformableTerrain.Shovels はなくなった。シーンの有効な Shovel を探して同じ設定をする。
+            var shovels = FindObjectsOfType<DeformableTerrainShovel>();
+            for (int i = 0; i < shovels.Length; i++)
             {
+                var shovel = shovels[i].isActiveAndEnabled ? shovels[i].GetInitialized<DeformableTerrainShovel>() : null;
+                if (shovel == null || shovel.Native == null)
+                    continue;
                 // 左右側面と背面を削減
-                deformableTerrain.Shovels[i].Native.getExcavationSettings(agxTerrain.Shovel.ExcavationMode.DEFORM_RIGHT).setEnable(false);
-                deformableTerrain.Shovels[i].Native.getExcavationSettings(agxTerrain.Shovel.ExcavationMode.DEFORM_LEFT).setEnable(false);
-                deformableTerrain.Shovels[i].Native.getExcavationSettings(agxTerrain.Shovel.ExcavationMode.DEFORM_BACK).setEnable(false);
+                shovel.Native.getExcavationSettings(agxTerrain.Shovel.ExcavationMode.DEFORM_RIGHT).setEnable(false);
+                shovel.Native.getExcavationSettings(agxTerrain.Shovel.ExcavationMode.DEFORM_LEFT).setEnable(false);
+                shovel.Native.getExcavationSettings(agxTerrain.Shovel.ExcavationMode.DEFORM_BACK).setEnable(false);
             }
 
             return base.Initialize();

@@ -87,10 +87,11 @@ namespace PWRISimulator
             if (shape.GetInitialized<Shape>() == null)
                 return false;
 
-            bool success = true;
-            terrain.Native.removeNoMergeZoneToGeometry(shape.NativeGeometry);
-            if(!remove)
-                success = terrain.Native.addNoMergeZoneToGeometry(shape.NativeGeometry, extensionDistance);
+            // AGX 2.42 では removeNoMergeZoneToGeometry がなくなり、addNoMergeZoneToGeometry の引数が
+            // (Geometry, BoundingAABB, AffineMatrix4x4) に変わった。このコンポーネントはどのシーン・プレハブでも
+            // 使っていないので、新しい API には合わせず、何もしないで警告だけ出す。
+            Debug.LogWarning($"{name} : TerrainNoMergeZone is not supported with AGX 2.42 (no-op).");
+            bool success = false;
 
             if (!success)
                 Debug.LogWarning($"{name} : Failed to " + (remove ? "remove" : "add") + $" shape \"{shape.name}\" " +
