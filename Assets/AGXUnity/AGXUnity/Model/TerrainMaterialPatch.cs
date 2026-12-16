@@ -38,7 +38,11 @@ namespace AGXUnity.Model
           return;
         }
 
-        if ( (bool)ParentTerrain?.ReplaceTerrainMaterial( m_terrainMaterial, value ) )
+        if ( m_terrainMaterial == null ) {
+          ParentTerrain?.AddTerrainMaterial( value );
+          m_terrainMaterial = value;
+        }
+        else if ( (bool)ParentTerrain?.ReplaceTerrainMaterial( m_terrainMaterial, value ) )
           m_terrainMaterial = value;
       }
     }
@@ -51,7 +55,8 @@ namespace AGXUnity.Model
     public void AddShape( Shape shape )
     {
       shape.enabled &= !DisableShapes;
-      shape.Visual.GetComponent<MeshRenderer>().enabled &= !DisableVisuals;
+      if ( shape.Visual != null )
+        shape.Visual.GetComponent<MeshRenderer>().enabled &= !DisableVisuals;
       ParentTerrain?.AddTerrainMaterial( m_terrainMaterial, shape.GetInitialized<Shape>() );
     }
 
@@ -134,14 +139,15 @@ namespace AGXUnity.Model
         if ( s_replaceMat == null || !s_replaceMat.SupportsPipeline( RenderingUtils.DetectPipeline() ) ) {
           s_replaceMat = RenderingUtils.CreateDefaultMaterial();
           s_replaceMat.name = "Terrain Patch Default Material";
-          s_replaceMat.hideFlags = HideFlags.NotEditable; 
+          s_replaceMat.hideFlags = HideFlags.NotEditable;
           RenderingUtils.SetSmoothness( s_replaceMat, 0.0f );
           RenderingUtils.SetTransparencyEnabled( s_replaceMat, true );
           RenderingUtils.SetColor( s_replaceMat, new Color( 0.0f, 1.0f, 0.0f, 0.3f ) );
+          RenderingUtils.SetShadowcastingEnabled( s_replaceMat, false );
         }
         foreach ( var visual in gameObject.GetComponentsInChildren<ShapeVisual>() )
           visual.SetMaterial( s_replaceMat );
       }
     }
   }
-} 
+}

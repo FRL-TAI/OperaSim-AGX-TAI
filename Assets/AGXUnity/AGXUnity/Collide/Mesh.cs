@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
-using CreateOptions = agxCollide.Trimesh.TrimeshOptionsFlags;
 using Random = UnityEngine.Random;
 
 namespace AGXUnity.Collide
@@ -255,7 +254,7 @@ namespace AGXUnity.Collide
 
         geometry.add( new agxCollide.Trimesh( merger.Vertices,
                                               merger.Indices,
-                                              gameObject.name),
+                                              gameObject.name ),
                       GetNativeGeometryOffset() );
       }
 
@@ -322,7 +321,11 @@ namespace AGXUnity.Collide
         var renderColors = new List<Color>();
 
         var prevState = Random.state;
+#if UNITY_6000_3_OR_NEWER
+        Random.InitState( GetEntityId().GetHashCode() );
+#else
         Random.InitState( GetInstanceID() );
+#endif
         foreach ( var collisionMesh in PrecomputedCollisionMeshes ) {
           var meshes = collisionMesh.CreateRenderMeshes( transform );
           renderMeshes.AddRange( meshes );

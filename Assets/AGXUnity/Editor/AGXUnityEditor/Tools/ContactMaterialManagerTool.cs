@@ -1,14 +1,13 @@
-﻿using System;
-using UnityEngine;
+﻿using AGXUnity;
+using System;
 using UnityEditor;
-using AGXUnity;
-
-using GUI    = AGXUnity.Utils.GUI;
+using UnityEngine;
+using GUI = AGXUnity.Utils.GUI;
 using Object = UnityEngine.Object;
 
 namespace AGXUnityEditor.Tools
 {
-  [CustomTool( typeof ( ContactMaterialManager ) )]
+  [CustomTool( typeof( ContactMaterialManager ) )]
   public class ContactMaterialManagerTool : CustomTargetTool
   {
     public static readonly string Identifier = "Contact Materials";
@@ -46,8 +45,7 @@ namespace AGXUnityEditor.Tools
 
     private Action<ContactMaterial, int> PreContactMaterialEditor( ContactMaterialEntry[] entries )
     {
-      return ( cm, index ) =>
-      {
+      return ( cm, index ) => {
         using ( InspectorGUI.IndentScope.Single ) {
           entries[ index ].IsOriented = InspectorGUI.Toggle( GUI.MakeLabel( "Is Oriented",
                                                                             false,
@@ -55,15 +53,23 @@ namespace AGXUnityEditor.Tools
                                                              entries[ index ].IsOriented );
           if ( entries[ index ].IsOriented ) {
             using ( InspectorGUI.IndentScope.Single ) {
-              entries[ index ].ReferenceObject = (GameObject)EditorGUILayout.ObjectField( GUI.MakeLabel( "Reference Object" ),
-                                                                                          entries[ index ].ReferenceObject,
-                                                                                          typeof( GameObject ),
-                                                                                          true );
-              entries[ index ].PrimaryDirection = (FrictionModel.PrimaryDirection)EditorGUILayout.EnumPopup( GUI.MakeLabel( "Primary Direction",
-                                                                                                                            false,
-                                                                                                                            "Primary direction in object local frame." ),
-                                                                                                             entries[ index ].PrimaryDirection,
-                                                                                                             InspectorEditor.Skin.Popup );
+              if ( entries[ index ].ContactMaterial.FrictionModel != null && entries[ index ].ContactMaterial.FrictionModel.TrackFrictionModel ) {
+                EditorGUILayout.HelpBox( "Contact Materials with a Track friction model cannot be oriented. " +
+                                         "These models automatically construct the friction frame from the tracks. " +
+                                         "This option will be ignored",
+                                         MessageType.Warning );
+              }
+              else {
+                entries[ index ].ReferenceObject = (GameObject)EditorGUILayout.ObjectField( GUI.MakeLabel( "Reference Object" ),
+                                                                                            entries[ index ].ReferenceObject,
+                                                                                            typeof( GameObject ),
+                                                                                            true );
+                entries[ index ].PrimaryDirection = (FrictionModel.PrimaryDirection)EditorGUILayout.EnumPopup( GUI.MakeLabel( "Primary Direction",
+                                                                                                                              false,
+                                                                                                                              "Primary direction in object local frame." ),
+                                                                                                               entries[ index ].PrimaryDirection,
+                                                                                                               InspectorEditor.Skin.Popup );
+              }
             }
           }
         }

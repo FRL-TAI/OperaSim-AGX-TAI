@@ -1,6 +1,6 @@
 ﻿using System;
-using UnityEngine;
 using UnityEditor;
+using UnityEngine;
 
 namespace AGXUnityEditor.Tools
 {
@@ -83,7 +83,11 @@ namespace AGXUnityEditor.Tools
       AddKeyHandler( "SelectObject", SelectGameObjectKeyHandler );
       AddKeyHandler( "SelectRigidBody", SelectRigidBodyKeyHandler );
       AddKeyHandler( "PickHandler", PickHandlerKeyHandler );
+#if UNITY_6000_4_OR_NEWER
+      EditorApplication.hierarchyWindowItemByEntityIdOnGUI += HandleHierarchyDragDrop;
+#else
       EditorApplication.hierarchyWindowItemOnGUI += HandleHierarchyDragDrop;
+#endif
     }
 
     public override void OnSceneViewGUI( SceneView sceneView )
@@ -223,31 +227,44 @@ namespace AGXUnityEditor.Tools
         assignAll();
     }
 
+#if UNITY_6000_4_OR_NEWER
+    private void HandleHierarchyDragDrop( EntityId entityId, Rect pos )
+    {
+      InspectorGUI.HandleDragDrop<AGXUnity.ShapeMaterial>( pos,
+                                                           Event.current,
+                                                           material =>
+                                                             HasShapeMaterialProperty( EditorUtility.EntityIdToObject( entityId ) as GameObject, false ),
+                                                           material => {
+                                                             AssignMaterial( EditorUtility.EntityIdToObject( entityId ) as GameObject,
+                                                                             material );
+                                                           } );
+    }
+#else
+#pragma warning disable CS0618
     private void HandleHierarchyDragDrop( int instanceId, Rect pos )
     {
       InspectorGUI.HandleDragDrop<AGXUnity.ShapeMaterial>( pos,
                                                            Event.current,
                                                            material =>
                                                              HasShapeMaterialProperty( EditorUtility.InstanceIDToObject( instanceId ) as GameObject, false ),
-                                                           material =>
-                                                           {
+                                                           material => {
                                                              AssignMaterial( EditorUtility.InstanceIDToObject( instanceId ) as GameObject,
                                                                              material );
                                                            } );
     }
+#pragma warning restore
+#endif
 
     private void HandleSceneViewDragDrop( Event current, SceneView sceneView )
     {
       InspectorGUI.HandleSceneViewDragDrop<AGXUnity.ShapeMaterial>( current,
                                                                     go => HasShapeMaterialProperty( go, true ),
-                                                                    ( go, material ) =>
-                                                                    {
+                                                                    ( go, material ) => {
                                                                       var menuTool = new SelectGameObjectDropdownMenuTool()
                                                                       {
                                                                         Target = Manager.MouseOverObject
                                                                       };
-                                                                      menuTool.OnSelect = selected =>
-                                                                      {
+                                                                      menuTool.OnSelect = selected => {
                                                                         AssignMaterial( selected, material );
                                                                       };
                                                                       menuTool.Show();

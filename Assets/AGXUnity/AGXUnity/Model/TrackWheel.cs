@@ -1,4 +1,5 @@
-﻿using System;
+﻿using AGXUnity.Utils;
+using System;
 using UnityEngine;
 
 namespace AGXUnity.Model
@@ -149,7 +150,7 @@ namespace AGXUnity.Model
         m_properties = value;
         if ( Native != null ) {
           foreach ( agxVehicle.TrackWheel.Property eValue in typeof( agxVehicle.TrackWheel.Property ).GetEnumValues() )
-            Native.setEnableProperty( eValue, ((int)m_properties & (int)eValue) != 0 );
+            Native.setEnableProperty( eValue, ( (int)m_properties & (int)eValue ) != 0 );
         }
       }
     }
@@ -247,11 +248,15 @@ namespace AGXUnity.Model
         // Assuming RigidBody is printing relevant error message.
         return false;
       }
+      var wheelToRB = RigidBody.transform.worldToLocalMatrix * Frame.Parent.transform.localToWorldMatrix;
+
+      var RBLocalPosition = wheelToRB.MultiplyPoint( Frame.LocalPosition );
+      var RBLocalRotation = wheelToRB.rotation * Frame.LocalRotation;
 
       Native = new agxVehicle.TrackWheel( ToNative( Model ),
                                           Radius,
                                           RigidBody.Native,
-                                          Frame.NativeMatrix * RigidBody.Native.getTransform().inverse() );
+                                          new agx.AffineMatrix4x4( RBLocalRotation.ToHandedQuat(), RBLocalPosition.ToHandedVec3() ) );
 
       return true;
     }
@@ -259,6 +264,20 @@ namespace AGXUnity.Model
     protected override void OnDestroy()
     {
       base.OnDestroy();
+    }
+
+    protected override void OnDisable()
+    {
+      if ( Native != null && !enabled )
+        Debug.LogWarning( "Disabling an initialized TrackWheel at runtime is not supported" );
+      base.OnDisable();
+    }
+
+    protected override void OnEnable()
+    {
+      if ( Native != null )
+        Debug.LogWarning( "Enabling an initialized TrackWheel at runtime is not supported" );
+      base.OnEnable();
     }
 
     private void Reset()
