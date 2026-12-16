@@ -120,16 +120,16 @@ namespace PWRISimulator.ROS
 
             Add("sim_time", time);
 
-            // ---- 排土板にかかる力（DeformableTerrain.ShowForces と同じ API・符号）----
+            // ---- 排土板にかかる力（AGX 2.42 の Shovel の API。2.37 の Terrain.getXxx(shovel) とビット単位で同じ値（T82）。符号は ShowForces と同じ）----
             var fPen = new agx.Vec3();
             var tPen = new agx.Vec3();
-            t.getPenetrationForce(s, ref fPen, ref tPen);
+            s.getPenetrationForce(ref fPen, ref tPen);
             // 4つとも「排土板が土から受ける力」にそろえる。AGX の API はいずれもこの向きの値を返すので、符号を反転しない。
             // AGXUnity の ShowForces は Separation / Deformation / Contact だけを反転して表示しているが、そのまま使うと Penetration と向きが逆になる
             Vector3 pen = ToBaseFLU(fPen);
-            Vector3 sep = ToBaseFLU(t.getSeparationContactForce(s));
-            Vector3 def = ToBaseFLU(t.getDeformationContactForce(s));
-            Vector3 con = ToBaseFLU(t.getContactForce(s));
+            Vector3 sep = ToBaseFLU(s.getSeparationContactForce());
+            Vector3 def = ToBaseFLU(s.getDeformationContactForce());
+            Vector3 con = ToBaseFLU(s.getContactForce());
             Add("F_total", pen + sep + def + con);
             Add("F_pen", pen);
             Add("F_sep", sep);
@@ -166,13 +166,13 @@ namespace PWRISimulator.ROS
             // front_inner_volume     : inner shape の体積 [m3]（dead load の計算に使う。排土板の形で決まる）
             // front_dead_load_fraction : inner shape のうち動く土で埋まっている割合 [-]（0〜1）
             // excavated_volume_step  : 地形全体で、直前のステップに掘削された体積 [m3]
-            Add("front_soil_mass", t.getSoilAggregateMass(s, agxTerrain.Shovel.ExcavationMode.PRIMARY));
-            Add("front_soil_mass_deform", t.getSoilAggregateMass(s, agxTerrain.Shovel.ExcavationMode.DEFORM_BACK)
-                                        + t.getSoilAggregateMass(s, agxTerrain.Shovel.ExcavationMode.DEFORM_RIGHT)
-                                        + t.getSoilAggregateMass(s, agxTerrain.Shovel.ExcavationMode.DEFORM_LEFT));
-            Add("front_dynamic_mass", t.getDynamicMass(s));
-            Add("front_inner_volume", t.getInnerVolume(s));
-            Add("front_dead_load_fraction", t.getLastDeadLoadFraction(s));
+            Add("front_soil_mass", s.getSoilAggregateMass(agxTerrain.Shovel.ExcavationMode.PRIMARY));
+            Add("front_soil_mass_deform", s.getSoilAggregateMass(agxTerrain.Shovel.ExcavationMode.DEFORM_BACK)
+                                        + s.getSoilAggregateMass(agxTerrain.Shovel.ExcavationMode.DEFORM_RIGHT)
+                                        + s.getSoilAggregateMass(agxTerrain.Shovel.ExcavationMode.DEFORM_LEFT));
+            Add("front_dynamic_mass", s.getDynamicMass());
+            Add("front_inner_volume", s.getInnerVolume());
+            Add("front_dead_load_fraction", s.getDeadLoadFraction());
             Add("excavated_volume_step", t.getLastExcavatedVolume());
 
             // ---- 土の山の体積（地形の高さ ＋ 動く土 ÷ (ρ/s)）と、動く土の合計（getDynamicMass の範囲の確認用）----
