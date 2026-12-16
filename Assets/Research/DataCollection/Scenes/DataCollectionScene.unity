@@ -38,7 +38,7 @@ RenderSettings:
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
   m_Sun: {fileID: 453132461}
-  m_IndirectSpecularColor: {r: 0, g: 0, b: 0, a: 1}
+  m_IndirectSpecularColor: {r: 0.5059164, g: 0.5240983, b: 0.53696805, a: 1}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -11938,6 +11938,7 @@ GameObject:
   m_Component:
   - component: {fileID: 300252043}
   - component: {fileID: 300252044}
+  - component: {fileID: 300252045}
   m_Layer: 0
   m_Name: AGXUnity.Collide.Sphere
   m_TagString: Untagged
@@ -11980,6 +11981,24 @@ MonoBehaviour:
   m_material: {fileID: 11400000, guid: c5b54844998142a49823e5b9ded6231a, type: 2}
   m_isPulley: 0
   m_radius: 0.1
+--- !u!114 &300252045
+MonoBehaviour:
+  m_ObjectHideFlags: 2
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 300252042}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 386ebcbdc8800e04cb2c40500a0d24b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_serializationVersion: 2
+  m_storedLossyScale: {x: 1, y: 1, z: 1}
+  m_topRadius: 0
+  m_bottomRadius: 0
+  m_thickness: 0
+  m_height: 0
 --- !u!1 &303654352
 GameObject:
   m_ObjectHideFlags: 0
@@ -18076,6 +18095,7 @@ GameObject:
   m_Component:
   - component: {fileID: 471522107}
   - component: {fileID: 471522106}
+  - component: {fileID: 471522108}
   m_Layer: 0
   m_Name: AGXUnity.Collide.Sphere
   m_TagString: Untagged
@@ -18118,6 +18138,24 @@ Transform:
   - {fileID: 263989291}
   m_Father: {fileID: 1375040957}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &471522108
+MonoBehaviour:
+  m_ObjectHideFlags: 2
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 471522105}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 386ebcbdc8800e04cb2c40500a0d24b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  m_serializationVersion: 2
+  m_storedLossyScale: {x: 1, y: 1, z: 1}
+  m_topRadius: 0
+  m_bottomRadius: 0
+  m_thickness: 0
+  m_height: 0
 --- !u!114 &474886388
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -26373,7 +26411,7 @@ MonoBehaviour:
     m_end:
       m_parent: {fileID: 1708313547}
       m_localPosition: {x: 1.48, y: -0.25000146, z: 0.9700007}
-      m_localRotation: {x: 0.00000031992667, y: -0.00000031992667, z: 0.7071068, w: 0.7071068}
+      m_localRotation: {x: 0.7071068, y: 0.7071068, z: 0.0000003285351, w: -0.0000003285351}
   m_settings: {fileID: 0}
 --- !u!114 &659973831
 MonoBehaviour:
@@ -53075,51 +53113,6 @@ Transform:
   m_Children:
   - {fileID: 2012170881}
   m_Father: {fileID: 624259140}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1341345224
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 1341345226}
-  - component: {fileID: 1341345225}
-  m_Layer: 0
-  m_Name: AGXUnity.RuntimeObjects
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!114 &1341345225
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1341345224}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5b6a9e4af77e3804aae97d5030ab5f9c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  m_serializationVersion: 2
---- !u!4 &1341345226
-Transform:
-  m_ObjectHideFlags: 8
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1341345224}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &1345390642
 PrefabInstance:
@@ -323076,7 +323069,6 @@ SceneRoots:
   - {fileID: 1109481783}
   - {fileID: 1301564170}
   - {fileID: 1623369581}
-  - {fileID: 1341345226}
   - {fileID: 1264068239}
   - {fileID: 1801583928}
   - {fileID: 1230137616}
