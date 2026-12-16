@@ -77,6 +77,8 @@ namespace PWRISimulator.ROS
             public int reset_count;
             public double sim_time;
             public string error;
+            public string agx_version;       // AGX Dynamics の版（agx.agxSWIG.agxGetVersion）
+            public string agxunity_version;  // AGXUnity の版（Assets/AGXUnity/package.json の version）
         }
 
         [SerializeField] DeformableTerrain terrain;
@@ -106,10 +108,29 @@ namespace PWRISimulator.ROS
         float lastStatusTime = -999f;
         bool reloading = false;          // 読み込み直しを始めたら、このオブジェクトは何もしない
 
+        static string AgxVersion()
+        {
+            try { return agx.agxSWIG.agxGetVersion(false); }
+            catch (Exception e) { return "unknown: " + e.Message; }
+        }
+
+        static string AgxUnityVersion()
+        {
+            try
+            {
+                var json = System.IO.File.ReadAllText(System.IO.Path.Combine(Application.dataPath, "AGXUnity", "package.json"));
+                var m = System.Text.RegularExpressions.Regex.Match(json, "\"version\"\\s*:\\s*\"([^\"]+)\"");
+                return m.Success ? m.Groups[1].Value : "unknown";
+            }
+            catch (Exception e) { return "unknown: " + e.Message; }
+        }
+
         void Start()
         {
             // シーンが立ち上がるたびに新しい番号を作る（System.Random と区別するため UnityEngine. を付ける）
             Status.boot_id = UnityEngine.Random.Range(1, int.MaxValue);
+            Status.agx_version = AgxVersion();
+            Status.agxunity_version = AgxUnityVersion();
 
             ros = ROSConnection.GetOrCreateInstance();
             ros.Subscribe<StringMsg>(cmdTopic, OnEpisodeCmd);
