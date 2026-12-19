@@ -152,7 +152,7 @@ twist:
 
 ### 1.4 `/d37pxi_24/upper_body_rot`
 
-`body_link` に付いた AWSIM の `ImuSensor`（物理の各ステップで計算）の値。bull_ope は使わない（姿勢は `global_pose` から取る）。
+車体（`body_link`）に付いた IMU の姿勢・角速度・加速度。bull_ope は加速度だけを記録する（`imu_ax`〜`imu_az`）。
 
 | 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
 | --- | --- | --- | --- | --- |
