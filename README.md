@@ -66,7 +66,7 @@ Assets/Research/DataCollection/
 ```
 
 ### ROS 2 との通信
-- [Topicの詳細について](docs/ros/topics.md)
+- [Topicの詳細について](docs/ros/README.md)
 
 ### 追加機能について
 - [データ収集用のシーン](docs/feature/DataCollectionScene.md)

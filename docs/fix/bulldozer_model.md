@@ -5,7 +5,7 @@
 ## 1. 走行を `cmd_vel` で指令する
 - 変更：`d37pxi_24` の `Bulldozer Input` の `Movement Control Type` を `Twist Command` にする。
 - 理由：ROS 2 側から `/d37pxi_24/cmd_vel`（前進の速さと旋回の角速度）で走らせるため。`Actuator Command` のままだと `cmd_vel` は読まれない。
-- 詳しくは [Tips：cmd_vel のトピックを publish しても建機が動かない場合](../tips/cmd_vel.md)。指令の換算は [ROS 2 のトピック](../ros/topics.md) §5.1。
+- 詳しくは [Tips：cmd_vel のトピックを publish しても建機が動かない場合](../tips/cmd_vel.md)。指令の換算は [本家のトピック](../ros/default_topics.md) §3.1。
 
 ## 2. Shovel の刃先の線と上端の線（`63652c84`、T83b 段2）
 AGX の刃の力・切削の深さは、`DeformableTerrainShovel` の刃先の線（Cutting Edge）を基準に計算される。本家のモデルでは、この線が排土板の実際の下の端より 12〜14 cm 下・11〜14 cm 前にあり、深さの指令が見えない線の深さになっていた。
