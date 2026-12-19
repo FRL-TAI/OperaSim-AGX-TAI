@@ -47,7 +47,7 @@ effort: [-60665.86673394408, -20809.46422659743, -75939.50647117883, 10118.33681
 
 ### 1.2 `/d37pxi_24/global_pose`
 
-機体の位置・姿勢と速度（真値）。`twist` は、`track_link` を動かしている AGX の剛体の速度から、pose と同じ点（`track_link` の原点）の速度を求め、`child_frame_id`（`base_link`）の FLU で書く（OperaSim-AGX-TAI で追加。本家では常に 0）。bull_ope は記録の `vx`〜`v_lateral` をここから作る。
+機体の位置・姿勢（ワールド）と速度（車体の向き）の真値。速度（`twist`）は OperaSim-AGX-TAI で足したもの（本家では常に 0）。
 
 | 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
 | --- | --- | --- | --- | --- |
@@ -65,7 +65,7 @@ effort: [-60665.86673394408, -20809.46422659743, -75939.50647117883, 10118.33681
 | `twist.twist.angular.z` | float64 | rad/s | 機体のヨーの角速度（`base_link` の z 軸まわり。左旋回で正） | IMU のジャイロ（iMC の IMU+）【推】 |
 | `pose.covariance`・`twist.covariance` | float64 × 36 | — | 書いていない（常に 0） | — |
 
-**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後）
+**publishするデータの例**
 
 ```yaml
 header:
@@ -99,9 +99,13 @@ twist:
   covariance: [0.0, …]  # 36 個すべて 0
 ```
 
+**イメージ図**
+![global_poseのイメージ](images/global_pose/global_pose_model.png)
+
+
 ### 1.3 `/d37pxi_24/odom_pose`
 
-スプロケットの角速度から推測航法で積分した位置。半径 0.42 m・トレッド 2.0 m・旋回の係数 0.522 はシーンとコードの固定値で、今の機体の寸法に合わせていない。滑りを考えない。bull_ope は使わない。
+履帯の回転から推した平面の位置と向き（推測航法）。寸法の値が今の機体と合っておらず、bull_ope は使わない。
 
 | 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
 | --- | --- | --- | --- | --- |
@@ -109,7 +113,7 @@ twist:
 | `pose.pose.orientation` | float64 × 4 | − | yaw だけの姿勢 | 走行モータの回転数（走行モータ（HST）の回転数センサ）を同じ式で積分する【推】。滑りの分だけずれる |
 | `pose.pose.position.z`・`twist` | float64 | — | 書いていない（常に 0） | — |
 
-**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後）
+**publishするデータの例**
 
 ```yaml
 header:
@@ -142,6 +146,9 @@ twist:
       z: 0.0
   covariance: [0.0, …]  # 36 個すべて 0
 ```
+
+**イメージ図**
+![odom_poseのイメージ](images/odom_pose/odom_pose_model.png)
 
 ### 1.4 `/d37pxi_24/upper_body_rot`
 
