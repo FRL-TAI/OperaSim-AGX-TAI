@@ -1,8 +1,16 @@
-# ROS 2 のトピック（ブルドーザ `d37pxi_24` と `/sim/*`）
+# Topicの詳細について
+Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身を記した
 
-Unity（OperaSim-AGX-TAI）が ROS 2 に配信する値（publish：ROS 側で回収できるデータ）と、ROS 2 から受け取る値（subscribe：ROS 側が配信するデータ）を、**値（フィールド）ごとに1行**で並べる。各行に、単位・物理的意味・Unity の中でどこから作っているか・実機で同じ値を取るには何が要るかを書く。
+**調査対象**
 
-- 調べた版：OperaSim-AGX-TAI `agx-2.42`（`e2b5aef8`）、AGX Dynamics 2.42.2.1・AGXUnity 5.6.1、シーン `Assets/Research/DataCollection/Scenes/DataCollectionScene.unity`。WS-Bulldozer `agx-2.42` の `bull_ope`。
+| 対象 | 版・場所 |
+| --- | --- |
+| OperaSim-AGX-TAI | `agx-2.42` ブランチ（`e2b5aef8`） |
+| AGX Dynamics | 2.42.2.1 |
+| AGXUnity | 5.6.1 |
+| シーン | `Assets/Research/DataCollection/Scenes/DataCollectionScene.unity` |
+| ROS 2 側 | WS-Bulldozer `agx-2.42` ブランチの `bull_ope` |
+
 - 中身はソースコードとシーンの設定から確かめた。
 - シーンにはほかの建機（`zx200`・`zx120`・`ic120`・`mst110cr`）も置かれているが、すべて無効（`m_IsActive: 0`）なので、そのトピックは出ない。
 - ROS 側が `ep*.csv` にどう記録するか（列の一覧）は、WS-Bulldozer の `docs/bull_ope/recording.md` に書く（T83b3）。
