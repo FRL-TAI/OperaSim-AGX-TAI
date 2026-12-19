@@ -24,8 +24,8 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 
 | 文書 | 中身 |
 | --- | --- |
-| [default_topics.md](default_topics.md) | 本家（OperaSim-AGX）のスクリプトのトピック：`joint_states`・`global_pose`・`odom_pose`・`upper_body_rot`・油圧・`/clock`・`cmd_vel`・`blade_cmd`・`track_cmd`・`track_volume_cmd`・`emg_stop_cmd` |
-| [custom_topics.md](custom_topics.md) | 自作のスクリプトのトピック：`blade_state`・`/sim/episode_status`・`/sim/height_grid`・`/sim/compaction_probe`・`/sim/episode_cmd`・`/estimation/state`・`/estimation/soil` |
+| [default_topics.md](default_topics.md) | 本家（OperaSim-AGX）のスクリプトのトピック：`joint_states`・`global_pose`・`odom_pose`・`upper_body_rot`　など |
+| [custom_topics.md](custom_topics.md) | 自作のスクリプトのトピック：`blade_state`・`/sim/episode_status`・`/sim/height_grid` など |
 
 ## 2. トピックの一覧
 
