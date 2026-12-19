@@ -3,7 +3,7 @@
 ## 概要
 土木機械（油圧ショベル・クローラダンプ・ブルドーザ）と土砂の挙動を再現するシミュレータ [OperaSim-AGX](https://github.com/pwri-opera/OperaSim-AGX) を、自身の研究用に拡張・実装した機能等を保存するリポジトリ。
 
-研究では、ブルドーザ（`d37pxi_24`）の排土板が土から受ける力などを ROS2 で記録し、土質パラメータ（粘着力 c、内部摩擦角 φ、密度 ρ など）を推定するニューラルネットワークの学習データを自動で集める。ROS2 側のデータ収集パッケージは [WS-Bulldozer](https://github.com/FRL-TAI/WS-Bulldozer) リポジトリの `bull_ope`（[docs/bull_ope/README.md](https://github.com/FRL-TAI/WS-Bulldozer/blob/main/docs/bull_ope/README.md)）。
+研究では、ブルドーザ（`d37pxi_24`）の排土板が土から受ける力などを ROS2 で記録し、土質パラメータ（粘着力 c、内部摩擦角 φ）を推定するニューラルネットワークの学習データを自動で集める。ROS2 側のデータ収集パッケージは [WS-Bulldozer](https://github.com/FRL-TAI/WS-Bulldozer) リポジトリの `bull_ope`（[docs/bull_ope/README.md](https://github.com/FRL-TAI/WS-Bulldozer/blob/main/docs/bull_ope/README.md)）。
 
 ### ブランチ
 | ブランチ | AGX Dynamics | AGXUnity | 用途 |
@@ -52,7 +52,7 @@
 
 ## 自作部分に関して
 **研究に直接関わるもの（自作のスクリプト・シーン・地形のデータ）は、すべて `Assets/Research/` 以下にある。**
-`Assets/Research/` の外にある OperaSim-AGX 本体のファイル・設定を変えたものは、[OperaSim-AGX 本体への変更](#operasim-agx-本体への変更) にまとめている。
+`Assets/Research/` の外にある OperaSim-AGX 本体のファイル・設定を変えたものは、[docs/fix/README.md](docs/fix/README.md) にまとめている。
 
 ```
 Assets/Research/DataCollection/
@@ -66,16 +66,8 @@ Assets/Research/DataCollection/
 └ Terrain/    FlatTerrainData.asset（平らな地形のデータ）
 ```
 
-### ドキュメントの置き場所
-| フォルダ | 中身 |
-| --- | --- |
-| `docs/feature/` | 自作の機能（`Assets/Research/` のスクリプト・シーン）ごとの説明 |
-| `docs/ros/` | ROS 2 との通信（トピック） |
-| `docs/fix/` | OperaSim-AGX 本体への変更の詳細 |
-| `docs/tips/` | はまりどころと対処 |
-
-### ROS 2 のトピック
-- [ブルドーザ（`d37pxi_24`）と `/sim/*` の publish・subscribe のトピック（値ごとの単位・意味・取得経路・実機での取り方）](docs/ros/topics.md)
+### ROS 2 との通信
+- [Topicの詳細について](docs/ros/topics.md)
 
 ### 追加機能について
 - [データ収集用のシーン](docs/feature/DataCollectionScene.md)
@@ -91,17 +83,16 @@ Assets/Research/DataCollection/
 
 `CommandWatchdog`・`MaterialReadout`・`ReloadDiagnostics`・`PileVolume`・`HeightGridProbe`・`AutonomousControlOverlay` のページはまだない（各スクリプトの先頭のコメントに説明がある）。
 
-### OperaSim-AGX 本体への変更
-`Assets/Research/` の外を変えたもの。一覧と詳細は [docs/fix/README.md](docs/fix/README.md)。
-
-| 分類 | 主な変更 | 詳細 |
-| --- | --- | --- |
-| AGX の版 | AGXUnity 5.6.1（AGX 2.42.2.1）への載せ替え、5.6.1 でのコンパイルエラーの修正、排土板の `BallJoint` の作り直し、`SoilParticleGrowthRate` の明記 | [agx_2.42.md](docs/fix/agx_2.42.md) |
-| シーンの読み込み直し | `ImuSensor.cs`・`RealTimeTracker.cs` の最小限の修正 | [scene_reload.md](docs/fix/scene_reload.md) |
-| ブルドーザのモデル | 走行を `cmd_vel`（`Twist Command`）で指令、Shovel の刃先の線、履帯の諸元 | [bulldozer_model.md](docs/fix/bulldozer_model.md) |
-| プロジェクトの設定 | `AGX_GRID_CONTROL` の定義、ROS の接続先、`MainScene` の建機 | [project_settings.md](docs/fix/project_settings.md) |
-
 ### Tips
 - [cmd_vel のTopicをpublishしても建機が動かない場合](docs/tips/cmd_vel.md)
 - [シーンを閉じるときに AGXUnity.Simulation が作り直される（Some objects were not cleaned up）](docs/tips/simulation_recreated_on_destroy.md)
 - [シーンを読み込み直すたびに ROS の接続と HUD 表示がたまる](docs/tips/scene_reload_ros_connection.md)
+
+
+## ドキュメントの置き場所
+| フォルダ | 中身 |
+| --- | --- |
+| `docs/feature/` | 自作の機能（`Assets/Research/` のスクリプト・シーン）ごとの説明 |
+| `docs/ros/` | ROS 2 との通信（トピック） |
+| `docs/fix/` | OperaSim-AGX 本体への変更の詳細 |
+| `docs/tips/` | はまりどころと対処 |
