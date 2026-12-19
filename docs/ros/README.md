@@ -73,7 +73,7 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 | `blade_state` の力・トルク | 車体（`base_link`）に固定した FLU。AGX のワールドのベクトルを Unity の座標に直し、`base_link` の向きで回してから FLU に並べ替える（`ToBaseFLU`）。4 つの力はすべて「排土板が土から受ける力」の向き（押土中は `F_total_x` が負、`F_total_z` も負＝下向き） |
 | `blade_state` の位置 | Unity のワールド座標を ROS の並びにしたもの（x = Unity の z、y = −Unity の x、z = Unity の y）。回転はしていない |
 | `blade_state` の高さ（`ground_*`） | ワールドの高さ（Unity の y）[m]。地形の初期の地表は約 0 m |
-| `global_pose` | `frame_id = world`。Unity のワールドの位置・回転を ROS-TCP-Connector の `To<FLU>()` で変換したもの |
+| `global_pose` | `frame_id = world`。pose は Unity のワールドの位置・回転を ROS-TCP-Connector の `To<FLU>()` で変換したもの。twist は `child_frame_id`（`base_link`）の FLU で、AGX のワールド（右手系）から (x, y, z)_FLU = (z, x, y)_AGX で移してから `base_link` の向きで回したもの（角速度にも同じ式が使える） |
 | エピソード座標系（`/sim/*`） | setup の指令を受けた時点の刃先の中点が原点、`base_link`（または `body_link`）の前方を水平にした向きが x、左方が y [m] |
 | 時刻 | `header.stamp`・`sim_time` は Unity の物理の時刻 `Time.fixedTimeAsDouble`（1 ステップ 0.02 s）。シーンを読み込み直しても 0 には戻らない。`/clock` は `Time.timeAsDouble`（フレームの時刻）で、物理の時刻と最大 1 ステップずれる |
 

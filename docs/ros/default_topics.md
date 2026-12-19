@@ -47,7 +47,7 @@ effort: [-60665.86673394408, -20809.46422659743, -75939.50647117883, 10118.33681
 
 ### 1.2 `/d37pxi_24/global_pose`
 
-機体の位置と姿勢（真値）。`twist` は書いていないので**常に 0**（速度は bull_ope が位置の変化から計算する。WS-Bulldozer の記録の `vx`〜`v_lateral`）。
+機体の位置・姿勢と速度（真値）。`twist` は、`track_link` を動かしている AGX の剛体の速度から、pose と同じ点（`track_link` の原点）の速度を求め、`child_frame_id`（`base_link`）の FLU で書く（OperaSim-AGX-TAI で追加。本家では常に 0）。bull_ope は記録の `vx`〜`v_lateral` をここから作る。
 
 | 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
 | --- | --- | --- | --- | --- |
@@ -57,39 +57,45 @@ effort: [-60665.86673394408, -20809.46422659743, -75939.50647117883, 10118.33681
 | `pose.pose.orientation`（x, y, z, w） | float64 × 4 | −（単位四元数） | 機体の姿勢。bull_ope は roll・pitch・yaw [rad] にして記録する | IMU+ の姿勢（ロール・ピッチ）と GNSS の向き（ヨー）（iMC の標準装備） |
 | `header.stamp` | builtin_interfaces/Time | s | 物理の時刻 | 実機の時刻 |
 | `header.frame_id`・`child_frame_id` | string | − | `world`・`d37pxi_24_tf/base_link` | —（座標系の名前） |
-| `twist`（6 成分）・`covariance` | float64 | — | 書いていない（常に 0） | GNSS の速度（ドップラー）・IMU で取れる |
+| `twist.twist.linear.x` | float64 | m/s | 機体の前後の速さ（`base_link` の前が正。後退で負）。剛体の重心の速度と角速度から v = v_cm + ω × (p − p_cm) で求めた、pose と同じ点の速度 | GNSS の速度（ドップラー）を IMU の姿勢で車体の向きに回す【推】 |
+| `twist.twist.linear.y` | float64 | m/s | 機体の左右の速さ（`base_link` の左が正。横滑り） | GNSS の速度（ドップラー）を IMU の姿勢で車体の向きに回す【推】 |
+| `twist.twist.linear.z` | float64 | m/s | 機体の上下の速さ（`base_link` の上が正） | GNSS の速度（ドップラー）を IMU の姿勢で車体の向きに回す【推】 |
+| `twist.twist.angular.x` | float64 | rad/s | 機体のロールの角速度（`base_link` の x 軸まわり、右手の向きが正） | IMU のジャイロ（iMC の IMU+）【推】 |
+| `twist.twist.angular.y` | float64 | rad/s | 機体のピッチの角速度（`base_link` の y 軸まわり。前が下がる向きが正） | IMU のジャイロ（iMC の IMU+）【推】 |
+| `twist.twist.angular.z` | float64 | rad/s | 機体のヨーの角速度（`base_link` の z 軸まわり。左旋回で正） | IMU のジャイロ（iMC の IMU+）【推】 |
+| `pose.covariance`・`twist.covariance` | float64 × 36 | — | 書いていない（常に 0） | — |
 
 **例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後）
 
 ```yaml
 header:
   stamp:
-    sec: 60
-    nanosec: 819998640
+    sec: 634
+    nanosec: 479985818
   frame_id: 'world'
 child_frame_id: 'd37pxi_24_tf/base_link'
 pose:
   pose:
     position:
-      x: -8.53590202331543
-      y: 6.998713493347168
-      z: 0.01239726971834898
+      x: -8.16501522064209
+      y: 7.001657485961914
+      z: -0.004886286798864603
     orientation:
-      x: -0.003309505293145776
-      y: -0.005749963689595461
-      z: -0.0008240382303483784
-      w: 0.9999776482582092
+      x: -0.002529449760913849
+      y: 0.004810134880244732
+      z: 0.0016533470479771495
+      w: 0.9999839067459106
   covariance: [0.0, …]  # 36 個すべて 0
 twist:
   twist:
     linear:
-      x: 0.0
-      y: 0.0
-      z: 0.0
+      x: 0.48932692408561707
+      y: -0.0011247341753914952
+      z: -0.03283977136015892
     angular:
-      x: 0.0
-      y: 0.0
-      z: 0.0
+      x: 0.029067637398838997
+      y: 0.051952458918094635
+      z: 0.014094729907810688
   covariance: [0.0, …]  # 36 個すべて 0
 ```
 
