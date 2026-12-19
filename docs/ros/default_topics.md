@@ -162,7 +162,7 @@ twist:
 | `header` | std_msgs/Header | s | 物理の時刻。`frame_id` は空 | — |
 | 各 `covariance` | float64 × 9 | — | 書いていない（0） | センサの仕様から与える |
 
-**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後）
+**publishするデータの例**
 
 ```yaml
 header:
@@ -187,6 +187,9 @@ linear_acceleration:
   z: 7.290700435638428
 linear_acceleration_covariance: [0.0, …]  # 9 個すべて 0
 ```
+
+**イメージ図**
+![upper_body_rotのイメージ](images/upper_body_rot/upper_body_rot_model.png)
 
 ### 1.5 `/d37pxi_24/main_fluid_pressure`・`/d37pxi_24/pilot_fluid_pressure`
 
