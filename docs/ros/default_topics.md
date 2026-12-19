@@ -10,86 +10,86 @@
 
 `name` = `[lift_joint, tilt_joint, angle_joint, right_track, left_track]`。値は AGX の拘束（`ConstraintControl`）から読む：位置 `getAngle()`、速度 `getCurrentSpeed()`、力 ＝ 拘束のロック・目標速度のコントローラの `getCurrentForce()` の和。排土板の 3 つは**油圧シリンダの直動の拘束**（ロッドの伸び）、履帯の 2 つは**スプロケットのヒンジ**。`header.stamp` は物理の時刻、`frame_id` は空。bull_ope は `<name>_pos`・`_vel`・`_effort` の列で記録する。
 
-| 名称 | データ型 | 単位 | 物理的意味 | 取得経路 | 実機で取得可能か |
-| --- | --- | --- | --- | --- | --- |
-| `lift_joint` の position | float64 | m | 排土板を上げ下げするシリンダ（`bladeLift`）のロッドの伸び（初期位置からの変位） | `ConstraintControl.CurrentPosition`（直動の拘束の `getAngle()`） | ストロークセンサ付きシリンダ（iMC の標準装備） |
-| `lift_joint` の velocity | float64 | m/s | リフトシリンダの伸びの速さ | `ConstraintControl.CurrentSpeed` | ストロークセンサ付きシリンダ（iMC の標準装備）の値を時間で微分する |
-| `lift_joint` の effort | float64 | N | リフトシリンダが出している力（拘束を保つのに要った力） | `ConstraintControl.CurrentForce`（`setEnableComputeForces(true)`） | シリンダの両室（ヘッド側・ロッド側）に圧力センサを付け、p_head·A_head − p_rod·A_rod で求める。iMC の公表された装備に圧力センサはない（排土板の負荷を自動で制御する機能があるので、何らかの負荷の計測はあると思われる）【推】 |
-| `tilt_joint` の position | float64 | m | 排土板の左右の傾き（チルト）のシリンダ（`bladeTilt`）のロッドの伸び（初期位置からの変位） | `ConstraintControl.CurrentPosition`（直動の拘束の `getAngle()`） | ストロークセンサ付きシリンダ（iMC の標準装備） |
-| `tilt_joint` の velocity | float64 | m/s | チルトシリンダの伸びの速さ | `ConstraintControl.CurrentSpeed` | ストロークセンサ付きシリンダ（iMC の標準装備）の値を時間で微分する |
-| `tilt_joint` の effort | float64 | N | チルトシリンダが出している力（拘束を保つのに要った力） | `ConstraintControl.CurrentForce`（`setEnableComputeForces(true)`） | シリンダの両室（ヘッド側・ロッド側）に圧力センサを付け、p_head·A_head − p_rod·A_rod で求める。iMC の公表された装備に圧力センサはない（排土板の負荷を自動で制御する機能があるので、何らかの負荷の計測はあると思われる）【推】 |
-| `angle_joint` の position | float64 | m | 排土板の左右の向き（アングル）の右のシリンダ（`bladeAngleRight`。左は逆向きに同じ量）のロッドの伸び（初期位置からの変位） | `ConstraintControl.CurrentPosition`（直動の拘束の `getAngle()`） | アングルシリンダのストロークセンサ（D37PXi-24 の排土板は PAT。アングルにストロークセンサが付くかは未確認【推】） |
-| `angle_joint` の velocity | float64 | m/s | アングルシリンダ（右）の伸びの速さ | `ConstraintControl.CurrentSpeed` | アングルシリンダのストロークセンサ（D37PXi-24 の排土板は PAT。アングルにストロークセンサが付くかは未確認【推】）の値を時間で微分する |
-| `angle_joint` の effort | float64 | N | アングルシリンダ（右）が出している力（拘束を保つのに要った力） | `ConstraintControl.CurrentForce`（`setEnableComputeForces(true)`） | シリンダの両室（ヘッド側・ロッド側）に圧力センサを付け、p_head·A_head − p_rod·A_rod で求める。iMC の公表された装備に圧力センサはない（排土板の負荷を自動で制御する機能があるので、何らかの負荷の計測はあると思われる）【推】 |
-| `right_track` の position | float64 | rad | 右のスプロケットの回転角（累積） | スプロケットのヒンジの `getAngle()` | 走行モータ（HST）の回転数センサ、またはスプロケットの回転のパルス。HST の制御のため回転数は測っていると思われるが、取り出せるかは未確認【推】を積分する |
-| `right_track` の velocity | float64 | rad/s | 右のスプロケットの角速度 | `getCurrentSpeed()` | 走行モータ（HST）の回転数センサ、またはスプロケットの回転のパルス。HST の制御のため回転数は測っていると思われるが、取り出せるかは未確認【推】 |
-| `right_track` の effort | float64 | N·m | 右のスプロケットを回すトルク（走行の駆動力 ÷ スプロケットの半径に当たる） | 目標速度のコントローラの `getCurrentForce()` | HST の回路の圧力センサ × 走行モータの押しのけ容積 ÷ 2π（× 減速比）、または駆動軸のトルク計【推】 |
-| `left_track` の position | float64 | rad | 左のスプロケットの回転角（累積） | スプロケットのヒンジの `getAngle()` | 走行モータ（HST）の回転数センサ、またはスプロケットの回転のパルス。HST の制御のため回転数は測っていると思われるが、取り出せるかは未確認【推】を積分する |
-| `left_track` の velocity | float64 | rad/s | 左のスプロケットの角速度 | `getCurrentSpeed()` | 走行モータ（HST）の回転数センサ、またはスプロケットの回転のパルス。HST の制御のため回転数は測っていると思われるが、取り出せるかは未確認【推】 |
-| `left_track` の effort | float64 | N·m | 左のスプロケットを回すトルク（走行の駆動力 ÷ スプロケットの半径に当たる） | 目標速度のコントローラの `getCurrentForce()` | HST の回路の圧力センサ × 走行モータの押しのけ容積 ÷ 2π（× 減速比）、または駆動軸のトルク計【推】 |
+| 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
+| --- | --- | --- | --- | --- |
+| `lift_joint` の position | float64 | m | 排土板を上げ下げするシリンダ（`bladeLift`）のロッドの伸び（初期位置からの変位） | ストロークセンサ付きシリンダ（iMC の標準装備） |
+| `lift_joint` の velocity | float64 | m/s | リフトシリンダの伸びの速さ | ストロークセンサ付きシリンダ（iMC の標準装備）の値を時間で微分する |
+| `lift_joint` の effort | float64 | N | リフトシリンダが出している力（拘束を保つのに要った力） | シリンダの両室（ヘッド側・ロッド側）に圧力センサを付け、p_head·A_head − p_rod·A_rod で求める。iMC の公表された装備に圧力センサはない（排土板の負荷を自動で制御する機能があるので、何らかの負荷の計測はあると思われる）【推】 |
+| `tilt_joint` の position | float64 | m | 排土板の左右の傾き（チルト）のシリンダ（`bladeTilt`）のロッドの伸び（初期位置からの変位） | ストロークセンサ付きシリンダ（iMC の標準装備） |
+| `tilt_joint` の velocity | float64 | m/s | チルトシリンダの伸びの速さ | ストロークセンサ付きシリンダ（iMC の標準装備）の値を時間で微分する |
+| `tilt_joint` の effort | float64 | N | チルトシリンダが出している力（拘束を保つのに要った力） | シリンダの両室（ヘッド側・ロッド側）に圧力センサを付け、p_head·A_head − p_rod·A_rod で求める。iMC の公表された装備に圧力センサはない（排土板の負荷を自動で制御する機能があるので、何らかの負荷の計測はあると思われる）【推】 |
+| `angle_joint` の position | float64 | m | 排土板の左右の向き（アングル）の右のシリンダ（`bladeAngleRight`。左は逆向きに同じ量）のロッドの伸び（初期位置からの変位） | アングルシリンダのストロークセンサ（D37PXi-24 の排土板は PAT。アングルにストロークセンサが付くかは未確認【推】） |
+| `angle_joint` の velocity | float64 | m/s | アングルシリンダ（右）の伸びの速さ | アングルシリンダのストロークセンサ（D37PXi-24 の排土板は PAT。アングルにストロークセンサが付くかは未確認【推】）の値を時間で微分する |
+| `angle_joint` の effort | float64 | N | アングルシリンダ（右）が出している力（拘束を保つのに要った力） | シリンダの両室（ヘッド側・ロッド側）に圧力センサを付け、p_head·A_head − p_rod·A_rod で求める。iMC の公表された装備に圧力センサはない（排土板の負荷を自動で制御する機能があるので、何らかの負荷の計測はあると思われる）【推】 |
+| `right_track` の position | float64 | rad | 右のスプロケットの回転角（累積） | 走行モータ（HST）の回転数センサ、またはスプロケットの回転のパルス。HST の制御のため回転数は測っていると思われるが、取り出せるかは未確認【推】を積分する |
+| `right_track` の velocity | float64 | rad/s | 右のスプロケットの角速度 | 走行モータ（HST）の回転数センサ、またはスプロケットの回転のパルス。HST の制御のため回転数は測っていると思われるが、取り出せるかは未確認【推】 |
+| `right_track` の effort | float64 | N·m | 右のスプロケットを回すトルク（走行の駆動力 ÷ スプロケットの半径に当たる） | HST の回路の圧力センサ × 走行モータの押しのけ容積 ÷ 2π（× 減速比）、または駆動軸のトルク計【推】 |
+| `left_track` の position | float64 | rad | 左のスプロケットの回転角（累積） | 走行モータ（HST）の回転数センサ、またはスプロケットの回転のパルス。HST の制御のため回転数は測っていると思われるが、取り出せるかは未確認【推】を積分する |
+| `left_track` の velocity | float64 | rad/s | 左のスプロケットの角速度 | 走行モータ（HST）の回転数センサ、またはスプロケットの回転のパルス。HST の制御のため回転数は測っていると思われるが、取り出せるかは未確認【推】 |
+| `left_track` の effort | float64 | N·m | 左のスプロケットを回すトルク（走行の駆動力 ÷ スプロケットの半径に当たる） | HST の回路の圧力センサ × 走行モータの押しのけ容積 ÷ 2π（× 減速比）、または駆動軸のトルク計【推】 |
 
 ### 1.2 `/d37pxi_24/global_pose`
 
 機体の位置と姿勢（真値）。`twist` は書いていないので**常に 0**（速度は bull_ope が位置の変化から計算する。WS-Bulldozer の記録の `vx`〜`v_lateral`）。
 
-| 名称 | データ型 | 単位 | 物理的意味 | 取得経路 | 実機で取得可能か |
-| --- | --- | --- | --- | --- | --- |
-| `pose.pose.position.x` | float64 | m | 機体の位置の前後の座標（ワールド、FLU の並び） | `BulldozerJoints` の子の最初の `AGXUnity.Model.Track` の GameObject の `transform.position` を `To<FLU>()` | GNSS（キャブ上のアンテナ、RTK）＋ IMU+ で機体の位置・向きを求める（iMC の標準装備）。アンテナの位置から、この値と同じ基準点（履帯の GameObject の原点）への換算が要る |
-| `pose.pose.position.y` | float64 | m | 機体の位置の左右の座標（ワールド、FLU の並び） | `BulldozerJoints` の子の最初の `AGXUnity.Model.Track` の GameObject の `transform.position` を `To<FLU>()` | GNSS（キャブ上のアンテナ、RTK）＋ IMU+ で機体の位置・向きを求める（iMC の標準装備）。アンテナの位置から、この値と同じ基準点（履帯の GameObject の原点）への換算が要る |
-| `pose.pose.position.z` | float64 | m | 機体の位置の高さの座標（ワールド、FLU の並び） | `BulldozerJoints` の子の最初の `AGXUnity.Model.Track` の GameObject の `transform.position` を `To<FLU>()` | GNSS（キャブ上のアンテナ、RTK）＋ IMU+ で機体の位置・向きを求める（iMC の標準装備）。アンテナの位置から、この値と同じ基準点（履帯の GameObject の原点）への換算が要る |
-| `pose.pose.orientation`（x, y, z, w） | float64 × 4 | −（単位四元数） | 機体の姿勢。bull_ope は roll・pitch・yaw [rad] にして記録する | 同じ GameObject の `transform.rotation` を `To<FLU>()` | IMU+ の姿勢（ロール・ピッチ）と GNSS の向き（ヨー）（iMC の標準装備） |
-| `header.stamp` | builtin_interfaces/Time | s | 物理の時刻 | `Time.fixedTimeAsDouble` | 実機の時刻 |
-| `header.frame_id`・`child_frame_id` | string | − | `world`・`d37pxi_24_tf/base_link` | 固定の文字列 | —（座標系の名前） |
-| `twist`（6 成分）・`covariance` | float64 | — | 書いていない（常に 0） | — | GNSS の速度（ドップラー）・IMU で取れる |
+| 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
+| --- | --- | --- | --- | --- |
+| `pose.pose.position.x` | float64 | m | 機体の位置の前後の座標（ワールド、FLU の並び） | GNSS（キャブ上のアンテナ、RTK）＋ IMU+ で機体の位置・向きを求める（iMC の標準装備）。アンテナの位置から、この値と同じ基準点（履帯の GameObject の原点）への換算が要る |
+| `pose.pose.position.y` | float64 | m | 機体の位置の左右の座標（ワールド、FLU の並び） | GNSS（キャブ上のアンテナ、RTK）＋ IMU+ で機体の位置・向きを求める（iMC の標準装備）。アンテナの位置から、この値と同じ基準点（履帯の GameObject の原点）への換算が要る |
+| `pose.pose.position.z` | float64 | m | 機体の位置の高さの座標（ワールド、FLU の並び） | GNSS（キャブ上のアンテナ、RTK）＋ IMU+ で機体の位置・向きを求める（iMC の標準装備）。アンテナの位置から、この値と同じ基準点（履帯の GameObject の原点）への換算が要る |
+| `pose.pose.orientation`（x, y, z, w） | float64 × 4 | −（単位四元数） | 機体の姿勢。bull_ope は roll・pitch・yaw [rad] にして記録する | IMU+ の姿勢（ロール・ピッチ）と GNSS の向き（ヨー）（iMC の標準装備） |
+| `header.stamp` | builtin_interfaces/Time | s | 物理の時刻 | 実機の時刻 |
+| `header.frame_id`・`child_frame_id` | string | − | `world`・`d37pxi_24_tf/base_link` | —（座標系の名前） |
+| `twist`（6 成分）・`covariance` | float64 | — | 書いていない（常に 0） | GNSS の速度（ドップラー）・IMU で取れる |
 
 ### 1.3 `/d37pxi_24/odom_pose`
 
 スプロケットの角速度から推測航法で積分した位置。半径 0.42 m・トレッド 2.0 m・旋回の係数 0.522 はシーンとコードの固定値で、今の機体の寸法に合わせていない。滑りを考えない。bull_ope は使わない。
 
-| 名称 | データ型 | 単位 | 物理的意味 | 取得経路 | 実機で取得可能か |
-| --- | --- | --- | --- | --- | --- |
-| `pose.pose.position.x`・`.y` | float64 | m | 開始時を原点とした平面の位置（推測航法） | v = (ω_R + ω_L)·0.42/2 を yaw の向きに積分 | 走行モータの回転数（走行モータ（HST）の回転数センサ）を同じ式で積分する【推】。滑りの分だけずれる |
-| `pose.pose.orientation` | float64 × 4 | − | yaw だけの姿勢 | ω = (v_R − v_L)/2.0 × 0.522 を積分 | 走行モータの回転数（走行モータ（HST）の回転数センサ）を同じ式で積分する【推】。滑りの分だけずれる |
-| `pose.pose.position.z`・`twist` | float64 | — | 書いていない（常に 0） | — | — |
+| 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
+| --- | --- | --- | --- | --- |
+| `pose.pose.position.x`・`.y` | float64 | m | 開始時を原点とした平面の位置（推測航法） | 走行モータの回転数（走行モータ（HST）の回転数センサ）を同じ式で積分する【推】。滑りの分だけずれる |
+| `pose.pose.orientation` | float64 × 4 | − | yaw だけの姿勢 | 走行モータの回転数（走行モータ（HST）の回転数センサ）を同じ式で積分する【推】。滑りの分だけずれる |
+| `pose.pose.position.z`・`twist` | float64 | — | 書いていない（常に 0） | — |
 
 ### 1.4 `/d37pxi_24/upper_body_rot`
 
 `body_link` に付いた AWSIM の `ImuSensor`（物理の各ステップで計算）の値。bull_ope は使わない（姿勢は `global_pose` から取る）。
 
-| 名称 | データ型 | 単位 | 物理的意味 | 取得経路 | 実機で取得可能か |
-| --- | --- | --- | --- | --- | --- |
-| `orientation` | float64 × 4 | − | センサの姿勢（ワールドに対する。積分ではなく真値） | `ImuSensor` の `transform.rotation` を `To<FLU>()` | IMU+（iMC の標準装備）の姿勢の推定値 |
-| `angular_velocity`（x, y, z） | float64 | rad/s | センサの座標での角速度 | `ImuSensor` の出力（剛体の角速度をセンサの座標に直したもの）を `To<FLU>()` | IMU+（iMC の標準装備）のジャイロ |
-| `linear_acceleration`（x, y, z） | float64 | m/s² | センサの座標での加速度（重力を含む比力。静止時に上向き +9.81） | `ImuSensor` の出力（速度の差分 ＋ 重力）の符号を反転して `To<FLU>()` | IMU+（iMC の標準装備）の加速度計 |
-| `header` | std_msgs/Header | s | 物理の時刻。`frame_id` は空 | `Time.fixedTimeAsDouble` | — |
-| 各 `covariance` | float64 × 9 | — | 書いていない（0） | — | センサの仕様から与える |
+| 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
+| --- | --- | --- | --- | --- |
+| `orientation` | float64 × 4 | − | センサの姿勢（ワールドに対する。積分ではなく真値） | IMU+（iMC の標準装備）の姿勢の推定値 |
+| `angular_velocity`（x, y, z） | float64 | rad/s | センサの座標での角速度 | IMU+（iMC の標準装備）のジャイロ |
+| `linear_acceleration`（x, y, z） | float64 | m/s² | センサの座標での加速度（重力を含む比力。静止時に上向き +9.81） | IMU+（iMC の標準装備）の加速度計 |
+| `header` | std_msgs/Header | s | 物理の時刻。`frame_id` は空 | — |
+| 各 `covariance` | float64 × 9 | — | 書いていない（0） | センサの仕様から与える |
 
 ### 1.5 `/d37pxi_24/main_fluid_pressure`・`/d37pxi_24/pilot_fluid_pressure`
 
 **常に 0**。`BulldozerFluid` の圧力の配列（`FluidPressure` の構造体）はどこからも書かれず、既定値の 0 のまま送られる（OperaSim-AGX の本家のまま。油圧の回路はモデルにない）。各要素の `header.frame_id` に下の名前が入る。
 
-| 名称 | データ型 | 単位 | 物理的意味 | 取得経路 | 実機で取得可能か |
-| --- | --- | --- | --- | --- | --- |
-| `array[0].fluid_pressure`（`lift_up_main_pressure`） | float64 | Pa | lift up のメイン（作動油の回路）の油圧 | なし（常に 0） | 各シリンダの回路に圧力センサを付ける。シリンダの力（`*_joint_effort`）を求めるのにも使う【推】 |
-| `array[1].fluid_pressure`（`lift_down_main_pressure`） | float64 | Pa | lift down のメイン（作動油の回路）の油圧 | なし（常に 0） | 各シリンダの回路に圧力センサを付ける。シリンダの力（`*_joint_effort`）を求めるのにも使う【推】 |
-| `array[2].fluid_pressure`（`tilt_forward_main_pressure`） | float64 | Pa | tilt forward のメイン（作動油の回路）の油圧 | なし（常に 0） | 各シリンダの回路に圧力センサを付ける。シリンダの力（`*_joint_effort`）を求めるのにも使う【推】 |
-| `array[3].fluid_pressure`（`tilt_back_main_pressure`） | float64 | Pa | tilt back のメイン（作動油の回路）の油圧 | なし（常に 0） | 各シリンダの回路に圧力センサを付ける。シリンダの力（`*_joint_effort`）を求めるのにも使う【推】 |
-| `array[4].fluid_pressure`（`angle_right_main_pressure`） | float64 | Pa | angle right のメイン（作動油の回路）の油圧 | なし（常に 0） | 各シリンダの回路に圧力センサを付ける。シリンダの力（`*_joint_effort`）を求めるのにも使う【推】 |
-| `array[5].fluid_pressure`（`angle_left_main_pressure`） | float64 | Pa | angle left のメイン（作動油の回路）の油圧 | なし（常に 0） | 各シリンダの回路に圧力センサを付ける。シリンダの力（`*_joint_effort`）を求めるのにも使う【推】 |
-| `array[0].fluid_pressure`（`lift_up_pilot_pressure`） | float64 | Pa | lift up のパイロット（操作の指令の圧力）の油圧 | なし（常に 0） | PPC 弁のパイロット圧のセンサ、または電子制御（EPC）の指令の値。オペレータ・iMC の操作の量に当たる【推】 |
-| `array[1].fluid_pressure`（`lift_down_pilot_pressure`） | float64 | Pa | lift down のパイロット（操作の指令の圧力）の油圧 | なし（常に 0） | PPC 弁のパイロット圧のセンサ、または電子制御（EPC）の指令の値。オペレータ・iMC の操作の量に当たる【推】 |
-| `array[2].fluid_pressure`（`tilt_forward_pilot_pressure`） | float64 | Pa | tilt forward のパイロット（操作の指令の圧力）の油圧 | なし（常に 0） | PPC 弁のパイロット圧のセンサ、または電子制御（EPC）の指令の値。オペレータ・iMC の操作の量に当たる【推】 |
-| `array[3].fluid_pressure`（`tilt_back_pilot_pressure`） | float64 | Pa | tilt back のパイロット（操作の指令の圧力）の油圧 | なし（常に 0） | PPC 弁のパイロット圧のセンサ、または電子制御（EPC）の指令の値。オペレータ・iMC の操作の量に当たる【推】 |
-| `array[4].fluid_pressure`（`angle_right_pilot_pressure`） | float64 | Pa | angle right のパイロット（操作の指令の圧力）の油圧 | なし（常に 0） | PPC 弁のパイロット圧のセンサ、または電子制御（EPC）の指令の値。オペレータ・iMC の操作の量に当たる【推】 |
-| `array[5].fluid_pressure`（`angle_left_pilot_pressure`） | float64 | Pa | angle left のパイロット（操作の指令の圧力）の油圧 | なし（常に 0） | PPC 弁のパイロット圧のセンサ、または電子制御（EPC）の指令の値。オペレータ・iMC の操作の量に当たる【推】 |
+| 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
+| --- | --- | --- | --- | --- |
+| `array[0].fluid_pressure`（`lift_up_main_pressure`） | float64 | Pa | lift up のメイン（作動油の回路）の油圧 | 各シリンダの回路に圧力センサを付ける。シリンダの力（`*_joint_effort`）を求めるのにも使う【推】 |
+| `array[1].fluid_pressure`（`lift_down_main_pressure`） | float64 | Pa | lift down のメイン（作動油の回路）の油圧 | 各シリンダの回路に圧力センサを付ける。シリンダの力（`*_joint_effort`）を求めるのにも使う【推】 |
+| `array[2].fluid_pressure`（`tilt_forward_main_pressure`） | float64 | Pa | tilt forward のメイン（作動油の回路）の油圧 | 各シリンダの回路に圧力センサを付ける。シリンダの力（`*_joint_effort`）を求めるのにも使う【推】 |
+| `array[3].fluid_pressure`（`tilt_back_main_pressure`） | float64 | Pa | tilt back のメイン（作動油の回路）の油圧 | 各シリンダの回路に圧力センサを付ける。シリンダの力（`*_joint_effort`）を求めるのにも使う【推】 |
+| `array[4].fluid_pressure`（`angle_right_main_pressure`） | float64 | Pa | angle right のメイン（作動油の回路）の油圧 | 各シリンダの回路に圧力センサを付ける。シリンダの力（`*_joint_effort`）を求めるのにも使う【推】 |
+| `array[5].fluid_pressure`（`angle_left_main_pressure`） | float64 | Pa | angle left のメイン（作動油の回路）の油圧 | 各シリンダの回路に圧力センサを付ける。シリンダの力（`*_joint_effort`）を求めるのにも使う【推】 |
+| `array[0].fluid_pressure`（`lift_up_pilot_pressure`） | float64 | Pa | lift up のパイロット（操作の指令の圧力）の油圧 | PPC 弁のパイロット圧のセンサ、または電子制御（EPC）の指令の値。オペレータ・iMC の操作の量に当たる【推】 |
+| `array[1].fluid_pressure`（`lift_down_pilot_pressure`） | float64 | Pa | lift down のパイロット（操作の指令の圧力）の油圧 | PPC 弁のパイロット圧のセンサ、または電子制御（EPC）の指令の値。オペレータ・iMC の操作の量に当たる【推】 |
+| `array[2].fluid_pressure`（`tilt_forward_pilot_pressure`） | float64 | Pa | tilt forward のパイロット（操作の指令の圧力）の油圧 | PPC 弁のパイロット圧のセンサ、または電子制御（EPC）の指令の値。オペレータ・iMC の操作の量に当たる【推】 |
+| `array[3].fluid_pressure`（`tilt_back_pilot_pressure`） | float64 | Pa | tilt back のパイロット（操作の指令の圧力）の油圧 | PPC 弁のパイロット圧のセンサ、または電子制御（EPC）の指令の値。オペレータ・iMC の操作の量に当たる【推】 |
+| `array[4].fluid_pressure`（`angle_right_pilot_pressure`） | float64 | Pa | angle right のパイロット（操作の指令の圧力）の油圧 | PPC 弁のパイロット圧のセンサ、または電子制御（EPC）の指令の値。オペレータ・iMC の操作の量に当たる【推】 |
+| `array[5].fluid_pressure`（`angle_left_pilot_pressure`） | float64 | Pa | angle left のパイロット（操作の指令の圧力）の油圧 | PPC 弁のパイロット圧のセンサ、または電子制御（EPC）の指令の値。オペレータ・iMC の操作の量に当たる【推】 |
 
 ## 2. publish：`/clock`
 
 シミュレーション専用。
 
-| 名称 | データ型 | 単位 | 物理的意味 | 取得経路 | 実機で取得可能か |
-| --- | --- | --- | --- | --- | --- |
-| `sec`・`nanosec` | int32・uint32 | s・ns | シミュレーション時刻（Unity のフレームの時刻 `Time.timeAsDouble`）。ROS 側のノードは `use_sim_time` でこれを時刻にする | `ROSClockPublisher`（100 Hz 以下、`Update` ごと） | 実機では実時間（システムの時刻・GNSS の時刻）を使うので不要 |
+| 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
+| --- | --- | --- | --- | --- |
+| `sec`・`nanosec` | int32・uint32 | s・ns | シミュレーション時刻（Unity のフレームの時刻 `Time.timeAsDouble`）。ROS 側のノードは `use_sim_time` でこれを時刻にする | 実機では実時間（システムの時刻・GNSS の時刻）を使うので不要 |
 
 型について：`RegisterPublisher<ClockMsg>("clock")` で `rosgraph_msgs/Clock` として登録しているが、実際に送るのは `builtin_interfaces/Time`（`TimeMsg`）。`Clock` は `Time` を 1 つ持つだけなので、送られるバイト列は同じになり、ROS 側は `Clock` として正しく受け取れている（本家のまま）。
 
