@@ -28,6 +28,20 @@
 | `left_track` の velocity | float64 | rad/s | 左のスプロケットの角速度 | 走行モータ（HST）の回転数センサ、またはスプロケットの回転のパルス。HST の制御のため回転数は測っていると思われるが、取り出せるかは未確認【推】 |
 | `left_track` の effort | float64 | N·m | 左のスプロケットを回すトルク（走行の駆動力 ÷ スプロケットの半径に当たる） | HST の回路の圧力センサ × 走行モータの押しのけ容積 ÷ 2π（× 減速比）、または駆動軸のトルク計【推】 |
 
+**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後）
+
+```yaml
+header:
+  stamp:
+    sec: 60
+    nanosec: 819998640
+  frame_id: ''
+name: ['lift_joint', 'tilt_joint', 'angle_joint', 'right_track', 'left_track']
+position: [0.035476340670435064, 0.0004605905372071811, 0.0026759212783332887, 4.142672408347362, 4.142564540418951]
+velocity: [-0.015530410481783538, 3.919847421679343e-06, -1.1559201640779995e-05, 1.4284701620198663, 1.4284099604718998]
+effort: [-60665.86673394408, -20809.46422659743, -75939.50647117883, 10118.33681478997, 16172.006405123408]
+```
+
 ### 1.2 `/d37pxi_24/global_pose`
 
 機体の位置と姿勢（真値）。`twist` は書いていないので**常に 0**（速度は bull_ope が位置の変化から計算する。WS-Bulldozer の記録の `vx`〜`v_lateral`）。
@@ -42,6 +56,40 @@
 | `header.frame_id`・`child_frame_id` | string | − | `world`・`d37pxi_24_tf/base_link` | —（座標系の名前） |
 | `twist`（6 成分）・`covariance` | float64 | — | 書いていない（常に 0） | GNSS の速度（ドップラー）・IMU で取れる |
 
+**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後）
+
+```yaml
+header:
+  stamp:
+    sec: 60
+    nanosec: 819998640
+  frame_id: 'world'
+child_frame_id: 'd37pxi_24_tf/base_link'
+pose:
+  pose:
+    position:
+      x: -8.53590202331543
+      y: 6.998713493347168
+      z: 0.01239726971834898
+    orientation:
+      x: -0.003309505293145776
+      y: -0.005749963689595461
+      z: -0.0008240382303483784
+      w: 0.9999776482582092
+  covariance: [0.0, …]  # 36 個すべて 0
+twist:
+  twist:
+    linear:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    angular:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+  covariance: [0.0, …]  # 36 個すべて 0
+```
+
 ### 1.3 `/d37pxi_24/odom_pose`
 
 スプロケットの角速度から推測航法で積分した位置。半径 0.42 m・トレッド 2.0 m・旋回の係数 0.522 はシーンとコードの固定値で、今の機体の寸法に合わせていない。滑りを考えない。bull_ope は使わない。
@@ -51,6 +99,40 @@
 | `pose.pose.position.x`・`.y` | float64 | m | 開始時を原点とした平面の位置（推測航法） | 走行モータの回転数（走行モータ（HST）の回転数センサ）を同じ式で積分する【推】。滑りの分だけずれる |
 | `pose.pose.orientation` | float64 × 4 | − | yaw だけの姿勢 | 走行モータの回転数（走行モータ（HST）の回転数センサ）を同じ式で積分する【推】。滑りの分だけずれる |
 | `pose.pose.position.z`・`twist` | float64 | — | 書いていない（常に 0） | — |
+
+**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後）
+
+```yaml
+header:
+  stamp:
+    sec: 60
+    nanosec: 819998640
+  frame_id: 'd37pxi_24/odom_pose'
+child_frame_id: 'd37pxi_24/base_link'
+pose:
+  pose:
+    position:
+      x: 1.7424877660167069
+      y: -0.0015067068338021183
+      z: 0.0
+    orientation:
+      x: 0.0
+      y: 0.0
+      z: -0.0004300628206692636
+      w: 0.9999998807907104
+  covariance: [0.0, …]  # 36 個すべて 0
+twist:
+  twist:
+    linear:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+    angular:
+      x: 0.0
+      y: 0.0
+      z: 0.0
+  covariance: [0.0, …]  # 36 個すべて 0
+```
 
 ### 1.4 `/d37pxi_24/upper_body_rot`
 
@@ -63,6 +145,32 @@
 | `linear_acceleration`（x, y, z） | float64 | m/s² | センサの座標での加速度（重力を含む比力。静止時に上向き +9.81） | IMU+（iMC の標準装備）の加速度計 |
 | `header` | std_msgs/Header | s | 物理の時刻。`frame_id` は空 | — |
 | 各 `covariance` | float64 × 9 | — | 書いていない（0） | センサの仕様から与える |
+
+**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後）
+
+```yaml
+header:
+  stamp:
+    sec: 60
+    nanosec: 819998640
+  frame_id: ''
+orientation:
+  x: -0.003621647832915187
+  y: -0.006335276644676924
+  z: -0.0008690619142726064
+  w: 0.9999729990959167
+orientation_covariance: [0.0, …]  # 9 個すべて 0
+angular_velocity:
+  x: 0.020899930968880653
+  y: 0.03785015270113945
+  z: 0.00021013821242377162
+angular_velocity_covariance: [0.0, …]  # 9 個すべて 0
+linear_acceleration:
+  x: -0.9789620637893677
+  y: -0.018056493252515793
+  z: 7.290700435638428
+linear_acceleration_covariance: [0.0, …]  # 9 個すべて 0
+```
 
 ### 1.5 `/d37pxi_24/main_fluid_pressure`・`/d37pxi_24/pilot_fluid_pressure`
 
@@ -83,6 +191,26 @@
 | `array[4].fluid_pressure`（`angle_right_pilot_pressure`） | float64 | Pa | angle right のパイロット（操作の指令の圧力）の油圧 | PPC 弁のパイロット圧のセンサ、または電子制御（EPC）の指令の値。オペレータ・iMC の操作の量に当たる【推】 |
 | `array[5].fluid_pressure`（`angle_left_pilot_pressure`） | float64 | Pa | angle left のパイロット（操作の指令の圧力）の油圧 | PPC 弁のパイロット圧のセンサ、または電子制御（EPC）の指令の値。オペレータ・iMC の操作の量に当たる【推】 |
 
+**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後。`main_fluid_pressure`、6 個のうち最初の 2 個。`pilot_fluid_pressure` も同じ形で、`frame_id` が `*_pilot_pressure`）
+
+```yaml
+array:
+  - header:
+      stamp:
+        sec: 60
+        nanosec: 819998640
+      frame_id: 'lift_up_main_pressure'
+    fluid_pressure: 0.0
+    variance: 0.0
+  - header:
+      stamp:
+        sec: 60
+        nanosec: 819998640
+      frame_id: 'lift_down_main_pressure'
+    fluid_pressure: 0.0
+    variance: 0.0
+```
+
 ## 2. publish：`/clock`
 
 シミュレーション専用。
@@ -92,6 +220,14 @@
 | `sec`・`nanosec` | int32・uint32 | s・ns | シミュレーション時刻（Unity のフレームの時刻 `Time.timeAsDouble`）。ROS 側のノードは `use_sim_time` でこれを時刻にする | 実機では実時間（システムの時刻・GNSS の時刻）を使うので不要 |
 
 型について：`RegisterPublisher<ClockMsg>("clock")` で `rosgraph_msgs/Clock` として登録しているが、実際に送るのは `builtin_interfaces/Time`（`TimeMsg`）。`Clock` は `Time` を 1 つ持つだけなので、送られるバイト列は同じになり、ROS 側は `Clock` として正しく受け取れている（本家のまま）。
+
+**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後）
+
+```yaml
+clock:
+  sec: 60
+  nanosec: 838458185
+```
 
 ## 3. subscribe：ブルドーザ（`/d37pxi_24/*`）
 
@@ -107,6 +243,19 @@
 | `angular.z` | float64 | rad/s | 車体の旋回の角速度の指令（左旋回が正） | `send_vel(v, w)` の w（直進のエピソードでは 0） | ±5°/s（0.0873 rad/s）で切り、上と同じ式で左右の差にする | 左右の履帯の速さの差（ステアリングの指令）【推】 |
 | `linear.y`・`linear.z`・`angular.x`・`angular.y` | float64 | — | 使われない | 0 を送る | 使われない（`CommandWatchdog` が「動いているか」の判定にだけ使う） | — |
 
+**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後。bull_ope が送ったもの）
+
+```yaml
+linear:
+  x: 0.5
+  y: 0.0
+  z: 0.0
+angular:
+  x: 0.0
+  y: 0.0
+  z: 0.0
+```
+
 ### 3.2 `/d37pxi_24/blade_cmd`（`com3_msgs/JointCmd`）
 
 `joint_name` は読まず、配列の**順番** [0] lift・[1] tilt・[2] angle で読む。ROS 側は必ず 3 要素で送る。値はリンクの角度（またはその速度）で与え、Unity がシリンダの伸び（またはその速度・力）に換算してから拘束に入れる（`Blade*ToCylinderLengthConvertor`）。
@@ -121,6 +270,16 @@
 | `effort[0..2]` | float64 | N【推】 | 力の指令（`control_type` 2 のとき） | 0（使わない） | `CalculateCylinderRodTelescopingForce` でシリンダの力にして拘束に入れる | シリンダの圧力の指令（実機では普通は使わない）【推】 |
 | `joint_name` | string[] | − | 参考の名前 `[lift_joint, tilt_joint, angle_joint]` | 固定 | 使われない | — |
 
+**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後。bull_ope が送ったもの）
+
+```yaml
+joint_name: ['lift_joint', 'tilt_joint', 'angle_joint']
+control_type: 1
+position: [0.0, 0.0, 0.0]
+velocity: [0.015533730983734118, 0.0, 0.0]
+effort: [0.0, 0.0, 0.0]
+```
+
 ### 3.3 `/d37pxi_24/track_cmd`・`/d37pxi_24/track_volume_cmd`・`/d37pxi_24/emg_stop_cmd`
 
 | 名称 | データ型 | 単位 | 物理的意味 | ROS 側での作り方 | Unity 側での使われ方 | 実機で何に当たるか |
@@ -128,3 +287,5 @@
 | `track_cmd` の `position`・`velocity`・`effort` の [0] 右・[1] 左 | float64 | rad・rad/s・N·m | 左右のスプロケットへの直接の指令 | 送らない | `Movement Control Type` が `Actuator Command` のときだけ使う。このシーンは `Twist Command` なので使われない（速度は 8.5 km/h に当たる角速度で切る） | 左右の走行モータへの直接の指令【推】 |
 | `track_volume_cmd`（JointCmd、2 要素） | float64 | — | レバーの倒し量の指令（本家の想定） | 送らない | 購読はするが、どこでも使われない（`Volume Command` の処理が空） | 走行レバーの倒し量【推】 |
 | `emg_stop_cmd` の `data` | bool | − | 非常停止 | 送らない | true の間、排土板と左右のスプロケットのすべての拘束を、その時点の位置で止める（位置の指令に切り替える） | 非常停止のスイッチ・遠隔の停止の信号 |
+
+**例**：なし（bull_ope は送らないので、走行中にも受信されなかった）。
