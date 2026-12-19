@@ -105,7 +105,7 @@ twist:
 
 ### 1.3 `/d37pxi_24/odom_pose`
 
-履帯の回転から推した平面の位置と向き（推測航法）。寸法の値が今の機体と合っておらず、bull_ope は使わない。
+履帯の回転から推した平面の位置と向き（推測航法）。寸法の値が今の機体と合っておらず、**bull_ope は使わない**
 
 | 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
 | --- | --- | --- | --- | --- |
@@ -193,12 +193,11 @@ linear_acceleration_covariance: [0.0, …]  # 9 個すべて 0
 
 ### 1.5 `/d37pxi_24/main_fluid_pressure`
 
-lift・tilt・angle の各シリンダのメイン圧（作動油の回路の圧力）。シリンダの力（`*_joint_effort`）を受圧面積で割った値で、OperaSim-AGX-TAI で計算を足した（本家では常に 0）。
+lift・tilt・angle の各シリンダのメイン圧。シリンダの力（`*_joint_effort`）の大きさを受圧面積で割った値（OperaSim-AGX-TAI で追加。本家では常に 0）。
 
-- 計算：圧力 = |拘束の軸の力| ÷ 受圧面積（本家の `HydraulicActuator` の式）。軸の力は joint_states の effort と同じ値（可動範囲の止めに当たっていないとき）。
-- 力の向きで、effort > 0 なら偶数番（ヘッド側の面積 π/4·D² で割る）、effort < 0 なら奇数番（ロッド側の面積 π/4·(D² − d²) で割る）に入り、もう一方は 0。effort の正負がシリンダを押す向きか引く向きかは確かめていない。
-- 寸法はシーンの値（本家の既定 D = 0.1 m・d = 0.05 m）で、D37PXi-24 の寸法ではない。圧力の大きさに実機の意味はない。
-- 各要素の `header.frame_id` に下の名前が入る（名前は本家のまま）。bull_ope は 6 個とも同じ名前の列で記録する。
+- effort > 0 なら偶数番（ヘッド側の面積）、effort < 0 なら奇数番（ロッド側の面積）に入り、もう一方は 0。
+- 寸法は本家の既定（シリンダ径 0.1 m・ロッド径 0.05 m）で、実機の寸法ではない。
+- bull_ope は 6 個を `frame_id` の名前の列で記録する。
 
 | 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
 | --- | --- | --- | --- | --- |
@@ -228,6 +227,9 @@ array:
   fluid_pressure: 6204703.018005907
   variance: 0.0
 ```
+
+**イメージ図**
+![main_fluid_pressureのイメージ](images/main_fluid_pressure/main_fluid_pressure_model.png)
 
 ### 1.6 `/d37pxi_24/pilot_fluid_pressure`
 
