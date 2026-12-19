@@ -14,27 +14,37 @@ Unity（OperaSim-AGX-TAI）が ROS 2 に配信する値（publish：ROS 側で�
 
 ## 1. トピックの一覧
 
-| topic 名 | 型 | 向き（Unity 視点） | Unity 側のスクリプト |
-| --- | --- | --- | --- |
-| `/d37pxi_24/blade_state` | `std_msgs/Float64MultiArray` | publish | `BladeStatePublisher`（`DataCollection`） |
-| `/d37pxi_24/joint_states` | `sensor_msgs/JointState` | publish | `BulldozerJointStatePublisher`（`d37pxi_24`） |
-| `/d37pxi_24/global_pose` | `nav_msgs/Odometry` | publish | `BulldozerGlobalPosePublisher` |
-| `/d37pxi_24/odom_pose` | `nav_msgs/Odometry` | publish | `BulldozerOdomPosePublisher` |
-| `/d37pxi_24/upper_body_rot` | `sensor_msgs/Imu` | publish | `ImuPublisher`（センサは `body_link` の AWSIM `ImuSensor`） |
-| `/d37pxi_24/main_fluid_pressure` | `com3_msgs/FluidPressureArray` | publish | `BulldozerMainFluidPressurePublisher` |
-| `/d37pxi_24/pilot_fluid_pressure` | `com3_msgs/FluidPressureArray` | publish | `BulldozerPilotFluidPressurePublisher` |
-| `/sim/episode_status` | `std_msgs/String`（JSON） | publish | `SimEpisodeManager`（`DataCollection`） |
-| `/sim/height_grid` | `std_msgs/String`（JSON・CSV の行） | publish | `HeightGridProbe` |
-| `/sim/compaction_probe` | `std_msgs/String`（JSON・CSV の行） | publish | `CompactionProbe` |
-| `/clock` | 登録は `rosgraph_msgs/Clock`（送る中身は `builtin_interfaces/Time`。§4.4） | publish | `ROSClockPublisher`（`WorldClock`） |
-| `/d37pxi_24/cmd_vel` | `geometry_msgs/Twist` | subscribe | `TrackMessageSubscriber` → `BulldozerInput` → `TrackTwistCommandConvertor`。`CommandWatchdog` が見張る |
-| `/d37pxi_24/blade_cmd` | `com3_msgs/JointCmd` | subscribe | `BulldozerBladeSubscriber` → `BulldozerInput`。`CommandWatchdog` が見張る |
-| `/d37pxi_24/track_cmd` | `com3_msgs/JointCmd` | subscribe | `TrackMessageSubscriber` |
-| `/d37pxi_24/track_volume_cmd` | `com3_msgs/JointCmd` | subscribe | `TrackMessageSubscriber` |
-| `/d37pxi_24/emg_stop_cmd` | `std_msgs/Bool` | subscribe | `BulldozerSettingSubscriber` → `BulldozerInput` |
-| `/sim/episode_cmd` | `std_msgs/String`（JSON） | subscribe | `SimEpisodeManager`・`HeightGridProbe`（setup の `record_height_grid` だけ読む） |
-| `/estimation/state` | `std_msgs/String` | subscribe | `AutonomousControlOverlay`（表示だけ） |
-| `/estimation/soil` | `std_msgs/Float32MultiArray` | subscribe | `AutonomousControlOverlay`（表示だけ） |
+`DataCollectionScene` で、どの GameObject のどのコンポーネントがトピックを出す（受ける）か。「由来」は、本家（OperaSim-AGX）にあるスクリプトか、この研究で足した自作のスクリプト（`Assets/Research/` 以下）か。
+
+| GameObject | コンポーネント | topic 名 | 型 | 向き（Unity 視点） | 由来 |
+| --- | --- | --- | --- | --- | --- |
+| `d37pxi_24` | `BulldozerJointStatePublisher` | `/d37pxi_24/joint_states` | `sensor_msgs/JointState` | publish | 本家 |
+| `d37pxi_24` | `BulldozerGlobalPosePublisher` | `/d37pxi_24/global_pose` | `nav_msgs/Odometry` | publish | 本家 |
+| `d37pxi_24` | `BulldozerOdomPosePublisher` | `/d37pxi_24/odom_pose` | `nav_msgs/Odometry` | publish | 本家 |
+| `d37pxi_24` | `ImuPublisher`（センサは `body_link` の AWSIM `ImuSensor`、※1） | `/d37pxi_24/upper_body_rot` | `sensor_msgs/Imu` | publish | 本家 |
+| `d37pxi_24` | `BulldozerMainFluidPressurePublisher` | `/d37pxi_24/main_fluid_pressure` | `com3_msgs/FluidPressureArray` | publish | 本家 |
+| `d37pxi_24` | `BulldozerPilotFluidPressurePublisher` | `/d37pxi_24/pilot_fluid_pressure` | `com3_msgs/FluidPressureArray` | publish | 本家 |
+| `d37pxi_24` | `TrackMessageSubscriber`（`TrackSubscriber.cs`）→ `BulldozerInput` → `TrackTwistCommandConvertor`。`CommandWatchdog`（※1）が見張る | `/d37pxi_24/cmd_vel` | `geometry_msgs/Twist` | subscribe | 本家 |
+| `d37pxi_24` | `TrackMessageSubscriber`（`TrackSubscriber.cs`） | `/d37pxi_24/track_cmd` | `com3_msgs/JointCmd` | subscribe | 本家 |
+| `d37pxi_24` | `TrackMessageSubscriber`（`TrackSubscriber.cs`） | `/d37pxi_24/track_volume_cmd` | `com3_msgs/JointCmd` | subscribe | 本家 |
+| `d37pxi_24` | `BulldozerBladeSubscriber` → `BulldozerInput`。`CommandWatchdog`（※1）が見張る | `/d37pxi_24/blade_cmd` | `com3_msgs/JointCmd` | subscribe | 本家 |
+| `d37pxi_24` | `BulldozerSettingSubscriber` → `BulldozerInput` | `/d37pxi_24/emg_stop_cmd` | `std_msgs/Bool` | subscribe | 本家 |
+| `ROS/WorldClock` | `ROSClockPublisher` | `/clock` | 登録は `rosgraph_msgs/Clock`（送る中身は `builtin_interfaces/Time`。§4.4） | publish | 本家 |
+| `DataCollection` | `BladeStatePublisher` | `/d37pxi_24/blade_state` | `std_msgs/Float64MultiArray` | publish | 自作 |
+| `DataCollection` | `SimEpisodeManager` | `/sim/episode_status` | `std_msgs/String`（JSON） | publish | 自作 |
+| `DataCollection` | `SimEpisodeManager` | `/sim/episode_cmd` | `std_msgs/String`（JSON） | subscribe | 自作 |
+| `Experiments` | `HeightGridProbe` | `/sim/height_grid` | `std_msgs/String`（JSON・CSV の行） | publish | 自作 |
+| `Experiments` | `HeightGridProbe`（setup の `record_height_grid` だけ読む） | `/sim/episode_cmd` | `std_msgs/String`（JSON） | subscribe | 自作 |
+| `Experiments` | `CompactionProbe` | `/sim/compaction_probe` | `std_msgs/String`（JSON・CSV の行） | publish | 自作 |
+| `AutonomousControlOverlay` | `AutonomousControlOverlay`（表示だけ） | `/estimation/state` | `std_msgs/String` | subscribe | 自作 |
+| `AutonomousControlOverlay` | `AutonomousControlOverlay`（表示だけ） | `/estimation/soil` | `std_msgs/Float32MultiArray` | subscribe | 自作 |
+
+- 表のコンポーネントは、すべてシーンに保存されていて、コンポーネントも GameObject も有効。`d37pxi_24` は本家のモデルを写したもの、`DataCollection`・`Experiments`・`AutonomousControlOverlay` は自作の GameObject。
+- ※1 実行時に付け足されるコンポーネント（シーンには保存されていない）：
+  - `CommandWatchdog`（自作）：トピックは持たず、`cmd_vel`・`blade_cmd` が 0.5 s 来なければブルドーザを止める。シーンを読み込むたびに、`BulldozerInput` を持つ GameObject（`d37pxi_24`）に `AddComponent` される（`CommandWatchdog.cs` の `OnSceneLoaded`）。
+  - `ImuSensor`（本家、AWSIM）：`ImuPublisher` が動き始めるときに、`body_link` に無ければ `AddComponent` される。
+- 付いていても使われないもの：`track_cmd` は走行を `Twist Command` にしているので読まれない。`track_volume_cmd` はどこからも読まれない。`/sim/height_grid`・`/sim/compaction_probe` は、エピソードの setup で記録が求められたときだけ送る。
+- 同じコンポーネントは無効の建機（`zx200`・`zx120`・`ic120`・`mst110cr`）にも付いているが、GameObject ごと無効なので動かない。
 
 トピック名の `/d37pxi_24` は、配信・購読のスクリプトが付いた GameObject の名前から作られる（`blade_state` だけは `BladeStatePublisher` の Inspector の `topicName` で決めている）。
 
