@@ -265,9 +265,9 @@ array:
 | --- | --- | --- | --- | --- |
 | `sec`・`nanosec` | int32・uint32 | s・ns | シミュレーション時刻（Unity のフレームの時刻 `Time.timeAsDouble`）。ROS 側のノードは `use_sim_time` でこれを時刻にする | 実機では実時間（システムの時刻・GNSS の時刻）を使うので不要 |
 
-型について：`RegisterPublisher<ClockMsg>("clock")` で `rosgraph_msgs/Clock` として登録しているが、実際に送るのは `builtin_interfaces/Time`（`TimeMsg`）。`Clock` は `Time` を 1 つ持つだけなので、送られるバイト列は同じになり、ROS 側は `Clock` として正しく受け取れている（本家のまま）。
+型について：`RegisterPublisher<ClockMsg>("clock")` で `rosgraph_msgs/Clock` として登録しているが、実際に publish するのは `builtin_interfaces/Time`（`TimeMsg`）。`Clock` は `Time` を 1 つ持つだけなので、送られるバイト列は同じになり、ROS 側は `Clock` として正しく受け取れている（本家のまま）。
 
-**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後）
+**publishするデータの例**
 
 ```yaml
 clock:
@@ -277,19 +277,17 @@ clock:
 
 ## 3. subscribe：ブルドーザ（`/d37pxi_24/*`）
 
-購読はどれも `useTimeCorrectedValues = 0` で、Unity は**最後に受け取ったメッセージ**を、新しいメッセージが来るまで毎ステップ使い続ける（`MessageSubscriptionHandler`）。このため、ROS 側が止まると最後の指令のまま動き続ける。T83a3 で `CommandWatchdog` を足し、走行・排土板の速度の指令が 0 でないのに 0.5 s（シミュレーション時刻）来なければ 0 にする（ログに `[CommandWatchdog] TRIPPED`）。bull_ope は 0.05 s ごとに指令を送り、終わるときは必ず 0 を送る（`bull_ope/ros/shutdown.py`）。
-
 ### 3.1 `/d37pxi_24/cmd_vel`（`geometry_msgs/Twist`）
 
 `BulldozerInput` の `Movement Control Type` が `Twist Command`（シーンの設定）のときに使われる。
 
-| 名称 | データ型 | 単位 | 物理的意味 | ROS 側での作り方 | Unity 側での使われ方 | 実機で何に当たるか |
-| --- | --- | --- | --- | --- | --- | --- |
-| `linear.x` | float64 | m/s | 車体の前進の速さの指令（後退は負） | `SimInterface.send_vel(v)`。エピソードの `operation()` が返す速さ（推定の作業では一定）を 0.05 s ごとに送る | `TrackTwistCommandConvertor.SetCommand`：±3 m/s で切り、vw の制限（`RadialRatio`）をかけ、左右のスプロケットの角速度 (v ∓ W/2·ω)/(r + 0.07 m) にして、スプロケットのヒンジの目標速度にする（W は左右のスプロケットの距離、r はスプロケットの半径） | 走行の速さの指令。D37PXi-24 は HST（油圧の走行）で、電子制御の走行レバー（PCCS）の倒し量がポンプ・モータの指令になる【推】。自動で走らせるには、この指令を外から入れるか、GNSS の速さで外側の制御をする【推】 |
-| `angular.z` | float64 | rad/s | 車体の旋回の角速度の指令（左旋回が正） | `send_vel(v, w)` の w（直進のエピソードでは 0） | ±5°/s（0.0873 rad/s）で切り、上と同じ式で左右の差にする | 左右の履帯の速さの差（ステアリングの指令）【推】 |
-| `linear.y`・`linear.z`・`angular.x`・`angular.y` | float64 | — | 使われない | 0 を送る | 使われない（`CommandWatchdog` が「動いているか」の判定にだけ使う） | — |
+| 名称 | データ型 | 単位 | 物理的意味 |
+| --- | --- | --- | --- |
+| `linear.x` | float64 | m/s | 車体の前進の速さの指令（後退は負） |
+| `angular.z` | float64 | rad/s | 車体の旋回の角速度の指令（左旋回が正） |
+| `linear.y`・`linear.z`・`angular.x`・`angular.y` | float64 | — | 使われない |
 
-**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後。bull_ope が送ったもの）
+**publishするデータの例**
 
 ```yaml
 linear:
@@ -304,20 +302,19 @@ angular:
 
 ### 3.2 `/d37pxi_24/blade_cmd`（`com3_msgs/JointCmd`）
 
-`joint_name` は読まず、配列の**順番** [0] lift・[1] tilt・[2] angle で読む。ROS 側は必ず 3 要素で送る。値はリンクの角度（またはその速度）で与え、Unity がシリンダの伸び（またはその速度・力）に換算してから拘束に入れる（`Blade*ToCylinderLengthConvertor`）。
+`joint_name` は読まず、配列の**順番** [0] lift・[1] tilt・[2] angle で読む。ROS 側は必ず 3 要素で publish する。値はリンクの角度（またはその速度）で与え、Unity がシリンダの伸び（またはその速度・力）に換算してから拘束に入れる（`Blade*ToCylinderLengthConvertor`）。
 
-| 名称 | データ型 | 単位 | 物理的意味 | ROS 側での作り方 | Unity 側での使われ方 | 実機で何に当たるか |
-| --- | --- | --- | --- | --- | --- | --- |
-| `control_type` | uint8 | − | 指令の種類：0 位置・1 速度・2 力 | 1（速度）に固定 | `ResolveControlType`。範囲外は位置として扱う | —（指令の方法の選択） |
-| `velocity[0]` | float64 | rad/s | リフトのリンクの角速度の指令（**正で下げる**） | `send_lift_velocity(C.LIFT_SIGN · u)`。u = clip(3.0 × (目標の刃先の高さ − `edge_z`), ±0.1)、`LIFT_SIGN` = −1。lowering・running・raising で刃先の高さを P 制御する | `CalculateCylinderRodTelescopingVelocity` でシリンダの伸びの速さにし、リフトの拘束の目標速度にする。刃先の高さ（読み込み直しの直後からの変化）が +0.8 m 以上で上げる指令・−0.38 m 以下で下げる指令を 0 にする | リフトの操作（上げ下げの速さ）。作業機レバーの操作に当たる。iMC は排土板を自動で上げ下げするので、リフトシリンダの弁（EPC 弁など）を電子的に指令していると思われる【推】 |
-| `velocity[1]` | float64 | rad/s | チルトの角速度の指令 | 0 | 同様にチルトシリンダの速さにする。刃の両端の高さの差が ±0.435 m を超える向きは 0 | チルトの操作。作業機レバーの操作に当たる。iMC は排土板を自動で上げ下げするので、リフトシリンダの弁（EPC 弁など）を電子的に指令していると思われる【推】 |
-| `velocity[2]` | float64 | rad/s | アングルの角速度の指令 | 0 | 左右のアングルシリンダに逆向きの速さで入れる。±24° を超える向きは 0 | アングルの操作（PAT の排土板）【推】 |
-| `position[0..2]` | float64 | rad | 位置の指令（`control_type` 0 のとき）：リンクの角度 | 0（使わない） | 0.5 rad/s で目標へ近づけながら、シリンダの伸びの位置にする（同じ制限） | 排土板の高さ・角度の目標（iMC の設計面に沿う制御に当たる）【推】 |
-| `effort[0..2]` | float64 | N【推】 | 力の指令（`control_type` 2 のとき） | 0（使わない） | `CalculateCylinderRodTelescopingForce` でシリンダの力にして拘束に入れる | シリンダの圧力の指令（実機では普通は使わない）【推】 |
-| `joint_name` | string[] | − | 参考の名前 `[lift_joint, tilt_joint, angle_joint]` | 固定 | 使われない | — |
+| 名称 | データ型 | 単位 | 物理的意味 |
+| --- | --- | --- | --- |
+| `control_type` | uint8 | − | 指令の種類：0 位置・1 速度・2 力 |
+| `velocity[0]` | float64 | rad/s | リフトのリンクの角速度の指令（**正で下げる**） |
+| `velocity[1]` | float64 | rad/s | チルトの角速度の指令 |
+| `velocity[2]` | float64 | rad/s | アングルの角速度の指令 |
+| `position[0..2]` | float64 | rad | 位置の指令（`control_type` 0 のとき）：リンクの角度 |
+| `effort[0..2]` | float64 | N | 力の指令（`control_type` 2 のとき） |
+| `joint_name` | string[] | − | 参考の名前 `[lift_joint, tilt_joint, angle_joint]` |
 
-**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後。bull_ope が送ったもの）
-
+**publishするデータの例**
 ```yaml
 joint_name: ['lift_joint', 'tilt_joint', 'angle_joint']
 control_type: 1
@@ -328,10 +325,8 @@ effort: [0.0, 0.0, 0.0]
 
 ### 3.3 `/d37pxi_24/track_cmd`・`/d37pxi_24/track_volume_cmd`・`/d37pxi_24/emg_stop_cmd`
 
-| 名称 | データ型 | 単位 | 物理的意味 | ROS 側での作り方 | Unity 側での使われ方 | 実機で何に当たるか |
-| --- | --- | --- | --- | --- | --- | --- |
-| `track_cmd` の `position`・`velocity`・`effort` の [0] 右・[1] 左 | float64 | rad・rad/s・N·m | 左右のスプロケットへの直接の指令 | 送らない | `Movement Control Type` が `Actuator Command` のときだけ使う。このシーンは `Twist Command` なので使われない（速度は 8.5 km/h に当たる角速度で切る） | 左右の走行モータへの直接の指令【推】 |
-| `track_volume_cmd`（JointCmd、2 要素） | float64 | — | レバーの倒し量の指令（本家の想定） | 送らない | 購読はするが、どこでも使われない（`Volume Command` の処理が空） | 走行レバーの倒し量【推】 |
-| `emg_stop_cmd` の `data` | bool | − | 非常停止 | 送らない | true の間、排土板と左右のスプロケットのすべての拘束を、その時点の位置で止める（位置の指令に切り替える） | 非常停止のスイッチ・遠隔の停止の信号 |
-
-**例**：なし（bull_ope は送らないので、走行中にも受信されなかった）。
+| 名称 | データ型 | 単位 | 物理的意味 |
+| --- | --- | --- | --- |
+| `track_cmd` の `position`・`velocity`・`effort` の [0] 右・[1] 左 | float64 | rad・rad/s・N·m | 左右のスプロケットへの直接の指令 |
+| `track_volume_cmd`（JointCmd、2 要素） | float64 | — | レバーの倒し量の指令（本家の想定） |
+| `emg_stop_cmd` の `data` | bool | − | 非常停止 |
