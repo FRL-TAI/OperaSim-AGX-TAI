@@ -1,14 +1,13 @@
 # 本家（OperaSim-AGX）のトピック
 
-本家の OperaSim-AGX のスクリプトが出す（受ける）トピック。`d37pxi_24`（ブルドーザ）と `ROS/WorldClock` の GameObject に付いている。
+本家の OperaSim-AGX のスクリプトが扱うトピック。`d37pxi_24`（ブルドーザ）と `ROS/WorldClock` の GameObject に付いている
 
 座標系・時刻、表の列の意味（「実機で取得可能か」の書き方）は [README.md](README.md) を参照。
 
 ## 1. publish：ブルドーザ（`/d37pxi_24/*`）
 
 ### 1.1 `/d37pxi_24/joint_states`
-
-`name` = `[lift_joint, tilt_joint, angle_joint, right_track, left_track]`。値は AGX の拘束（`ConstraintControl`）から読む：位置 `getAngle()`、速度 `getCurrentSpeed()`、力 ＝ 拘束のロック・目標速度のコントローラの `getCurrentForce()` の和。排土板の 3 つは**油圧シリンダの直動の拘束**（ロッドの伸び）、履帯の 2 つは**スプロケットのヒンジ**。`header.stamp` は物理の時刻、`frame_id` は空。bull_ope は `<name>_pos`・`_vel`・`_effort` の列で記録する。
+排土板の 3 つのシリンダ（リフト・チルト・アングル）の伸び・速さ・力と、左右の履帯のスプロケットの回転角・角速度・トルク
 
 | 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
 | --- | --- | --- | --- | --- |
@@ -28,8 +27,7 @@
 | `left_track` の velocity | float64 | rad/s | 左のスプロケットの角速度 | 走行モータ（HST）の回転数センサ、またはスプロケットの回転のパルス。HST の制御のため回転数は測っていると思われるが、取り出せるかは未確認【推】 |
 | `left_track` の effort | float64 | N·m | 左のスプロケットを回すトルク（走行の駆動力 ÷ スプロケットの半径に当たる） | HST の回路の圧力センサ × 走行モータの押しのけ容積 ÷ 2π（× 減速比）、または駆動軸のトルク計【推】 |
 
-**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後）
-
+**publishするデータの例**
 ```yaml
 header:
   stamp:
@@ -41,6 +39,11 @@ position: [0.035476340670435064, 0.0004605905372071811, 0.0026759212783332887, 4
 velocity: [-0.015530410481783538, 3.919847421679343e-06, -1.1559201640779995e-05, 1.4284701620198663, 1.4284099604718998]
 effort: [-60665.86673394408, -20809.46422659743, -75939.50647117883, 10118.33681478997, 16172.006405123408]
 ```
+
+**イメージ図**
+詳細のイメージ図は、`docs/ros/images/joint_states/` に格納されている画像を参照せよ
+![joint_statesのイメージ](images/joint_states/joint_overview.png)
+
 
 ### 1.2 `/d37pxi_24/global_pose`
 
