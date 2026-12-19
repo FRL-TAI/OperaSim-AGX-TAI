@@ -59,13 +59,11 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
   - `DataCollection`・`Experiments`・`AutonomousControlOverlay` は自作の GameObject
 - 実行時に付け足されるコンポーネント（シーンには保存されていない）
   - `ImuSensor`（本家、AWSIM）：`upper_body_rot` を出す `ImuPublisher` が動き始めるときに、`body_link` に無ければ `AddComponent` される。
-  - `CommandWatchdog`（自作）：`cmd_vel`・`blade_cmd` が 0.5 s（シミュレーション時刻）来なければブルドーザを止める。シーンを読み込むたびに、`BulldozerInput` を持つ GameObject（`d37pxi_24`）に `AddComponent` される（`CommandWatchdog.cs` の `OnSceneLoaded`）。
-    - 自分ではトピックを購読しない。本家の購読のコンポーネント（`TrackMessageSubscriber.VelocityCmd`・`BulldozerBladeSubscriber.BladeCmd`）が持っている最後の指令のメッセージを毎ステップ見て、新しいメッセージに替わらないまま 0.5 s たつと、そのメッセージの中身（走行の速度・旋回、排土板の速度）を 0 に書き換える。`BulldozerInput` は最後の指令を使い続けるので、書き換えた 0 の指令で止まる。新しい指令が来ればそれに置き換わる。
+  - `CommandWatchdog`（自作）：`cmd_vel`・`blade_cmd` が 0.5 s（シミュレーション時刻）来なければブルドーザを止める。
 - 取り消し線の行は、付いていても使われないもの：`track_cmd` は走行を `Twist Command` にしているので読まれない。`track_volume_cmd` はどこからも読まれない。
 - `/sim/height_grid`・`/sim/compaction_probe` は、エピソードの setup で記録が求められたときだけ送る。
 - 同じコンポーネントは無効の建機（`zx200`・`zx120`・`ic120`・`mst110cr`）にも付いているが、GameObject ごと無効なので動かない。
 
-トピック名の `/d37pxi_24` は、配信・購読のスクリプトが付いた GameObject の名前から作られる（`blade_state` だけは `BladeStatePublisher` の Inspector の `topicName` で決めている）。
 
 ## 3. 座標系と時刻
 
