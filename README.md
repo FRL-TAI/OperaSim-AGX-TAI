@@ -51,8 +51,7 @@
 
 
 ## 自作部分に関して
-**研究に直接関わるもの（自作のスクリプト・シーン・地形のデータ）は、すべて `Assets/Research/` 以下にある。**
-`Assets/Research/` の外にある OperaSim-AGX 本体のファイル・設定を変えたものは、[docs/fix/README.md](docs/fix/README.md) にまとめている。
+研究に直接関わるもの（自作のスクリプト・シーン・地形のデータ）は、すべて `Assets/Research/` 以下にある。`Assets/Research/` の外にある OperaSim-AGX 本体のファイル・設定を変えたものは、[docs/fix/README.md](docs/fix/README.md) にまとめている。
 
 ```
 Assets/Research/DataCollection/
