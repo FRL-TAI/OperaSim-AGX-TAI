@@ -17,6 +17,7 @@ namespace PWRISimulator.ROS
         protected override void DoUpdate()
         {
             double time = Time.fixedTimeAsDouble;
+            bulldozerFluid.UpdateMainPressures();   // OperaSim-AGX-TAI で追加（本家では常に 0）
             fluidPressureArrayMsg.array[0].fluid_pressure = bulldozerFluid.LiftUp.MainFluidPressure;
             fluidPressureArrayMsg.array[0].header = MessageUtil.ToHeadermessage(time, item_name[0]);
             fluidPressureArrayMsg.array[1].fluid_pressure = bulldozerFluid.LiftDown.MainFluidPressure;

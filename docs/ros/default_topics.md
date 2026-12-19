@@ -191,18 +191,50 @@ linear_acceleration_covariance: [0.0, …]  # 9 個すべて 0
 **イメージ図**
 ![upper_body_rotのイメージ](images/upper_body_rot/upper_body_rot_model.png)
 
-### 1.5 `/d37pxi_24/main_fluid_pressure`・`/d37pxi_24/pilot_fluid_pressure`
+### 1.5 `/d37pxi_24/main_fluid_pressure`
 
-**常に 0**。`BulldozerFluid` の圧力の配列（`FluidPressure` の構造体）はどこからも書かれず、既定値の 0 のまま送られる（OperaSim-AGX の本家のまま。油圧の回路はモデルにない）。各要素の `header.frame_id` に下の名前が入る。
+lift・tilt・angle の各シリンダのメイン圧（作動油の回路の圧力）。シリンダの力（`*_joint_effort`）を受圧面積で割った値で、OperaSim-AGX-TAI で計算を足した（本家では常に 0）。
+
+- 計算：圧力 = |拘束の軸の力| ÷ 受圧面積（本家の `HydraulicActuator` の式）。軸の力は joint_states の effort と同じ値（可動範囲の止めに当たっていないとき）。
+- 力の向きで、effort > 0 なら偶数番（ヘッド側の面積 π/4·D² で割る）、effort < 0 なら奇数番（ロッド側の面積 π/4·(D² − d²) で割る）に入り、もう一方は 0。effort の正負がシリンダを押す向きか引く向きかは確かめていない。
+- 寸法はシーンの値（本家の既定 D = 0.1 m・d = 0.05 m）で、D37PXi-24 の寸法ではない。圧力の大きさに実機の意味はない。
+- 各要素の `header.frame_id` に下の名前が入る（名前は本家のまま）。bull_ope は 6 個とも同じ名前の列で記録する。
 
 | 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
 | --- | --- | --- | --- | --- |
-| `array[0].fluid_pressure`（`lift_up_main_pressure`） | float64 | Pa | lift up のメイン（作動油の回路）の油圧 | 各シリンダの回路に圧力センサを付ける。シリンダの力（`*_joint_effort`）を求めるのにも使う【推】 |
-| `array[1].fluid_pressure`（`lift_down_main_pressure`） | float64 | Pa | lift down のメイン（作動油の回路）の油圧 | 各シリンダの回路に圧力センサを付ける。シリンダの力（`*_joint_effort`）を求めるのにも使う【推】 |
-| `array[2].fluid_pressure`（`tilt_forward_main_pressure`） | float64 | Pa | tilt forward のメイン（作動油の回路）の油圧 | 各シリンダの回路に圧力センサを付ける。シリンダの力（`*_joint_effort`）を求めるのにも使う【推】 |
-| `array[3].fluid_pressure`（`tilt_back_main_pressure`） | float64 | Pa | tilt back のメイン（作動油の回路）の油圧 | 各シリンダの回路に圧力センサを付ける。シリンダの力（`*_joint_effort`）を求めるのにも使う【推】 |
-| `array[4].fluid_pressure`（`angle_right_main_pressure`） | float64 | Pa | angle right のメイン（作動油の回路）の油圧 | 各シリンダの回路に圧力センサを付ける。シリンダの力（`*_joint_effort`）を求めるのにも使う【推】 |
-| `array[5].fluid_pressure`（`angle_left_main_pressure`） | float64 | Pa | angle left のメイン（作動油の回路）の油圧 | 各シリンダの回路に圧力センサを付ける。シリンダの力（`*_joint_effort`）を求めるのにも使う【推】 |
+| `array[0].fluid_pressure`（`lift_up_main_pressure`） | float64 | Pa | lift のシリンダのヘッド側の圧力。effort > 0 のときだけ値が入る | シリンダのヘッド側の室に圧力センサを付ける【推】 |
+| `array[1].fluid_pressure`（`lift_down_main_pressure`） | float64 | Pa | lift のシリンダのロッド側の圧力。effort < 0 のときだけ値が入る | シリンダのロッド側の室に圧力センサを付ける【推】 |
+| `array[2].fluid_pressure`（`tilt_forward_main_pressure`） | float64 | Pa | tilt のシリンダのヘッド側の圧力。effort > 0 のときだけ値が入る | シリンダのヘッド側の室に圧力センサを付ける【推】 |
+| `array[3].fluid_pressure`（`tilt_back_main_pressure`） | float64 | Pa | tilt のシリンダのロッド側の圧力。effort < 0 のときだけ値が入る | シリンダのロッド側の室に圧力センサを付ける【推】 |
+| `array[4].fluid_pressure`（`angle_right_main_pressure`） | float64 | Pa | angle（右）のシリンダのヘッド側の圧力。effort > 0 のときだけ値が入る | シリンダのヘッド側の室に圧力センサを付ける【推】 |
+| `array[5].fluid_pressure`（`angle_left_main_pressure`） | float64 | Pa | angle（右）のシリンダのロッド側の圧力。effort < 0 のときだけ値が入る | シリンダのロッド側の室に圧力センサを付ける【推】 |
+
+**publishするデータの例**（止まっているとき。6 個のうち最初の 2 個）
+
+```yaml
+array:
+- header:
+    stamp:
+      sec: 68
+      nanosec: 59998478
+    frame_id: lift_up_main_pressure
+  fluid_pressure: 0.0
+  variance: 0.0
+- header:
+    stamp:
+      sec: 68
+      nanosec: 59998478
+    frame_id: lift_down_main_pressure
+  fluid_pressure: 6204703.018005907
+  variance: 0.0
+```
+
+### 1.6 `/d37pxi_24/pilot_fluid_pressure`
+
+**常に 0**。各シリンダのパイロット圧（操作の指令の圧力）の枠だけがあり、値は計算していない（本家のまま）。本家の `HydraulicActuator` にはメイン圧 × 0.2 で求める式があるが、負荷の力で決まる値になり、指令の圧力という意味と合わないので使っていない。シミュレーションでは指令（`blade_cmd`）がこれに当たる。各要素の `header.frame_id` に下の名前が入る。
+
+| 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
+| --- | --- | --- | --- | --- |
 | `array[0].fluid_pressure`（`lift_up_pilot_pressure`） | float64 | Pa | lift up のパイロット（操作の指令の圧力）の油圧 | PPC 弁のパイロット圧のセンサ、または電子制御（EPC）の指令の値。オペレータ・iMC の操作の量に当たる【推】 |
 | `array[1].fluid_pressure`（`lift_down_pilot_pressure`） | float64 | Pa | lift down のパイロット（操作の指令の圧力）の油圧 | PPC 弁のパイロット圧のセンサ、または電子制御（EPC）の指令の値。オペレータ・iMC の操作の量に当たる【推】 |
 | `array[2].fluid_pressure`（`tilt_forward_pilot_pressure`） | float64 | Pa | tilt forward のパイロット（操作の指令の圧力）の油圧 | PPC 弁のパイロット圧のセンサ、または電子制御（EPC）の指令の値。オペレータ・iMC の操作の量に当たる【推】 |
@@ -210,24 +242,17 @@ linear_acceleration_covariance: [0.0, …]  # 9 個すべて 0
 | `array[4].fluid_pressure`（`angle_right_pilot_pressure`） | float64 | Pa | angle right のパイロット（操作の指令の圧力）の油圧 | PPC 弁のパイロット圧のセンサ、または電子制御（EPC）の指令の値。オペレータ・iMC の操作の量に当たる【推】 |
 | `array[5].fluid_pressure`（`angle_left_pilot_pressure`） | float64 | Pa | angle left のパイロット（操作の指令の圧力）の油圧 | PPC 弁のパイロット圧のセンサ、または電子制御（EPC）の指令の値。オペレータ・iMC の操作の量に当たる【推】 |
 
-**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後。`main_fluid_pressure`、6 個のうち最初の 2 個。`pilot_fluid_pressure` も同じ形で、`frame_id` が `*_pilot_pressure`）
+**publishするデータの例**（6 個のうち最初の 1 個）
 
 ```yaml
 array:
-  - header:
-      stamp:
-        sec: 60
-        nanosec: 819998640
-      frame_id: 'lift_up_main_pressure'
-    fluid_pressure: 0.0
-    variance: 0.0
-  - header:
-      stamp:
-        sec: 60
-        nanosec: 819998640
-      frame_id: 'lift_down_main_pressure'
-    fluid_pressure: 0.0
-    variance: 0.0
+- header:
+    stamp:
+      sec: 68
+      nanosec: 59998478
+    frame_id: lift_up_pilot_pressure
+  fluid_pressure: 0.0
+  variance: 0.0
 ```
 
 ## 2. publish：`/clock`
