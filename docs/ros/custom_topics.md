@@ -79,19 +79,16 @@ data:
 
 ## 2. publish：`/sim/terrain_truth`
 
-地形の場の真値：LiDAR で原理的に見える地表（こぼれた土＝粒子を含む表面）の高さの格子。`TerrainFieldPublisher`（`DataCollection` の GameObject）が送る。将来 LiDAR から作る地形の地図と同じ形（`grid_map_msgs/GridMap`）にしてあり、ROS 側は入力を差し替えるだけで済むようにしている（notes decisions/2026-12-20_soil_stateを地形の場の真値の格子にする.md）。
-
-T83b6 では `/d37pxi_24/soil_state` という名前で作り、同じ日に `/sim/terrain_truth` に替えた。中身は地表の高さだけで、world に固定したシミュレーションの真値（実機では出ない）なので、ほかの真値と同じく `/sim/` の下に置く。将来 LiDAR から作る地図は、機体の名前空間（例：`/d37pxi_24/elevation_map`）の別のトピックにする（notes decisions/2026-12-20_地形の格子のトピック名をsim_terrain_truthにする.md）。
+地形の高さの格子の真値（粒子を含む、LiDAR で見える地表）。`TerrainFieldPublisher`（`DataCollection`）が送る。将来の LiDAR の地図と同じ型にしてある。T83b6 で `/d37pxi_24/soil_state` として作り、同じ日に名前を替えた（notes decisions/2026-12-20_地形の格子のトピック名をsim_terrain_truthにする.md）。
 
 | 項目 | 内容 |
 | --- | --- |
-| 型 | `grid_map_msgs/GridMap`（ROS 2 Humble の grid_map 2.0。C# は `Assets/RosMessages/GridMap/msg/`） |
-| 座標 | world に固定（`header.frame_id = world`、FLU。`global_pose`・`edge_*` と同じ）。FLU の x = Unity の z、y = −Unity の x、z = Unity の y |
-| 範囲 | x −15〜15 m・y 1.25〜12.8125 m（シーンの設定 x −15〜15・y 1〜13 m に入る頂点）。97 行 × 38 列 = 3,686 マス。開始位置 (−10, 7) から +x へ 16 m 削る作業と、横にこぼれた土を覆う |
-| マス | 0.3125 m。AGX の地形のマス（element size）と同じで、マスの中心は AGX の地形の頂点（補間しない）。地形の全体は 80 m × 80 m・257 × 257 頂点 |
-| 周期 | 0.1 s（シミュレーション時刻、10 Hz）。`header.stamp` は `Time.fixedTimeAsDouble`（`blade_state` の `sim_time` と同じ時計・同じステップの値） |
-| 並び | grid_map の約束どおり。`info.pose` は格子の中心、添字 (0, 0) は +x・+y の隅で、行は x が減る向き・列は y が減る向き。`data[i]` は列優先（`layout.dim[0].label = "column_index"`・`dim[1] = "row_index"`）で、マス (行 r, 列 c) は `data[i].data[c * 97 + r]`。`outer_start_index`・`inner_start_index` は 0 |
-| 重さ | 読み出しとメッセージづくり 平均 0.2〜0.4 ms・最大 3.4 ms（1 ステップ 20 ms。T83b6 の Play で測った） |
+| 型 | `grid_map_msgs/GridMap` |
+| 座標 | `world`（FLU） |
+| 範囲 | x −15〜15 m・y 1.25〜12.8125 m、97 行 × 38 列 |
+| マス | 0.3125 m（AGX の地形の頂点、補間なし） |
+| 周期 | 10 Hz（stamp は `blade_state` の `sim_time` と同じ時計） |
+| 並び | grid_map の約束（(0, 0) は +x・+y の隅、列優先）。マス (r, c) は `data[i].data[c * 97 + r]` |
 
 | 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
 | --- | --- | --- | --- | --- |
@@ -106,7 +103,7 @@ T83b6 では `/d37pxi_24/soil_state` という名前で作り、同じ日に `/s
 - `soil_truth` の `ground_vis_*`・`pile_volume_vis`、`/sim/height_grid` の `h_vis` と同じ時刻の値が合うことを確かめた（T83b6 の報告。`ground_vis_*` の差は中央値 0.004 mm）。
 - RViz で機体と重ねて見る：WS-Bulldozer の `bull_ope_viz`（`ros2 launch bull_ope_viz view_terrain.launch.py`）。
 
-**例**（T83b6 の検証の 1 本、dirt_1・深さ 12 cm、走行の途中。`data` は最初の 3 マスと溝の中の 1 マス）
+**publishするデータの例**
 
 ```yaml
 header:
@@ -133,7 +130,7 @@ outer_start_index: 0
 inner_start_index: 0
 ```
 
-**イメージ図**（記録した格子から作った図。走り始め・途中・終わり。棒の色は高さ、赤は刃先の線、橙は機体の位置の目安）
+**イメージ図**
 
 ![terrain_truthの棒の図](images/terrain_truth/terrain_truth_bars_3times.png)
 
