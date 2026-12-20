@@ -3822,7 +3822,7 @@ MonoBehaviour:
   resolution: 0.3125
   publishInterval: 0.1
   timingLogInterval: 100
-  topicName: /d37pxi_24/soil_state
+  topicName: /sim/terrain_truth
   frameId: world
 --- !u!114 &118486663
 MonoBehaviour:

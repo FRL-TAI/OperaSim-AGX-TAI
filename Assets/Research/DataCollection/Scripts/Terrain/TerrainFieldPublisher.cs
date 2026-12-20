@@ -13,6 +13,7 @@ namespace PWRISimulator.ROS
     /// <summary>
     /// 地形の場の真値：粒子を含む見える地表の高さの格子を grid_map_msgs/GridMap で配信する
     /// （notes decisions/2026-12-20_soil_stateを地形の場の真値の格子にする.md、T83b6）。
+    /// トピック名は /d37pxi_24/soil_state で作り、同じ日に /sim/terrain_truth に替えた（decisions/2026-12-20_地形の格子のトピック名をsim_terrain_truthにする.md）。
     ///
     /// 格子：
     ///   - 座標は world に固定（frame_id = world、FLU。global_pose・edge_* と同じ。FLU の x = Unity の z、y = −Unity の x、z = Unity の y）。
@@ -46,7 +47,7 @@ namespace PWRISimulator.ROS
         [SerializeField] int timingLogInterval = 100;        // この回数の配信ごとに、読み出しの処理時間を Console に出す（0 で出さない）
 
         [Header("ROS")]
-        [SerializeField] string topicName = "/d37pxi_24/soil_state";
+        [SerializeField] string topicName = "/sim/terrain_truth";
         [SerializeField] string frameId = "world";
 
         const string LayerElevation = "elevation";

@@ -77,9 +77,11 @@ data:
 
 ![blade_stateのイメージ図](images/blade_state/blade_state_model.png)
 
-## 2. publish：`/d37pxi_24/soil_state`
+## 2. publish：`/sim/terrain_truth`
 
 地形の場の真値：LiDAR で原理的に見える地表（こぼれた土＝粒子を含む表面）の高さの格子。`TerrainFieldPublisher`（`DataCollection` の GameObject）が送る。将来 LiDAR から作る地形の地図と同じ形（`grid_map_msgs/GridMap`）にしてあり、ROS 側は入力を差し替えるだけで済むようにしている（notes decisions/2026-12-20_soil_stateを地形の場の真値の格子にする.md）。
+
+T83b6 では `/d37pxi_24/soil_state` という名前で作り、同じ日に `/sim/terrain_truth` に替えた。中身は地表の高さだけで、world に固定したシミュレーションの真値（実機では出ない）なので、ほかの真値と同じく `/sim/` の下に置く。将来 LiDAR から作る地図は、機体の名前空間（例：`/d37pxi_24/elevation_map`）の別のトピックにする（notes decisions/2026-12-20_地形の格子のトピック名をsim_terrain_truthにする.md）。
 
 | 項目 | 内容 |
 | --- | --- |
@@ -133,17 +135,17 @@ inner_start_index: 0
 
 **イメージ図**（記録した格子から作った図。走り始め・途中・終わり。棒の色は高さ、赤は刃先の線、橙は機体の位置の目安）
 
-![soil_stateの棒の図](images/soil_state/soil_state_bars_3times.png)
+![terrain_truthの棒の図](images/terrain_truth/terrain_truth_bars_3times.png)
 
 終わりの時刻を上から見た図（等高線は初期の地面からの差、赤は刃先の中点の軌跡）
 
-![soil_stateの等高線](images/soil_state/soil_state_contour_end.png)
+![terrain_truthの等高線](images/terrain_truth/terrain_truth_contour_end.png)
 
 ## 3. publish：`/sim/soil_truth`
 
 排土板の周りの土の値（地面の高さ・刃の前の土の質量と体積・山の体積・締固め）。`sim_time` を含めて 72 個。`blade_state`（§1）と同じステップで、同じ `sim_time` を入れて送る。
 
-2026-12-20（T83b6）に、`/d37pxi_24/soil_state` から名前を替えた（中身・計算は変えていない）。`/d37pxi_24/soil_state` は地形の高さの格子（§2）になった。72 個の整理（格子から計算できる値を外すなど）は、関門（T83c）で使う値を確かめてから別に決める。多くは AGX の内部の量で、実機で取れるかの扱いが `blade_state` と違う（README.md §4）。
+2026-12-20（T83b6）に、`/d37pxi_24/soil_state` から名前を替えた（中身・計算は変えていない）。その後、地形の高さの格子（§2）に `/d37pxi_24/soil_state` を使い、同じ日に `/sim/terrain_truth` に替えたので、今は `/d37pxi_24/soil_state` を使っていない。72 個の整理（格子から計算できる値を外すなど）は、関門（T83c）で使う値を確かめてから別に決める。多くは AGX の内部の量で、実機で取れるかの扱いが `blade_state` と違う（README.md §4）。
 
 型は `std_msgs/Float64MultiArray` で、値の名前を `layout.dim[0].label` にカンマ区切りで入れる（受信側は名前で取り出す）。データ型はすべて `float64`（`data` の要素）。締固めの値（`state_*`）は Scripting Define Symbols の `AGX_GRID_CONTROL` が有効なときだけ値が入る（このプロジェクトでは有効）。
 
