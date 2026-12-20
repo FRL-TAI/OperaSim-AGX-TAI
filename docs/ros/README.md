@@ -44,7 +44,7 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 | `d37pxi_24` | `TrackMessageSubscriber` | ~~`/d37pxi_24/track_volume_cmd`~~ | ~~`com3_msgs/JointCmd`~~ | ~~subscribe~~ |
 | `d37pxi_24` | `BulldozerBladeSubscriber` | `/d37pxi_24/blade_cmd` | `com3_msgs/JointCmd` | subscribe |
 | `d37pxi_24` | `BulldozerSettingSubscriber` | `/d37pxi_24/emg_stop_cmd` | `std_msgs/Bool` | subscribe |
-| `ROS/WorldClock` | `ROSClockPublisher` | `/clock` | `rosgraph_msgs/Clock`（詳細は [default_topics.md §2](default_topics.md#2-publishclock)） | publish |
+| `ROS/WorldClock` | `ROSClockPublisher` | `/clock` | `rosgraph_msgs/Clock`（詳細は [default_topics.md §2](default_topics.md#2-publishclockrosgraph_msgsclock)） | publish |
 | `DataCollection` | `BladeStatePublisher` | `/d37pxi_24/blade_state` | `std_msgs/Float64MultiArray` | publish |
 | `DataCollection` | `BladeStatePublisher` | `/sim/soil_truth` | `std_msgs/Float64MultiArray` | publish |
 | `DataCollection` | `TerrainFieldPublisher` | `/sim/terrain_truth` | `grid_map_msgs/GridMap` | publish |

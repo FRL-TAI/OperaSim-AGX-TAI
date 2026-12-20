@@ -6,7 +6,7 @@
 
 ## 1. publish：ブルドーザ（`/d37pxi_24/*`）
 
-### 1.1 `/d37pxi_24/joint_states`
+### 1.1 `/d37pxi_24/joint_states`（`sensor_msgs/JointState`）
 排土板の 3 つのシリンダ（リフト・チルト・アングル）の伸び・速さ・力と、左右の履帯のスプロケットの回転角・角速度・トルク
 
 | 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
@@ -45,7 +45,7 @@ effort: [-60665.86673394408, -20809.46422659743, -75939.50647117883, 10118.33681
 ![joint_statesのイメージ](images/joint_states/joint_overview.png)
 
 
-### 1.2 `/d37pxi_24/global_pose`
+### 1.2 `/d37pxi_24/global_pose`（`nav_msgs/Odometry`）
 
 機体の位置・姿勢（ワールド）と速度（車体の向き）の真値。速度（`twist`）は OperaSim-AGX-TAI で足したもの（本家では常に 0）。
 
@@ -103,7 +103,7 @@ twist:
 ![global_poseのイメージ](images/global_pose/global_pose_model.png)
 
 
-### 1.3 `/d37pxi_24/odom_pose`
+### 1.3 `/d37pxi_24/odom_pose`（`nav_msgs/Odometry`）
 
 履帯の回転から推した平面の位置と向き（推測航法）。寸法の値が今の機体と合っておらず、**bull_ope は使わない**
 
@@ -150,7 +150,7 @@ twist:
 **イメージ図**
 ![odom_poseのイメージ](images/odom_pose/odom_pose_model.png)
 
-### 1.4 `/d37pxi_24/upper_body_rot`
+### 1.4 `/d37pxi_24/upper_body_rot`（`sensor_msgs/Imu`）
 
 車体（`body_link`）に付いた IMU の姿勢・角速度・加速度。bull_ope は加速度だけを記録する（`imu_ax`〜`imu_az`）。
 
@@ -191,7 +191,7 @@ linear_acceleration_covariance: [0.0, …]  # 9 個すべて 0
 **イメージ図**
 ![upper_body_rotのイメージ](images/upper_body_rot/upper_body_rot_model.png)
 
-### 1.5 `/d37pxi_24/main_fluid_pressure`
+### 1.5 `/d37pxi_24/main_fluid_pressure`（`com3_msgs/FluidPressureArray`）
 
 lift・tilt・angle の各シリンダのメイン圧。シリンダの力（`*_joint_effort`）の大きさを受圧面積で割った値（OperaSim-AGX-TAI で追加。本家では常に 0）。
 
@@ -231,7 +231,7 @@ array:
 **イメージ図**
 ![main_fluid_pressureのイメージ](images/main_fluid_pressure/main_fluid_pressure_model.png)
 
-### 1.6 `/d37pxi_24/pilot_fluid_pressure`
+### 1.6 `/d37pxi_24/pilot_fluid_pressure`（`com3_msgs/FluidPressureArray`）
 
 **常に 0**。各シリンダのパイロット圧（操作の指令の圧力）の枠だけがあり、値は計算していない（本家のまま）。本家の `HydraulicActuator` にはメイン圧 × 0.2 で求める式があるが、負荷の力で決まる値になり、指令の圧力という意味と合わないので使っていない。シミュレーションでは指令（`blade_cmd`）がこれに当たる。各要素の `header.frame_id` に下の名前が入る。
 
@@ -257,7 +257,7 @@ array:
   variance: 0.0
 ```
 
-## 2. publish：`/clock`
+## 2. publish：`/clock`（`rosgraph_msgs/Clock`）
 
 シミュレーション専用。
 
@@ -323,7 +323,7 @@ velocity: [0.015533730983734118, 0.0, 0.0]
 effort: [0.0, 0.0, 0.0]
 ```
 
-### 3.3 `/d37pxi_24/track_cmd`・`/d37pxi_24/track_volume_cmd`・`/d37pxi_24/emg_stop_cmd`
+### 3.3 `/d37pxi_24/track_cmd`・`/d37pxi_24/track_volume_cmd`（`com3_msgs/JointCmd`）・`/d37pxi_24/emg_stop_cmd`（`std_msgs/Bool`）
 
 | 名称 | データ型 | 単位 | 物理的意味 |
 | --- | --- | --- | --- |

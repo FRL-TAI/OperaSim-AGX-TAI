@@ -4,7 +4,7 @@
 
 座標系・時刻、表の列の意味（「実機で取得可能か」の書き方）は [README.md](README.md) を参照。
 
-## 1. publish：`/d37pxi_24/blade_state`
+## 1. publish：`/d37pxi_24/blade_state`（`std_msgs/Float64MultiArray`）
 
 排土板の値（力・刃先の位置・幅・角度）。24 個。AGX の 1 ステップの直後（`PostStepForward`）に読み、`soil_truth`（§3）と同じ `sim_time` を入れて送る。
 
@@ -77,9 +77,9 @@ data:
 
 ![blade_stateのイメージ図](images/blade_state/blade_state_model.png)
 
-## 2. publish：`/sim/terrain_truth`
+## 2. publish：`/sim/terrain_truth`（`grid_map_msgs/GridMap`）
 
-地形の高さの格子の真値（粒子を含む、LiDAR で見える地表）。`TerrainFieldPublisher`（`DataCollection`）が 10 Hz で送る。型は `grid_map_msgs/GridMap` で、将来の LiDAR の地図と同じ型にしてある。
+地形の高さの格子の真値（粒子を含む、LiDAR で見える地表）。`TerrainFieldPublisher`（`DataCollection`）が 10 Hz で送る。将来の LiDAR の地図と同じ型にしてある。
 
 `GridMap` は、格子の置き方（`info`）と、層ごとの値の配列（`layers`・`data`）を 1 つのメッセージに持つ。下の表は、そのフィールドを上から順に並べ、このトピックでの値を書いたもの。
 
@@ -139,7 +139,7 @@ inner_start_index: 0
 
 ![terrain_truthの等高線](images/terrain_truth/terrain_truth_contour_end.png)
 
-## 3. publish：`/sim/soil_truth`
+## 3. publish：`/sim/soil_truth`（`std_msgs/Float64MultiArray`）
 
 排土板の周りの土の値（地面の高さ・刃の前の土の質量と体積・山の体積・締固め）。`sim_time` を含めて 72 個。`blade_state`（§1）と同じステップで、同じ `sim_time` を入れて送る。
 
@@ -472,7 +472,7 @@ setup の `record_compaction` が true のエピソードだけ、1 s ごとに�
 {"command": "phase", "phase": "idle"}
 ```
 
-### 5.2 `/estimation/state`・`/estimation/soil`
+### 5.2 `/estimation/state`（`std_msgs/String`）・`/estimation/soil`（`std_msgs/Float32MultiArray`）
 
 推論のノード `estimate_demo` が送り、Unity は右上のパネル（`AutonomousControlOverlay`）に表示するだけ（物理には何も入らない）。
 
