@@ -11,7 +11,7 @@ namespace PWRISimulator.ROS
     /// データ収集のエピソード管理。
     ///
     /// 受信 /sim/episode_cmd （std_msgs/String, JSON）
-    ///   {"command":"setup", "request_id":…, "episode_name":…, "episode_index":…, "total_episodes":…,
+    ///   {"command":"setup", "request_id":…, "run_name":…, "episode_name":…, "episode_index":…, "total_episodes":…,
     ///    "soil":{"cohesion":Pa, "friction_angle_deg":deg, "density":kg/m3, "swell_factor":…, "youngs_modulus":Pa,
     ///            "hardening_ke":…, "hardening_ne":…, "max_density":kg/m3},
     ///    "terrain_ops":[{"type":"compaction_rect", "x_start":…, "x_end":…, "y_min":…, "y_max":…, "value":…, "depth":…}]}
@@ -19,6 +19,8 @@ namespace PWRISimulator.ROS
     ///     soil の負の値は「変更しない」。ただし maxDensity は、max_density を指定しなければ
     ///     MaxDensityPerDensity × ρ（設定後の density）にする（締固めの上限をどの ρ でも同じ比にする。案D）。
     ///     terrain_ops の座標は開始時の刃先中点が原点、x:前方, y:左方 [m]
+    ///     run_name は実行の名前（ROS 側の出力のフォルダ名、例 run_20261221_035643_reload50）。
+    ///     Editor.log の setup の行に書き、check_watchdog.py が (run, request_id) で引く（R3。なくてもよい）。
     ///   {"command":"phase", "phase":"running"}  → 表示用の進行状況だけ更新
     ///   {"command":"reload"}                     → シーンを読み込み直す（SceneReloader を使う）
     ///
@@ -50,6 +52,7 @@ namespace PWRISimulator.ROS
         {
             public string command;
             public int request_id;
+            public string run_name;      // 実行の名前（R3。古い ROS 側は送らないので空になりうる）
             public string episode_name;
             public int episode_index;
             public int total_episodes;
@@ -201,7 +204,7 @@ namespace PWRISimulator.ROS
 
             // 材料・接触材料・土の設定を Console に出す（読むだけ。物理は変えない）
             if (logMaterials)
-                MaterialReadout.LogSetup(terrain, shovel, cmd.episode_name, cmd.request_id);
+                MaterialReadout.LogSetup(terrain, shovel, cmd.episode_name, cmd.request_id, cmd.run_name);
         }
 
         void ApplySoil(SoilSpec s)

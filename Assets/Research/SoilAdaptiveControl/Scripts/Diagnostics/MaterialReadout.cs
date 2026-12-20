@@ -28,11 +28,15 @@ namespace PWRISimulator.ROS
         const string Tag = "[MaterialReadout]";
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
-        public static void LogSetup(DeformableTerrain terrain, DeformableTerrainShovel shovel, string episodeName, int requestId)
+        public static void LogSetup(DeformableTerrain terrain, DeformableTerrainShovel shovel, string episodeName, int requestId, string runName = null)
         {
             var sb = new StringBuilder();
             void Line(string s) => sb.Append(Tag).Append(' ').Append(s).Append('\n');
-            Line($"==== setup episode={episodeName} request_id={requestId} ====");
+            // run_name があれば (run, request_id) で引けるように書く（R3）。なければ今までの形
+            if (string.IsNullOrEmpty(runName))
+                Line($"==== setup episode={episodeName} request_id={requestId} ====");
+            else
+                Line($"==== setup run={runName} episode={episodeName} request_id={requestId} ====");
             try
             {
                 var native = terrain.Native;
