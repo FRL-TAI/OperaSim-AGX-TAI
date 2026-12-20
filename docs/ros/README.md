@@ -75,19 +75,3 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 | `global_pose` | `frame_id = world`。pose は Unity のワールドの位置・回転を ROS-TCP-Connector の `To<FLU>()` で変換したもの。twist は `child_frame_id`（`base_link`）の FLU で、AGX のワールド（右手系）から (x, y, z)_FLU = (z, x, y)_AGX で移してから `base_link` の向きで回したもの（角速度にも同じ式が使える） |
 | エピソード座標系（`/sim/*`） | setup の指令を受けた時点の刃先の中点が原点、`base_link`（または `body_link`）の前方を水平にした向きが x、左方が y [m] |
 | 時刻 | `header.stamp`・`sim_time`（`blade_state`・`earthmoving_truth` は同じステップで同じ値。`terrain_truth` の格子の stamp も同じ時計）は Unity の物理の時刻 `Time.fixedTimeAsDouble`（1 ステップ 0.02 s）。シーンを読み込み直しても 0 には戻らない。`/clock` は `Time.timeAsDouble`（フレームの時刻）で、物理の時刻と最大 1 ステップずれる |
-
-## 4. 実機で取れない値のまとめ
-
-推定器の入力は「実機で計測できる量」に限る（notes の研究方針）。この表は、各文書の表の「実機で取得可能か」を、取り方の種類でまとめたもの。
-
-| 種類 | 値 | 実機での扱い |
-| --- | --- | --- |
-| iMC の標準装備で取れる（出典あり） | `edge_x/y/z`、`global_pose` の位置・姿勢、`upper_body_rot`、`lift_joint`・`tilt_joint` の position・velocity | GNSS（キャブ上）・IMU+・ストロークセンサ付きシリンダ |
-| センサを足せば取れる【推】 | `*_joint_effort`（シリンダの力）、`*_track_vel`・`*_track_effort`（走行の速さ・駆動力）、`*_fluid_pressure` | シリンダの圧力センサ、走行モータの回転数・回路圧のセンサ |
-| LiDAR・測量を足せば取れる【推】 | `terrain_truth` の `elevation`・`elevation_initial` | キャブ上などの LiDAR・ステレオカメラ、作業の前後の測量 |
-| 合計（またはその一部）しか取れない | `F_total_*`（間接に推定） | シリンダの力と走行の駆動力から逆算する【推】 |
-| 見積もれる | `earthmoving_truth` の `cut_volume_step` | 刃先の深さ × 幅 × 進んだ距離（GNSS＋IMU＋ストローク）。flat_cut で 0.97〜0.98 倍 |
-| 取れない（AGX のモデルの内部の量） | `F_pen`・`F_sep`・`F_def`・`F_con`・`T_pen`、`earthmoving_truth` の `wedge_mass`〜`pile_flow_mass`（静止土と流動土を分けられない） | —（実機では分けられない・存在しない） |
-| ラベル（実機では別の試験で求める） | `/sim/episode_status` の `cohesion`〜`youngs_modulus` | 土質試験 |
-| 諸元の固定値 | `blade_width` | カタログの値 |
-
