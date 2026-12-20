@@ -1,15 +1,15 @@
-# DataCollectionScene：データ収集用のシーン
+# FlatTerrainScene：研究用のシーン（平らな地面）
 
 ## 1. 該当ファイル
 | 項目 | 内容 |
 | --- | --- |
-| シーン | `Assets/Research/DataCollection/Scenes/DataCollectionScene.unity` |
-| 地形のデータ | `Assets/Research/DataCollection/Terrain/FlatTerrainData.asset`（OperaSim の `FlatTerrainData` を複製したもの） |
+| シーン | `Assets/Research/SoilAdaptiveControl/Scenes/FlatTerrainScene.unity` |
+| 地形のデータ | `Assets/Research/SoilAdaptiveControl/Terrain/FlatTerrainData.asset`（OperaSim の `FlatTerrainData` を複製したもの） |
 | 対になる ROS2 側 | `ws-bulldozer` リポジトリの `bull_ope` パッケージ（[docs/bull_ope/README.md](https://github.com/FRL-TAI/WS-Bulldozer/blob/main/docs/bull_ope/README.md)） |
 
 
 ## 2. 目的
-土質パラメータ推定用の学習データを集めるための専用のシーン。
+土質適応型の自動制御の研究（土質パラメータ推定の学習データの収集と、実験）に使う、平らな地面のシーン。
 
 - 切削深さを「元の地面の高さ − 刃先の高さ」で求めるため、ブルドーザの前方に平らな地面を用意する。
 - 自作のコンポーネントは、データ収集に使うもの（`DataCollection`）と、検証・実験に使うもの（`Experiments`）の2つのオブジェクトにまとめる。GameObject はなるべく増やさない。
@@ -47,7 +47,7 @@
 
 
 ## 4. 使い方
-1. プロジェクトウィンドウから `DataCollectionScene` を開く。
+1. プロジェクトウィンドウから `FlatTerrainScene` を開く。
 2. コンテナ内で ROS-TCP-Endpoint を起動する（`ros2 run ros_tcp_endpoint default_server_endpoint`）。
 3. Play を押す。Game ビューの右下に「データ収集」の枠（状態 idle）が表示される。
 4. ROS2 側で `bull_ope` の `test_episode` または `collect_data` を実行する。以降は ROS2 側からの指令で自動的に進む。

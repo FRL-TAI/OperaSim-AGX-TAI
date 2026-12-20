@@ -8,7 +8,7 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 | OperaSim-AGX-TAI | `agx-2.42` ブランチ（`e2b5aef8`） |
 | AGX Dynamics | 2.42.2.1 |
 | AGXUnity | 5.6.1 |
-| シーン | `Assets/Research/DataCollection/Scenes/DataCollectionScene.unity` |
+| シーン | `Assets/Research/SoilAdaptiveControl/Scenes/FlatTerrainScene.unity` |
 | ROS 2 側 | WS-Bulldozer `agx-2.42` ブランチの `bull_ope` |
 
 - 中身はソースコードとシーンの設定から確かめた。
@@ -29,7 +29,7 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 
 ## 2. トピックの一覧
 
-`DataCollectionScene` で、どの GameObject がトピックを出す（受ける）か。
+`FlatTerrainScene` で、どの GameObject がトピックを出す（受ける）か。
 
 | GameObject | コンポーネント | topic 名 | 型 | 向き（Unity 視点） |
 | --- | --- | --- | --- | --- |

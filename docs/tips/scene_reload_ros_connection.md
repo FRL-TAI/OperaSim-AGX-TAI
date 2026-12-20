@@ -5,8 +5,8 @@
 |---|---|
 | シミュレータ | OperaSim-AGX（Unity + AGX Dynamics for Unity） |
 | Unity ⇔ ROS 2 通信 | ROS-TCP-Connector 0.7.0（`ros_tcp_endpoint` 経由） |
-| シーン | `DataCollectionScene`（シーンを読み込み直してエピソードを初期化する） |
-| 関係するスクリプト | `Assets/Research/DataCollection/Scripts/Scene/SceneReloader.cs` |
+| シーン | `FlatTerrainScene`（シーンを読み込み直してエピソードを初期化する） |
+| 関係するスクリプト | `Assets/Research/SoilAdaptiveControl/Scripts/Scene/SceneReloader.cs` |
 
 
 ## 1. 現象

@@ -3,8 +3,8 @@
 ## 1. 該当ファイル
 | 項目 | 内容 |
 | --- | --- |
-| ファイル | `Assets/Research/DataCollection/Scripts/ROS/BladeStatePublisher.cs` |
-| 依存するファイル | `Assets/Research/DataCollection/Scripts/Terrain/SoilSimUtils.cs`、`Assets/Research/DataCollection/Scripts/Terrain/PileVolume.cs`（`pile_static_mass`・`pile_flow_mass`） |
+| ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/ROS/BladeStatePublisher.cs` |
+| 依存するファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Terrain/SoilSimUtils.cs`、`Assets/Research/SoilAdaptiveControl/Scripts/Terrain/PileVolume.cs`（`pile_static_mass`・`pile_flow_mass`） |
 | 取り付け先 | シーンの `DataCollection` オブジェクト |
 | 配信するトピック | `/d37pxi_24/blade_state`・`/sim/earthmoving_truth`（どちらも `std_msgs/Float64MultiArray`、50 Hz） |
 

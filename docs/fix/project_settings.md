@@ -19,7 +19,7 @@
 - 変更：
   - ブルドーザ `d37pxi_24` 以外の建機（`zx200`・`zx120`・`ic120`・`mst110cr`）を無効にした。
   - `BladeStatePublisher`・`SimEpisodeManager`・`EpisodeStatusOverlay` を付けた（データ収集を作り始めたときのもの）。
-- データ収集には `MainScene` ではなく [DataCollectionScene](../feature/DataCollectionScene.md) を使う。
+- データ収集には `MainScene` ではなく [FlatTerrainScene](../feature/FlatTerrainScene.md) を使う。
 
 ## 4. VS Code の既定のソリューション名（`cbe62157`）
 - ファイル：`.vscode/settings.json`

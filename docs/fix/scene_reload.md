@@ -17,4 +17,4 @@
 - 変更：
   - このコンポーネントが動き始めてからのフレーム数（`framesSinceStart`）で判定する。
   - 動き始めてから 5 フレームまでは基準を取り直し続け、前の値もそろえて「減った」と報告しない。
-- 結果：50 回の読み込み直しで 99 → 0 回。`ConvertUnityTimeToRealTime` の値は変わらない（DataCollectionScene の購読は `useTimeCorrectedValues = 0` なので、もともと使っていない）。
+- 結果：50 回の読み込み直しで 99 → 0 回。`ConvertUnityTimeToRealTime` の値は変わらない（FlatTerrainScene の購読は `useTimeCorrectedValues = 0` なので、もともと使っていない）。

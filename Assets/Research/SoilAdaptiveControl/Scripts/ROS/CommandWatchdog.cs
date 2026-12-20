@@ -25,7 +25,7 @@ namespace PWRISimulator.ROS
     ///   受け取った指令のメッセージ（TrackMessageSubscriber.VelocityCmd・BulldozerBladeSubscriber.BladeCmd）は、
     ///   MessageSubscriptionHandler が保持している最後のメッセージと同じオブジェクトなので、その中身を 0 に書き換える。
     ///   新しい指令が来れば、それに置き換わる。本家のスクリプトは変えない。
-    ///   （DataCollectionScene の購読は useTimeCorrectedValues = 0 で、最後のメッセージをそのまま使う。）
+    ///   （FlatTerrainScene の購読は useTimeCorrectedValues = 0 で、最後のメッセージをそのまま使う。）
     ///
     /// 時刻はシミュレーション時刻（Time.fixedTimeAsDouble）。Unity が重くて物理が進まない間は働かない。
     /// 読み込み直しのたびに、BulldozerInput のある GameObject に自分で付く（GameObject は増やさない）。

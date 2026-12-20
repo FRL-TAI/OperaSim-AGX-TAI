@@ -3,7 +3,7 @@
 ## 1. 該当ファイル
 | 項目 | 内容 |
 | --- | --- |
-| ファイル | `Assets/Research/DataCollection/Scripts/Scene/SceneReloader.cs` |
+| ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Scene/SceneReloader.cs` |
 | 取り付け先 | シーンの `DataCollection` オブジェクト |
 | 呼び出し元 | `SimEpisodeManager`（`/sim/episode_cmd` の `{"command":"reload"}`）、Inspector のコンテキストメニュー |
 

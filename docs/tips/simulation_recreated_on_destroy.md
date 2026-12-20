@@ -4,7 +4,7 @@
 | 項目 | 内容 |
 |---|---|
 | シミュレータ | OperaSim-AGX（Unity + AGX Dynamics for Unity） |
-| シーン | `DataCollectionScene`（シーンを読み込み直してエピソードを初期化する） |
+| シーン | `FlatTerrainScene`（シーンを読み込み直してエピソードを初期化する） |
 | 関係するスクリプト | `Assets/3rdParty/AWSIM-IMU/ImuSensor.cs`（`d37pxi_24` の `body_link` に付いている） |
 
 
@@ -69,4 +69,4 @@ public void OnDisable()
 Get-ChildItem -Path Assets -Filter *.cs -Recurse | Where-Object { $_.FullName -notmatch "\\AGXUnity\\" } | Select-String -Pattern "void OnDestroy|void OnDisable" -Context 0,15 | Where-Object { ($_.Context.PostContext -join "`n") -match "Simulation\.Instance|GetSimulation\(\)" } | ForEach-Object { "==== $($_.Path):$($_.LineNumber)"; $_.Line; $_.Context.PostContext; "" }
 ```
 
-2026/10/16 時点では、`Assets/Scripts/ParticleEmitter.cs` の `OnDestroy` にも同じ書き方（`Simulation.Instance?.Native`。`?.` では作り直しを防げない）がある。`DataCollectionScene` では使われていないので直していないが、粒子の放出を使うシーンで読み込み直しをする場合は、同じように直す。
+2026/10/16 時点では、`Assets/Scripts/ParticleEmitter.cs` の `OnDestroy` にも同じ書き方（`Simulation.Instance?.Native`。`?.` では作り直しを防げない）がある。`FlatTerrainScene` では使われていないので直していないが、粒子の放出を使うシーンで読み込み直しをする場合は、同じように直す。

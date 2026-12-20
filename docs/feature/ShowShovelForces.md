@@ -3,7 +3,7 @@
 ## 1. 該当ファイル
 | 項目 | 内容 |
 | --- | --- |
-| ファイル | `Assets/Research/DataCollection/Scripts/Experiments/ShowShovelForces.cs` |
+| ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Experiments/ShowShovelForces.cs` |
 | 取り付け先 | シーンの `Experiments` オブジェクト（検証用のコンポーネントの置き場所） |
 
 
@@ -47,7 +47,7 @@ Game ビューの右上に「Shovel forces」というウィンドウが開き�
 ### 仕様上の注意
 
 - **座標系と符号：** 表示は AGX のワールド座標系の値で、車体基準ではない。`BladeStatePublisher` の値（車体基準）とは成分の並びが異なり、Separation・Deformer・Contact は符号も逆になる。比べるときは、それぞれの力の大きさ（各成分の2乗和の平方根）で比べる。
-- **対象の Shovel：** 地形に登録された最初の Shovel の力だけを表示する。無効化された機体の Shovel は Play 開始時に取り除かれるため、d37pxi_24 だけを有効にしている場合（MainScene でそのように設定した場合や DataCollectionScene）は、その排土板の力が表示される。
+- **対象の Shovel：** 地形に登録された最初の Shovel の力だけを表示する。無効化された機体の Shovel は Play 開始時に取り除かれるため、d37pxi_24 だけを有効にしている場合（MainScene でそのように設定した場合や FlatTerrainScene）は、その排土板の力が表示される。
 - **読み込み直し：** シーンを読み込み直すと、ウィンドウは閉じた状態に戻る。開き直すには、もう一度「Toggle Shovel Forces」を選ぶ。
 - **表示のみ：** 値は画面に表示されるだけで、記録・配信はされない。データとして使う場合は `BladeStatePublisher` を用いる。
 - **粒子からの力：** 排土板の前でこぼれた土の粒子は、既定では排土板に力を返さない（AGX マニュアル 23.19）。そのため、表示される力に粒子からの力は含まれない。

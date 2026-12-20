@@ -1,6 +1,6 @@
 # ブルドーザ（`d37pxi_24`）のモデルの変更
 
-`DataCollectionScene` の `d37pxi_24` は本家のモデルを写したもの。研究のために、次の 3 つを変えた。
+`FlatTerrainScene` の `d37pxi_24` は本家のモデルを写したもの。研究のために、次の 3 つを変えた。
 
 ## 1. 走行を `cmd_vel` で指令する
 - 変更：`d37pxi_24` の `Bulldozer Input` の `Movement Control Type` を `Twist Command` にする。

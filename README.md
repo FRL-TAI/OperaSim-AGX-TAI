@@ -44,7 +44,7 @@
 2. 追加されたプロジェクトのタイトルを押し, Unity Editorで開く
 3. 使うシーンをプロジェクトウィンドウからダブルクリックしてロードする
    - 通常の操作：`Assets/Scenes/MainScene.unity`
-   - データ収集：`Assets/Research/DataCollection/Scenes/DataCollectionScene.unity`（[データ収集用のシーン](docs/feature/DataCollectionScene.md)）
+   - 研究（データ収集・実験）：`Assets/Research/SoilAdaptiveControl/Scenes/FlatTerrainScene.unity`（[研究用のシーン（平らな地面）](docs/feature/FlatTerrainScene.md)）
 4. Assets/AGXUnity/Plugins/x86_64のフォルダへAGX Dynamicsのライセンスファイルをコピー&ペースト
 5. RoboticsタブからROS Settingを開き、ROS TCP Endpointで接続するPCのIPアドレスおよびポート番号を入力する（既定は `localhost:10000`）
 6. Playボタンを押してシミュレーションを実行
@@ -54,8 +54,8 @@
 研究に直接関わるもの（自作のスクリプト・シーン・地形のデータ）は、すべて `Assets/Research/` 以下にある。`Assets/Research/` の外にある OperaSim-AGX 本体のファイル・設定を変えたものは、[docs/fix/README.md](docs/fix/README.md) にまとめている。
 
 ```
-Assets/Research/DataCollection/
-├ Scenes/     DataCollectionScene.unity（データ収集用のシーン）
+Assets/Research/SoilAdaptiveControl/
+├ Scenes/     FlatTerrainScene.unity（研究用のシーン（平らな地面））
 ├ Scripts/
 │  ├ ROS/          BladeStatePublisher.cs、SimEpisodeManager.cs、CommandWatchdog.cs、MaterialReadout.cs
 │  ├ Scene/        SceneReloader.cs、ReloadDiagnostics.cs
@@ -69,7 +69,7 @@ Assets/Research/DataCollection/
 - [Topicの詳細について](docs/ros/README.md)
 
 ### 追加機能について
-- [データ収集用のシーン](docs/feature/DataCollectionScene.md)
+- [研究用のシーン（平らな地面）](docs/feature/FlatTerrainScene.md)
 - [排土板まわりの状態の配信](docs/feature/BladeStatePublisher.md)
 - [データ収集のエピソード管理](docs/feature/SimEpisodeManager.md)
 - [シーンの読み込み直しによる初期化](docs/feature/SceneReloader.md)

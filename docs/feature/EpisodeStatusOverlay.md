@@ -3,8 +3,8 @@
 ## 1. 該当ファイル
 | 項目 | 内容 |
 | --- | --- |
-| ファイル | `Assets/Research/DataCollection/Scripts/UI/EpisodeStatusOverlay.cs` |
-| 依存するファイル | `Assets/Research/DataCollection/Scripts/ROS/SimEpisodeManager.cs` |
+| ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/UI/EpisodeStatusOverlay.cs` |
+| 依存するファイル | `Assets/Research/SoilAdaptiveControl/Scripts/ROS/SimEpisodeManager.cs` |
 | 取り付け先 | シーンの `DataCollection` オブジェクト |
 
 

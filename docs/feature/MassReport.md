@@ -3,7 +3,7 @@
 ## 1. 該当ファイル
 | 項目 | 内容 |
 | --- | --- |
-| ファイル | `Assets/Research/DataCollection/Scripts/Experiments/MassReport.cs` |
+| ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Experiments/MassReport.cs` |
 | 取り付け先 | シーンの `Experiments` オブジェクト（普段は無効にしておく） |
 
 
@@ -29,4 +29,4 @@ Total mass: 11000.0 kg (uninitialized bodies: 0)
 3. 確認が終わったら無効に戻す（データ収集の読み込み直しのたびに出力されるのを避けるため）。
 
 ## 5. 確認した値
-機体の質量は、剛体の質量の合計で約 11,000 kg だった（[DataCollectionScene](DataCollectionScene.md) の注意点）。
+機体の質量は、剛体の質量の合計で約 11,000 kg だった（[FlatTerrainScene](FlatTerrainScene.md) の注意点）。
