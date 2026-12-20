@@ -148,7 +148,8 @@ namespace PWRISimulator.ROS
             // setup の後の最初のステップで elevation_initial を取り直す（setup は ROS の受信のときに同期して地形を加工する）
             int req = episodeManager != null ? episodeManager.Status.request_id : -1;
             bool newInitial = initial == null || req != initialRequest;
-            if (!newInitial && t - lastPublish < publishInterval - 1e-9) return;
+            // 0.02 s を足した時刻は 0.1 にわずかに届かないことがあるので、半ステップの余裕を見る（T83b6 の 1 回目は 0.12 s おきになった）
+            if (!newInitial && t - lastPublish < publishInterval - 0.5 * Time.fixedDeltaTime) return;
 
             watch.Restart();
             var elev = Read();
