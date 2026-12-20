@@ -161,50 +161,28 @@ WS-Bulldozer の `bull_ope_viz` パッケージで、走っている機体と地
 
 ## 3. publish：`/sim/earthmoving_truth`（`std_msgs/Float64MultiArray`）
 
-推定器に効きそうな、土工のマクロな状態の真値。`sim_time` を含めて 7 個。`blade_state`（§1）・`debug/soil_truth`（§6）と同じステップ（AGX の 1 ステップの直後、`PostStepForward`）で、同じ `sim_time` を入れて送る。`BladeStatePublisher`（`DataCollection`）が送る。2026-12-20（T83b7）に作った。
+刃の前の土の状態の真値。7 個。`blade_state`（§1）と同じステップで、同じ `sim_time` を入れて送る。値の名前は `layout.dim[0].label` にカンマ区切りで入る。推定器の入力にはせず、推定の誤差との関係を調べるのに使う。
 
-型は `std_msgs/Float64MultiArray`（値はすべて `float64`）で、値の名前を `layout.dim[0].label` にカンマ区切りで入れる（受信側は名前で取り出す）。`pile_static_mass` は Scripting Define Symbols の `AGX_GRID_CONTROL` が有効なときだけ値が入る（このプロジェクトでは有効。無効なら NaN）。
-
-この 7 個は推定器の入力にはしない。推定を左右する状態の候補として、推定誤差との関係を後で確かめるための値。
-
-![earthmoving_truthのイメージ図](images/earthmoving_truth/earthmoving_truth_model.png)
-
-**言葉の定義**
-- **静止土**：止まっている地面（地山・止まったほぐし土）。AGX の地形のボクセル・高さ場に当たる。
-- **流動土**：刃に押されて動いている土。AGX の粒子と fluid mass に当たる。落ち着くと静止土に戻る。
-- **V_pile**：刃の前の山を見る範囲。後ろは排土板の上端（刃先から `pile_back_offset` 後ろ。§6）、前は刃先の前 2.0 m、横は ±1.48 m（水平の向きは機体の前方）。`pile_static_mass` と `pile_flow_mass` は、この範囲の中の静止土と流動土の質量で、足すと範囲内の山の質量になる。
-- **h0**：エピソードの読み込み直しの直後（最初のステップ）の地面。setup で積む山の前。
-- **inner shape**：排土板の曲面と、刃先から上端への弦で囲む空間（AGX の Shovel が持つ形）。`inner_fill_ratio` はこの中が流動土で埋まった割合。
+**言葉**
+- **静止土**：止まっている土（地山・止まったほぐし土）。AGX の地形（ボクセル）。
+- **流動土**：刃に押されて動いている土。AGX の粒子。止まると静止土に戻る。
+- **V_pile**：刃の前の山を見る範囲。排土板の上端〜刃先の前 2.0 m、横 ±1.48 m。
+- **inner shape**：排土板の曲面と、刃先と上端を結ぶ線で囲む空間。
 
 | 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
 | --- | --- | --- | --- | --- |
-| `sim_time` | float64 | s | その値を読んだ時点のシミュレーション時刻（同じステップの `blade_state`・`debug/soil_truth` の `sim_time` と同じ値） | 実機の時刻（ROS の時刻・GNSS の時刻） |
-| `wedge_mass` | float64 | kg | 破壊くさびと inner shape の中の土の質量（AGX の土塊。削る向き） | 不可：静止土と流動土を分けられず、AGX の内部の量でもある |
-| `front_flow_mass` | float64 | kg | 刃が押している流動土の質量（範囲は AGX の内部の定義。inner shape の外も含む） | 不可：同上。山の全体の質量は、LiDAR の表面から求める体積に密度を掛けて見積もれる |
-| `inner_fill_ratio` | float64 | − | inner shape が流動土で埋まった割合（0〜1） | 不可：同上 |
-| `pile_static_mass` | float64 | kg | V_pile の範囲で、読み込み直しの直後より増えた静止土の質量（柱ごとの静止土の質量の増分の和）。積んだ山・刃の前で止まって地形に戻った土が入る。地山を削ったマスは 0 | 不可：同上 |
-| `pile_flow_mass` | float64 | kg | V_pile の範囲の流動土の質量 | 不可：同上 |
-| `cut_volume_step` | float64 | m³ | 直前のステップに静止土から流動土に変わった体積（地形全体）。地山だけでなく、積んだ山・一度止まった土を削った分も入る | 刃先の深さ × 幅 × 進んだ距離（GNSS＋IMU＋ストローク）で見積もれる |
+| `sim_time` | float64 | s | シミュレーション時刻 | 実機の時刻 |
+| `wedge_mass` | float64 | kg | 刃が削っている土の塊（破壊くさび＋inner shape の中）の質量 | 不可 |
+| `front_flow_mass` | float64 | kg | 刃が押している流動土の質量（inner shape の外も含む） | 不可 |
+| `inner_fill_ratio` | float64 | − | inner shape が流動土で埋まった割合（0〜1） | 不可 |
+| `pile_static_mass` | float64 | kg | V_pile の中で、最初より増えた静止土の質量（刃の前で止まった土・積んだ山） | 不可 |
+| `pile_flow_mass` | float64 | kg | V_pile の中の流動土の質量 | 不可 |
+| `cut_volume_step` | float64 | m³ | 1 ステップに削られた体積（地形全体。山を削った分も入る） | 刃先の深さ × 幅 × 進んだ距離で見積もれる |
 
-**取得経路**（AGX・Unity のどの量から作るか）
-- `sim_time`：`Time.fixedTimeAsDouble`
-- `wedge_mass`：`Shovel.getSoilAggregateMass(PRIMARY)`（§6 の `front_soil_mass` と同じ値）
-- `front_flow_mass`：`Shovel.getDynamicMass()`（§6 の `front_dynamic_mass` と同じ値）
-- `inner_fill_ratio`：`Shovel.getDeadLoadFraction()`（§6 の `front_dead_load_fraction` と同じ値）
-- `pile_static_mass`：Σ（V_pile の範囲のマス）max(M_col − M0_col, 0)。M_col はそのマスの柱の静止土の質量の和（`TerrainGridControl.getMass(Vec2i, z)` を z で足す）、M0_col は最初のステップの同じ値。柱は、最初の地表のボクセルから 2 つ下（0.625 m）〜今の地表のボクセルの帯だけを読む
-- `pile_flow_mass`：粒子の位置を最寄りの地形のマスに割り当て、範囲内の粒子の質量を足す（§6 の `pile_mass_particle` と同じ値。fluid mass は含まない）
-- `cut_volume_step`：`Terrain.getLastExcavatedVolume()`（§6 の `excavated_volume_step` と同じ値）
+- 「不可」は、実機では静止土と流動土を分けられないため。山の全体の質量なら、LiDAR で測った体積 × 密度で見積もれる。
+- `pile_static_mass` ＋ `pile_flow_mass` が V_pile の中の山の質量になる。
 
-- `pile_static_mass` 以外は `debug/soil_truth`（§6）の値をそのまま名前を替えて送る。WS-Bulldozer の `analysis/validation/check_earthmoving_truth.py` で、dirt_1 の `ex_design_d12_base` と `ex_ident_pile_push_base` の全行で差 0 を確かめた。
-- `front_flow_mass` は inner shape の中だけの量ではない。例の 1 通では、inner shape に入りうる量（inner_volume 0.161 m³ × `inner_fill_ratio` 0.27 × ρ/s 1,152 kg/m³ ≈ 50 kg）に対して 393 kg ある。
-- `pile_static_mass`：
-  - 締固めは質量を変えない（同じ質量で体積が縮む）ので、履帯で踏み固めたマスは 0 のまま。
-  - 質量は float32 のボクセルの値を足すので、変わっていないマスでも 10⁻⁴ kg 程度の丸めの残りが出る（例の 1 通の 6.5×10⁻⁵ kg）。
-  - pile_push の山（setup で 1/s の締固めで積む）では、範囲に入った体積 × ρ/s と比 1.000 で一致した。flat_cut で刃の前に止まった土も、体積あたり ρ/s（約 1,152 kg/m³）だった。
-  - 1 ステップの計算は平均 0.03〜0.07 ms・最大 0.19 ms、最初のステップの柱の初期値の読み出しは 18 ms（257 × 257 柱）。
-- `cut_volume_step`：flat_cut（dirt_1、深さ 12 cm）では、running の足し上げが、刃先の深さ × 刃先の線の幅 × 進んだ距離の 0.97〜0.98 倍だった。pile_push では、積んだ山を削った分が入り、2.7 倍になった（深さは地山からの深さなので、山を削った分が入らない）。
-
-**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後。各値の後ろの `#` は名前の注記で、メッセージには含まれない）
+**publishするデータの例**
 
 ```yaml
 layout:
@@ -222,6 +200,9 @@ data:
 - 666.9113423655004       # [5] pile_flow_mass
 - 0.0                     # [6] cut_volume_step
 ```
+
+**イメージ図**
+![earthmoving_truthのイメージ図](images/earthmoving_truth/earthmoving_truth_model.png)
 
 ## 4. publish：シミュレーションの管理（`/sim/*`）
 
