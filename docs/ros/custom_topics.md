@@ -139,6 +139,26 @@ inner_start_index: 0
 
 ![terrain_truthの等高線](images/terrain_truth/terrain_truth_contour_end.png)
 
+**RViz で地形の格子を見る手順**
+
+WS-Bulldozer の `bull_ope_viz` パッケージで、走っている機体と地形の格子（棒）を RViz2 で重ねて見られる。コマンドはすべて ROS のコンテナの中で打つ。RViz の画面を出すため、VS Code で Dev Container を開き、そのターミナルを使う（`docker exec` では画面が出ない）。
+
+1. ビルドする（初回、または `bull_ope_viz` を変えたとき）。
+   ```
+   cd /workspaces/ws-bulldozer
+   colcon build --packages-select bull_ope bull_ope_viz --symlink-install
+   source install/setup.bash
+   ```
+2. ROS-TCP-Endpoint を起動する：`ros2 run ros_tcp_endpoint default_server_endpoint`
+3. Unity で `DataCollectionScene` を開いて Play する。`ros2 topic hz /sim/terrain_truth` で約 10 Hz（シミュレーション時刻）で届くことを確かめる。
+4. 別のターミナルで RViz を起動する：`ros2 launch bull_ope_viz view_terrain.launch.py`
+   - 機体のモデル（`robot_state_publisher`）、`global_pose` → TF、格子 → 棒（`/bull_ope_viz/terrain_bars`）、RViz2 がまとめて起動する。すべて Unity の `/clock` で動く。
+5. さらに別のターミナルでエピソードを走らせる（例：`ros2 run bull_ope test_episode ex_design_d12_base --no-record`）。走るにつれて、機体の後ろに溝、刃の前に山が記録されていく。
+
+- 表示の切り替え：RViz の左の一覧で、`TerrainBars`（棒）・`TerrainSurface`（grid_map の面、既定で非表示）・`RobotModel`（機体）を切り替えられる。
+- 棒の色を初期の地面からの差にする：起動のときに `color_mode:=change` を付ける（`ros2 launch bull_ope_viz view_terrain.launch.py color_mode:=change`）。棒の高さを強調するときは `z_scale:=3.0` など。
+- 機体のモデルは排土板などの関節を 0 にした見た目だけで、実際の排土板の高さは表さない。
+
 ## 3. publish：`/sim/soil_truth`（`std_msgs/Float64MultiArray`）
 
 排土板の周りの土の値（地面の高さ・刃の前の土の質量と体積・山の体積・締固め）。`sim_time` を含めて 72 個。`blade_state`（§1）と同じステップで、同じ `sim_time` を入れて送る。
