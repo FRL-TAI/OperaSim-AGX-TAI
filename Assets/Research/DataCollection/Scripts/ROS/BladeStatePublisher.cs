@@ -12,11 +12,17 @@ using RosMessageTypes.Std;
 namespace PWRISimulator.ROS
 {
     /// <summary>
-    /// 排土板まわりの状態を、2 つの std_msgs/Float64MultiArray で配信する
-    /// （notes decisions/2026-12-20_blade_stateを排土板と周りの土の2つのトピックに分ける.md）。
-    ///   topicName（/d37pxi_24/blade_state）    : 排土板そのものの値。sim_time、F_*・T_pen_*、edge_*、blade_width、blade_alpha_deg（24 個）
-    ///   soilTopicName（/sim/soil_truth）        : 周りの土の値（T83b6 で /d37pxi_24/soil_state から名前を替えた）。sim_time、ground_below 〜 state_cut_compaction_n（72 個）
-    /// 2 つは同じ PostStepForward で読み、同じ sim_time を入れて続けて送る。sim_time を除いて合わせた名前と順番は、分ける前の 95 個と同じ。
+    /// 排土板まわりの状態を、3 つの std_msgs/Float64MultiArray で配信する
+    /// （notes decisions/2026-12-20_blade_stateを排土板と周りの土の2つのトピックに分ける.md、
+    ///   decisions/2026-12-20_soil_truthを推定器に効きそうなマクロな量だけにしearthmoving_truthとする.md）。
+    ///   topicName（/d37pxi_24/blade_state）       : 排土板そのものの値。sim_time、F_*・T_pen_*、edge_*、blade_width、blade_alpha_deg（24 個）
+    ///   soilTopicName（/sim/debug/soil_truth）     : 周りの土の値（T83b6 で /d37pxi_24/soil_state から /sim/soil_truth、T83b7 で今の名前に替えた）。
+    ///                                               sim_time、ground_below 〜 state_cut_compaction_n（72 個）。T83c の関門を新しい値で通したら送るのをやめる
+    ///   earthTopicName（/sim/earthmoving_truth）  : 推定器に効きそうなマクロな量（T83b7、7 個）。sim_time、wedge_mass、front_flow_mass、
+    ///                                               inner_fill_ratio、pile_static_mass、pile_flow_mass、cut_volume_step。
+    ///                                               pile_static_mass 以外は 72 個の値（front_soil_mass、front_dynamic_mass、front_dead_load_fraction、
+    ///                                               pile_mass_particle、excavated_volume_step）をそのまま名前を替えて送る
+    /// 3 つは同じ PostStepForward で読み、同じ sim_time を入れて続けて送る。blade_state と soil_truth の sim_time を除いて合わせた名前と順番は、分ける前の 95 個と同じ。
     /// 各値の名前を layout.dim[0].label にカンマ区切りで入れるので、受信側は名前で値を取り出せる。
     ///
     /// 力は base_link 基準の ROS FLU 座標（x:前, y:左, z:上）。
@@ -65,7 +71,8 @@ namespace PWRISimulator.ROS
 
         [Header("ROS")]
         [SerializeField] string topicName = "/d37pxi_24/blade_state";
-        [SerializeField] string soilTopicName = "/sim/soil_truth";
+        [SerializeField] string soilTopicName = "/sim/debug/soil_truth";
+        [SerializeField] string earthTopicName = "/sim/earthmoving_truth";
         [SerializeField] float publishRate = 50f;
 
         ROSConnection ros;
@@ -75,6 +82,12 @@ namespace PWRISimulator.ROS
         string namesLabel = null;       // 排土板の値（blade_state）の名前
         string soilNamesLabel = null;   // 周りの土の値（soil_truth）の名前（先頭は sim_time）
         int soilStart = -1;             // values の中で、周りの土の値が始まる位置（ground_below）
+
+        // earthmoving_truth（T83b7）：名前と、72 個のどの値をそのまま使うか（pile_static_mass は PileVolume.StaticMass）
+        const string EarthNamesLabel = "sim_time,wedge_mass,front_flow_mass,inner_fill_ratio,pile_static_mass,pile_flow_mass,cut_volume_step";
+        static readonly string[] EarthSources = { "front_soil_mass", "front_dynamic_mass", "front_dead_load_fraction", null, "pile_mass_particle", "excavated_volume_step" };
+        int[] earthIdx;                 // EarthSources の values の中の位置（null は −1）
+        double pileStaticMass = double.NaN;
 
         // 削っている層の読み取り（CompactionProbe と同じく、リフレクションで呼ぶ）
         bool cutApiResolved = false;
@@ -99,6 +112,7 @@ namespace PWRISimulator.ROS
             ros = ROSConnection.GetOrCreateInstance();
             ros.RegisterPublisher<Float64MultiArrayMsg>(topicName);
             ros.RegisterPublisher<Float64MultiArrayMsg>(soilTopicName);
+            ros.RegisterPublisher<Float64MultiArrayMsg>(earthTopicName);
             Simulation.Instance.StepCallbacks.PostStepForward += OnPostStepForward;
         }
 
@@ -208,6 +222,7 @@ namespace PWRISimulator.ROS
             for (int k = 0; k < profileCount; k++) pile.QueryCells[k] = SoilSimUtils.WorldToUnityIndex(terrain, profilePts[k]);
             pile.Update(edgeMid, SoilSimUtils.TopEdgeMid(shovel), referenceFrame.forward);
             bool pv = pile.Valid;
+            pileStaticMass = pv ? pile.StaticMass : double.NaN;
             Add("pile_volume", pv ? pile.Volume(PileVolume.Bin.Base) : double.NaN);
             Add("pile_vol_terrain", pv ? pile.TerrainVol[(int)PileVolume.Bin.Base] : double.NaN);
             Add("pile_vol_dynamic", pv ? pile.ParticleMass[(int)PileVolume.Bin.Base] / pile.BulkDensity : double.NaN);
@@ -279,6 +294,10 @@ namespace PWRISimulator.ROS
             {
                 namesLabel = string.Join(",", names.Take(soilStart));
                 soilNamesLabel = "sim_time," + string.Join(",", names.Skip(soilStart));
+                earthIdx = EarthSources.Select(n => n == null ? -1 : names.IndexOf(n)).ToArray();
+                for (int k = 0; k < EarthSources.Length; k++)
+                    if (EarthSources[k] != null && earthIdx[k] < 0)
+                        Debug.LogError($"BladeStatePublisher: earthmoving_truth の元の値 {EarthSources[k]} が見つかりません（NaN を送ります）");
             }
             // 排土板の値：values の先頭〜 soilStart の手前（sim_time を含む）
             var bladeData = values.Take(soilStart).ToArray();
@@ -288,6 +307,12 @@ namespace PWRISimulator.ROS
             values.CopyTo(soilStart, soilData, 1, values.Count - soilStart);
             ros.Publish(topicName, MakeMsg(namesLabel, bladeData));
             ros.Publish(soilTopicName, MakeMsg(soilNamesLabel, soilData));
+            // 推定器に効きそうなマクロな量（T83b7）：同じ sim_time ＋ 6 個
+            var earthData = new double[1 + EarthSources.Length];
+            earthData[0] = time;
+            for (int k = 0; k < EarthSources.Length; k++)
+                earthData[1 + k] = EarthSources[k] == null ? pileStaticMass : (earthIdx[k] >= 0 ? values[earthIdx[k]] : double.NaN);
+            ros.Publish(earthTopicName, MakeMsg(EarthNamesLabel, earthData));
             totalWatch.Stop();
             LogProfileTiming();
         }

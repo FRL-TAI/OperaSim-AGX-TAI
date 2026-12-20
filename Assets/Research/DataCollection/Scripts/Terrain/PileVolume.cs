@@ -28,6 +28,13 @@ namespace PWRISimulator.ROS
     ///        （T15 の試しでは 0〜0.9 kg で、粒子の 0.1% 未満）。
     /// ρ/s  : 地形の材料の density / swellFactor（その時点の値）。
     ///
+    /// 静止土の質量（T83b7。notes decisions/2026-12-20_soil_truthを推定器に効きそうなマクロな量だけにしearthmoving_truthとする.md）：
+    ///   StaticMass = Σ（基本の範囲のマス）max(h − h0, 0)·A_cell × ρ × K
+    ///   h・h0・A・範囲は TerrainVol[Base] と同じ。ρ は地形の材料の density（締固め 1 のときの密度）、
+    ///   K はそのマスの地表のボクセルの締固めの程度（TerrainGridControl.getSurfaceCompaction）。
+    ///   AGX のボクセルは、締固め K の土が同じ質量で 1/K の体積を占める（TerrainGridControl の説明）ので、密度は ρ × K。
+    ///   AGX_GRID_CONTROL が無効なときは NaN。
+    ///
     /// 感度を見るため、前 1.5 m・2.5 m、横に1マス広げた幅、横の畝（範囲の外側1マス）も同時に求める。
     /// getDynamicMass が数える範囲を確かめるため、地形全体の動く土の合計も出す。
     ///
@@ -63,6 +70,8 @@ namespace PWRISimulator.ROS
         public double ParticleMassNear;         // −backOffset〜NearFront・±HalfWidth の粒子の質量 [kg]
         public double BackOffset;               // 刃先から排土板の上端までの水平距離 [m]
         public double BulkDensity;              // ρ/s [kg/m3]
+        public double NominalDensity;           // ρ（締固め 1 のときの密度）[kg/m3]
+        public double StaticMass = double.NaN;  // 基本の範囲で h0 より上の静止土の質量 Σ max(h − h0, 0)·A × ρ × K [kg]（T83b7）
         public double TotalParticleMass;        // 地形全体の粒子の質量 [kg]
         public int NumParticles;
         public double TotalFluidMass = double.NaN;   // 地形全体の fluid mass [kg]
@@ -76,7 +85,7 @@ namespace PWRISimulator.ROS
         // 粒子を含む高さ場から求める山の体積（T24）[m3]
         public float VisWideBack = 1f, VisWideFront = 3f, VisWideHalf = 2f;
         public double VisVol = double.NaN, VisVolWide = double.NaN;
-        double tVis;
+        double tVis, tStatic;
 
         // 道すじ全体の体積の出入り（T25）[m3]
         public int VisNetEvery = 50;
@@ -146,6 +155,7 @@ namespace PWRISimulator.ROS
 
             var bulk = t.getTerrainMaterial().getBulkProperties();
             BulkDensity = bulk.getDensity() / bulk.getSwellFactor();
+            NominalDensity = bulk.getDensity();
 
             Vector3 fwd = SoilSimUtils.Flat(forward);
             Vector3 left = -Vector3.Cross(Vector3.up, fwd);   // Unity は左手系
@@ -160,7 +170,7 @@ namespace PWRISimulator.ROS
 
             Array.Clear(TerrainVol, 0, TerrainVol.Length);
             Array.Clear(ParticleMass, 0, ParticleMass.Length);
-            TerrainVolSetup = 0; ParticleMassNear = 0; TotalParticleMass = 0; NumParticles = 0;
+            TerrainVolSetup = 0; ParticleMassNear = 0; StaticMass = double.NaN; TotalParticleMass = 0; NumParticles = 0;
             bool query = QueryCells != null && QueryCells.Length > 0;
             if (query)
             {
@@ -178,6 +188,10 @@ namespace PWRISimulator.ROS
 
             callCount++;
             sw.Restart();
+#if AGX_GRID_CONTROL
+            var grid = t.getTerrainGridControl();
+            double staticMass = 0;
+#endif
             // ---- 地形の高さ（いちばん広い長方形のマスを回り、範囲ごとに足す）----
             SoilSimUtils.ForEachCellInRect(terrain, edgeMid, fwd, (float)-BackOffset, FrontLong, -wideHalf, wideHalf, idx =>
             {
@@ -185,10 +199,25 @@ namespace PWRISimulator.ROS
                 Local(ix, iy, out float lx, out float ly);
                 float h = AgxHeight(t, (int)idx.x, (int)idx.y);
                 double dv = System.Math.Max(h - h0[iy, ix], 0f) * area;
-                foreach (var b in BinsOf(lx, ly)) TerrainVol[(int)b] += dv;
+                foreach (var b in BinsOf(lx, ly))
+                {
+                    TerrainVol[(int)b] += dv;
+#if AGX_GRID_CONTROL
+                    // 静止土の質量（T83b7）：h0 より上があるマスだけ、地表のボクセルの締固めを読む
+                    if (b == Bin.Base && dv > 0)
+                    {
+                        double ts0 = sw.Elapsed.TotalMilliseconds;
+                        staticMass += dv * NominalDensity * grid.getSurfaceCompaction(idx);
+                        tStatic += sw.Elapsed.TotalMilliseconds - ts0;
+                    }
+#endif
+                }
                 if (lx <= FrontLength && System.Math.Abs(ly) <= HalfWidth)
                     TerrainVolSetup += System.Math.Max(h - hSetup[iy, ix], 0f) * area;
             });
+#if AGX_GRID_CONTROL
+            StaticMass = staticMass;
+#endif
 
             // ---- 粒子を含む高さ場から求める山の体積（T24）----
             double tv0 = sw.Elapsed.TotalMilliseconds;
@@ -297,11 +326,11 @@ namespace PWRISimulator.ROS
             if (TimingLogInterval <= 0) return;
             tBase += b; tWindow += w; tParticle += p; tMaxTotal = System.Math.Max(tMaxTotal, b + w + p); tCount++;
             if (tCount < TimingLogInterval) return;
-            Debug.Log($"PileVolume: {tCount} 回の平均 範囲 {tBase / tCount:F3} ms（うち粒子を含む体積 {tVis / tCount:F3} ms）、"
+            Debug.Log($"PileVolume: {tCount} 回の平均 範囲 {tBase / tCount:F3} ms（うち粒子を含む体積 {tVis / tCount:F3} ms・静止土の質量の締固めの読み出し {tStatic / tCount:F4} ms）、"
                       + $"道すじの出入り {tNet / System.Math.Max(1, tNetCount):F3} ms/回（{tNetCount} 回、最大 {tNetMax:F3} ms）、"
                       + $"窓 {tWindow / System.Math.Max(1, tWindowCount):F3} ms/回（{tWindowCount} 回）、"
                       + $"粒子 {tParticle / tCount:F3} ms（{NumParticles} 個）、合計の最大 {tMaxTotal:F3} ms（1ステップ {Time.fixedDeltaTime * 1000:F1} ms）");
-            tBase = tWindow = tParticle = tMaxTotal = tVis = tNet = tNetMax = 0; tCount = tWindowCount = tNetCount = 0;
+            tBase = tWindow = tParticle = tMaxTotal = tVis = tStatic = tNet = tNetMax = 0; tCount = tWindowCount = tNetCount = 0;
         }
 
         readonly List<Bin> binBuf = new List<Bin>(5);
