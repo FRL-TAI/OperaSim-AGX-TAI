@@ -25,7 +25,7 @@ namespace PWRISimulator.ROS
     /// 層：
     ///   elevation         : 粒子を含む見える表面の高さ [m]（world の z）。
     ///                       max(粒子を含む高さ場 getSoilParticleBoundedHeightField, 地形の高さ getHeight) を頂点で直接読む。
-    ///                       ground_vis_*・/sim/height_grid の h_vis と同じ定義（あちらは 4 頂点の双一次補間）。取れないときは NaN
+    ///                       前の ground_vis_*・/sim/height_grid の h_vis（どちらも T83b8 の後に消した）と同じ定義（あちらは 4 頂点の双一次補間）。取れないときは NaN
     ///   elevation_initial : setup（地形の加工）の後の最初の物理のステップでの elevation。次の setup まで変えない。
     ///                       シーンの読み込み直しの後、最初の setup の前は、最初に読んだ elevation。
     ///

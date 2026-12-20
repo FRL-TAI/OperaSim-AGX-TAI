@@ -50,15 +50,12 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 | `DataCollection` | `TerrainFieldPublisher` | `/sim/terrain_truth` | `grid_map_msgs/GridMap` | publish |
 | `DataCollection` | `SimEpisodeManager` | `/sim/episode_status` | `std_msgs/String`（JSON） | publish |
 | `DataCollection` | `SimEpisodeManager` | `/sim/episode_cmd` | `std_msgs/String`（JSON） | subscribe |
-| `Experiments` | `HeightGridProbe` | `/sim/height_grid` | `std_msgs/String`（JSON・CSV の行） | publish |
-| `Experiments` | `HeightGridProbe` | `/sim/episode_cmd` | `std_msgs/String`（JSON） | subscribe |
-| `Experiments` | `CompactionProbe` | `/sim/compaction_probe` | `std_msgs/String`（JSON・CSV の行） | publish |
 | `AutonomousControlOverlay` | `AutonomousControlOverlay` | `/estimation/state` | `std_msgs/String` | subscribe |
 | `AutonomousControlOverlay` | `AutonomousControlOverlay` | `/estimation/soil` | `std_msgs/Float32MultiArray` | subscribe |
 
 - 表のトピックを持つコンポーネントは、すべてシーンに保存されている
   - `d37pxi_24`・`ROS/WorldClock` は本家（OperaSim-AGX）の GameObject
-  - `DataCollection`・`Experiments`・`AutonomousControlOverlay` は自作の GameObject
+  - `DataCollection`・`AutonomousControlOverlay` は自作の GameObject
 - 実行時に付け足されるコンポーネント（シーンには保存されていない）
   - `ImuSensor`（本家、AWSIM）：`upper_body_rot` を出す `ImuPublisher` が動き始めるときに、`body_link` に無ければ `AddComponent` される。
   - `CommandWatchdog`（自作）：`cmd_vel`・`blade_cmd` が 0.5 s（シミュレーション時刻）来なければブルドーザを止める。
@@ -86,12 +83,10 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 | --- | --- | --- |
 | iMC の標準装備で取れる（出典あり） | `edge_x/y/z`、`global_pose` の位置・姿勢、`upper_body_rot`、`lift_joint`・`tilt_joint` の position・velocity | GNSS（キャブ上）・IMU+・ストロークセンサ付きシリンダ |
 | センサを足せば取れる【推】 | `*_joint_effort`（シリンダの力）、`*_track_vel`・`*_track_effort`（走行の速さ・駆動力）、`*_fluid_pressure` | シリンダの圧力センサ、走行モータの回転数・回路圧のセンサ |
-| LiDAR・測量を足せば取れる【推】 | `terrain_truth` の `elevation`・`elevation_initial`、`/sim/height_grid` の `h_vis` | キャブ上などの LiDAR・ステレオカメラ、作業の前後の測量 |
+| LiDAR・測量を足せば取れる【推】 | `terrain_truth` の `elevation`・`elevation_initial` | キャブ上などの LiDAR・ステレオカメラ、作業の前後の測量 |
 | 合計（またはその一部）しか取れない | `F_total_*`（間接に推定） | シリンダの力と走行の駆動力から逆算する【推】 |
 | 見積もれる | `earthmoving_truth` の `cut_volume_step` | 刃先の深さ × 幅 × 進んだ距離（GNSS＋IMU＋ストローク）。flat_cut で 0.97〜0.98 倍 |
 | 取れない（AGX のモデルの内部の量） | `F_pen`・`F_sep`・`F_def`・`F_con`・`T_pen`、`earthmoving_truth` の `wedge_mass`〜`pile_flow_mass`（静止土と流動土を分けられない） | —（実機では分けられない・存在しない） |
-| 取れない（粒子を含まない地形） | `/sim/height_grid` の `h_terrain` | LiDAR が見るのは粒子を含む表面だけ |
-| 点ごとの試験でしか取れない | `/sim/compaction_probe` の `c_*` | 現場密度試験【推】 |
 | ラベル（実機では別の試験で求める） | `/sim/episode_status` の `cohesion`〜`youngs_modulus` | 土質試験 |
 | 諸元の固定値 | `blade_width` | カタログの値 |
 

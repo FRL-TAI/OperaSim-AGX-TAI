@@ -26,11 +26,10 @@
 | [EpisodeStatusOverlay](EpisodeStatusOverlay.md) | Game ビューの右下に実行状況を表示 | Manager（同じオブジェクトの `SimEpisodeManager`） |
 
 ### 3.2 Experiments オブジェクト
-**方針：** 検証・実験のためのコンポーネント（学習データの収集そのものには使わないもの）は、新しい GameObject を作らず、すべて `Experiments` に付ける。普段使わないものは、コンポーネントを無効にしておく。スクリプトは `Scripts/Experiments/` に置く（`CompactionProbe` は締固めの記録として `Scripts/Terrain/` に置いている）。
+**方針：** 検証・実験のためのコンポーネント（学習データの収集そのものには使わないもの）は、新しい GameObject を作らず、すべて `Experiments` に付ける。普段使わないものは、コンポーネントを無効にしておく。スクリプトは `Scripts/Experiments/` に置く。締固めの記録の `CompactionProbe` と高さのグリッドの `HeightGridProbe` は、2026-12-21 に消した（締固めの場は今後 `/sim/compaction_truth` として作る）。
 
 | コンポーネント | 普段の状態 | 役割 | 主な設定 |
 | --- | --- | --- | --- |
-| [CompactionProbe](CompactionProbe.md) | 有効 | `record_compaction` のエピソードの間、走路に沿った地形の高さと締固めの程度を `/sim/compaction_probe` に送る（それ以外のエピソードでは何もしない） | Terrain、Reference Frame（`body_link`）、Episode Manager、Left / Right Track |
 | [ShowShovelForces](ShowShovelForces.md) | 有効（ウィンドウは手動で開く） | AGXUnity の反力の確認用ウィンドウを開く（デバッグ用） | Terrain |
 | [MassReport](MassReport.md) | 無効 | 機体の剛体の質量と合計を Console に出す | Machine Root（`d37pxi_24`） |
 | [TrackWheelReport](TrackWheelReport.md) | 無効 | 履帯の車輪と、転輪の間隔（接地長の目安）を Console に出す | Track（`TrackL`） |

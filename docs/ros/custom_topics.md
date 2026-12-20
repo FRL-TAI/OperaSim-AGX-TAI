@@ -1,6 +1,6 @@
 # 自作のトピック
 
-この研究で足したスクリプト（`Assets/Research/` 以下）が出す（受ける）トピック。`DataCollection`・`Experiments`・`AutonomousControlOverlay` の GameObject に付いている。
+この研究で足したスクリプト（`Assets/Research/` 以下）が出す（受ける）トピック。`DataCollection`・`AutonomousControlOverlay` の GameObject に付いている。
 
 座標系・時刻、表の列の意味（「実機で取得可能か」の書き方）は [README.md](README.md) を参照。
 
@@ -96,7 +96,7 @@ data:
 | `info.pose` | geometry_msgs/Pose | m | 格子の中心：(0, 7.03125, 0)、向きなし。覆う範囲は x −15〜15 m・y 1.25〜12.8125 m | 同上 |
 | `layers` | string[] | — | 層の名前：`["elevation", "elevation_initial"]`。`data` の順番と対応する | — |
 | `basic_layers` | string[] | — | 必ず値がある層：`["elevation"]` | — |
-| `data[0]`（`elevation`） | Float32MultiArray（3,686 個） | m | 見える表面の高さ（world の z）。max(粒子を含む高さ場, 地形の高さ) を頂点で読む。前の `/sim/debug/soil_truth` の `ground_vis_*`（T83b8 で消した）・`/sim/height_grid` の `h_vis` と同じ定義（あちらは双一次補間） | LiDAR・ステレオカメラで地表を測り、GNSS＋IMU の位置で地図にする【推】。機体・排土板の陰は見えない |
+| `data[0]`（`elevation`） | Float32MultiArray（3,686 個） | m | 見える表面の高さ（world の z）。max(粒子を含む高さ場, 地形の高さ) を頂点で読む。前の `/sim/debug/soil_truth` の `ground_vis_*`（T83b8 で消した）・前の `/sim/height_grid` の `h_vis`（2026-12-21 に消した）と同じ定義（あちらは双一次補間） | LiDAR・ステレオカメラで地表を測り、GNSS＋IMU の位置で地図にする【推】。機体・排土板の陰は見えない |
 | `data[1]`（`elevation_initial`） | Float32MultiArray（3,686 個） | m | setup（地形の加工）の後の最初の `elevation`。次の setup まで変えない | 作業の前の測量・LiDAR の地図 |
 | `data[i].layout` | MultiArrayLayout | — | 配列の並び：`dim[0]` = `column_index`（38）、`dim[1]` = `row_index`（97） | — |
 | `outer_start_index`・`inner_start_index` | uint16 | — | 循環バッファの始まり：0（ずらさない） | — |
@@ -105,7 +105,7 @@ data:
 - 行 r は x の向き、列 c は y の向き。(0, 0) は +x・+y の隅で、r・c が増えるほど x・y は減る。
 - 配列は列優先：マス (r, c) の値は `data[i].data[c * 97 + r]`。マスの中心は x = 15 − 0.3125·r、y = 12.8125 − 0.3125·c。
 
-- 作ったとき（T83b6）に、当時の `/sim/soil_truth` の `ground_vis_*`・`pile_volume_vis`、`/sim/height_grid` の `h_vis` と同じ時刻の値が合うことを確かめた
+- 作ったとき（T83b6）に、当時の `/sim/soil_truth` の `ground_vis_*`・`pile_volume_vis`、`/sim/height_grid`（今は消した）の `h_vis` と同じ時刻の値が合うことを確かめた
 - WS-Bulldozer の `bull_ope` は、この格子から切削深さの基準 h0（`ground_h0`）と (i) の地形 3 成分（`vis_net_pos`・`vis_net_neg`・`pile_volume_vis_wide`）を求める（T83b8）
 - RViz で機体と重ねて見る：WS-Bulldozer の `bull_ope_viz`（`ros2 launch bull_ope_viz view_terrain.launch.py`）
 
@@ -220,8 +220,7 @@ data:
 | `episode_name` | string | − | エピソードの名前 | シミュレーション専用 |
 | `episode_index` | int | − | エピソードの番号（0 始まり） | シミュレーション専用 |
 | `total_episodes` | int | − | エピソードの総数 | シミュレーション専用 |
-| `phase` | string | − | 進行状況（`idle`・`reloading`・`setup`・`lowering`・`running`・`raising`・`done` など）。`HeightGridProbe`・`CompactionProbe` が記録の開始と終了に使う | シミュレーション専用（実機では制御の状態の表示に当たる） |
-| `record_compaction` | bool | − | 直近の setup の `record_compaction` | シミュレーション専用 |
+| `phase` | string | − | 進行状況（`idle`・`reloading`・`setup`・`lowering`・`running`・`raising`・`done` など） | シミュレーション専用（実機では制御の状態の表示に当たる） |
 | `cohesion` | float64 | Pa | 粘着力 c | シミュレーション専用（ラベル）。実機では土質試験（一面せん断・三軸試験、現場密度試験など）で別に求める値に当たる |
 | `friction_angle_deg` | float64 | deg | 内部摩擦角 φ | シミュレーション専用（ラベル）。実機では土質試験（一面せん断・三軸試験、現場密度試験など）で別に求める値に当たる |
 | `density` | float64 | kg/m³ | 密度 ρ（地山のその場の密度） | シミュレーション専用（ラベル）。実機では土質試験（一面せん断・三軸試験、現場密度試験など）で別に求める値に当たる |
@@ -250,7 +249,6 @@ data:
   "episode_index": 0,
   "total_episodes": 1,
   "phase": "running",
-  "record_compaction": false,
   "cohesion": 2100.0,
   "friction_angle_deg": 39.98000015697898,
   "density": 1474.0,
@@ -271,70 +269,9 @@ data:
 }
 ```
 
-### Experiments: `/sim/height_grid`（`std_msgs/String`、JSON）
-
-setup の `record_height_grid` が true のエピソードだけ、`phase` が `lowering`（または `running`）になってから `done`（または `idle`）になるまで、0.5 s ごとに格子の高さを送る（`HeightGridProbe`）。格子はエピソード座標系の x −1〜17 m・y ±2.5 m、0.3125 m おき（58 × 17 = 986 点）。1 つのメッセージの `rows` に、その時刻の 986 行が入る。
-
-| 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
-| --- | --- | --- | --- | --- |
-| `request_id` | int | − | このエピソードの setup の番号（ROS 側は一致するものだけ保存する） | シミュレーション専用 |
-| `episode_name` | string | − | エピソードの名前 | シミュレーション専用 |
-| `final` | bool | − | true ならそのエピソードの最後の記録 | シミュレーション専用 |
-| `header` | string | − | `rows` の列の名前 `sim_time,phase,edge_x,edge_y,x,y,h_vis,h_terrain` | シミュレーション専用 |
-| rows の `sim_time` | float64（CSV の文字） | s | 記録の時刻（AGX のシミュレーションの時刻。シーンを読み込み直すと AGX のシミュレーションが作り直されるので、`blade_state`・`earthmoving_truth`・`episode_status` の `sim_time`（Unity の `Time.fixedTimeAsDouble`）とは値が違う） | 実機の時刻 |
-| rows の `phase` | string | − | その時点の進行状況 | シミュレーション専用 |
-| rows の `edge_x`・`edge_y` | float64 | m | その時点の刃先の中点（エピソード座標系） | GNSS（キャブ上、RTK）＋ IMU+ ＋ ストロークセンサ付きシリンダから、機体の形（リンクの寸法）を使って刃先の位置を計算する（iMC の標準装備。iMC が刃先を制御するのに使う量）。シミュレーションの刃先は AGX の刃先の線（排土板の当たり判定の箱の下の前の角。T83b）なので、実機の刃先（カッティングエッジ）と同じ点を取ること |
-| rows の `x`・`y` | float64 | m | 格子の点（エピソード座標系） | LiDAR の点群を、機体の位置（GNSS）で同じ格子に並べ直す【推】 |
-| rows の `h_vis` | float64 | m | 粒子を含む地表の高さ（ワールド）。前の `ground_vis_*`（T83b8 で消した）と同じ計算 | LiDAR・ドローンの測量で地表を測る（見える表面）【推】。研究では「入力は模擬 LiDAR、正解は AGX の地形」としている |
-| rows の `h_terrain` | float64 | m | AGX の地形の高さ場の高さ（粒子を含まない） | 実機では区別できない：LiDAR が見るのは、こぼれた土（粒子）を含む表面（`ground_vis_*` に当たる）。粒子の下の地形だけの高さは測れない |
-
-**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後。`data` の文字列の中身を整形したもの）
-
-```json
-{
-  "request_id": 7648,
-  "episode_name": "ex_design_d12_base",
-  "final": false,
-  "header": "sim_time,phase,edge_x,edge_y,x,y,h_vis,h_terrain",
-  "rows": "9.72,running,1.988454,0.02162123,-1,-2.5,-0.0006065369,-0.0006065369\n9.72,running,1.988454,0.02162123,-1,-2.1875,-0.0006065369,-0.0006065369\n9.72,running,1.988454,0.02162123,-1,-1.875,-0.0006065369,-0.0006065369"
-}
-```
-（`rows` は実際には 986 行。最初の 3 行だけ載せた。行は `\n` で区切られる）
-
-### Experiments: `/sim/compaction_probe`（`std_msgs/String`、JSON）
-
-setup の `record_compaction` が true のエピソードだけ、1 s ごとに、履帯の走路（左右、履帯の幅 0.6 m の中のマスすべて）・機体の中心・対照（左 3.5 m）の列に沿ったマスの地表の高さと締固めの程度を送る（`CompactionProbe`）。前後は開始時の `body_link` から −1〜14 m。JSON の形は `/sim/height_grid` と同じ（`request_id`・`episode_name`・`final`・`header`・`rows`）。
-
-| 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
-| --- | --- | --- | --- | --- |
-| rows の `sim_time` | float64 | s | 記録の時刻（AGX のシミュレーションの時刻。`height_grid` と同じく、`blade_state`・`earthmoving_truth` の `sim_time` とは値が違う） | 実機の時刻 |
-| rows の `phase` | string | − | 進行状況 | シミュレーション専用 |
-| rows の `machine_x` | float64 | m | 開始時からの機体（`body_link`）の前への移動 | GNSS の位置から求める（iMC の標準装備） |
-| rows の `lane` | string | − | 列の名前（`track_L+0.16` のように、履帯の中心線からのマスの横の位置を付ける。`center`・`control`） | シミュレーション専用 |
-| rows の `lane_y` | float64 | m | マスの中心の横の位置（左が正） | シミュレーション専用 |
-| rows の `x` | float64 | m | マスの中心の前後の位置（開始時の原点から） | シミュレーション専用 |
-| rows の `unity_ix・unity_iy` | int | − | Unity の地形のマス番号 | シミュレーション専用 |
-| rows の `height` | float64 | m | マスの中心の地表の高さ（ワールド。粒子を含まない） | LiDAR・測量で履帯の跡の高さを測る（沈下）【推】 |
-| rows の `c_surface` | float64 | − | 地表の締固めの程度 | 不可：AGX の締固めの程度（ボクセルの値）。実機では現場密度試験（砂置換法・RI 計器）で点ごとに測れるだけで、走行中に連続しては測れない【推】 |
-| rows の `surface_z` | int | − | 地表のボクセルの番号 | シミュレーション専用 |
-| rows の `c_z0〜c_z5` | float64 | − | 地表から k 層下（k = 0〜5）のボクセルの締固めの程度 | 不可：AGX の締固めの程度（ボクセルの値）。実機では現場密度試験（砂置換法・RI 計器）で点ごとに測れるだけで、走行中に連続しては測れない【推】 |
-
-**例**（走行中の 1 通。締固めを記録するエピソード `ex_ident_flat_cut_base`（dirt_1）、走り出して約 3 s 後。`data` の文字列の中身を整形したもの）
-
-```json
-{
-  "request_id": 7784,
-  "episode_name": "ex_ident_flat_cut_base",
-  "final": false,
-  "header": "sim_time,phase,machine_x,lane,lane_y,x,unity_ix,unity_iy,height,c_surface,surface_z,c_z0,c_z1,c_z2,c_z3,c_z4,c_z5",
-  "rows": "9.16,running,1.785427,track_L-0.05,0.8099619,-0.9399157,103,77,-0.03310776,1.134138,113,1.134138,1.056624,1,1,1,1\n9.16,running,1.785427,track_L+0.27,1.122461,-0.9404395,102,77,-0.02486801,1.105908,113,1.105908,1.035494,1.002477,1,1,1\n9.16,running,1.785427,track_L-0.04,0.8104857,-0.6274161,103,78,-0.03722763,1.146067,113,1.146067,1.068033,1,1,1,1"
-}
-```
-（`rows` は実際には 294 行。最初の 3 行だけ載せた。行は `\n` で区切られる）
-
 ## Subscribe
 
-### DataCollection・Experiments: `/sim/episode_cmd`（`std_msgs/String`、JSON）
+### DataCollection: `/sim/episode_cmd`（`std_msgs/String`、JSON）
 
 `command` で 3 種類：`reload`（シーンを読み込み直す）、`setup`（土質の設定 → 粒子の削除 → 地形のリセット → 地形の加工）、`phase`（進行状況だけを更新）。`setup` は `request_id` が `episode_status` に返るまで 1 s ごとに再送し、Unity は同じ番号を無視する。どれもシミュレーション専用。
 
@@ -344,8 +281,6 @@ setup の `record_compaction` が true のエピソードだけ、1 s ごとに�
 | `request_id` | int | − | setup の番号 | 起動時刻から作った番号に 1 ずつ足す | 処理した番号を `episode_status` に返す。同じ番号は無視 | シミュレーション専用 |
 | `episode_name・episode_index・total_episodes` | string・int・int | − | エピソードの名前・番号・総数 | エピソードのクラスから | 状態と画面の表示に使う | シミュレーション専用 |
 | `phase` | string | − | 進行状況（setup では `setup`、phase の指令では `lowering`・`running`・`raising`・`done`・`finished`・`idle`） | `EpisodeRunner._phase` | 状態に入れる。`HeightGridProbe`・`CompactionProbe` の記録の開始と終了、`raising` で粒子の値をログに出す（`MaterialReadout`） | シミュレーション専用 |
-| `record_compaction` | bool | − | 締固めを記録するか | エピソードの `RECORD_COMPACTION` | 状態に入れ、`CompactionProbe` が読む | シミュレーション専用 |
-| `record_height_grid` | bool | − | 高さのグリッドを記録するか | エピソードの `RECORD_HEIGHT_GRID` | `HeightGridProbe` が同じトピックを購読して読む（`SimEpisodeManager` は無視する） | シミュレーション専用（実機では LiDAR の記録の開始に当たる） |
 | `soil.cohesion` | float64 | Pa | 粘着力 c | エピソードの土質（Sobol 列など）。負の値は「変えない」 | `setCohesion` | シミュレーション専用（実機の土は与えられない。推定の対象 c・φ、既知とする ρ・s に当たる） |
 | `soil.friction_angle_deg` | float64 | deg | 内部摩擦角 φ | 同上 | `setFrictionAngle`（rad に直す） | シミュレーション専用（実機の土は与えられない。推定の対象 c・φ、既知とする ρ・s に当たる） |
 | `soil.density` | float64 | kg/m³ | 密度 ρ | 同上 | `setDensity` | シミュレーション専用（実機の土は与えられない。推定の対象 c・φ、既知とする ρ・s に当たる） |
@@ -363,7 +298,7 @@ setup の `record_compaction` が true のエピソードだけ、1 s ごとに�
 ```json
 {"command": "phase", "phase": "reloading"}
 {"command": "reload"}
-{"command": "setup", "request_id": 7648, "episode_name": "ex_design_d12_base", "episode_index": 0, "total_episodes": 1, "phase": "setup", "soil": {"cohesion": 2100.0, "friction_angle_deg": 39.98, "density": 1474.0, "swell_factor": 1.28, "youngs_modulus": -1.0, "hardening_ke": -1.0, "hardening_ne": -1.0}, "terrain_ops": [], "record_compaction": false, "record_height_grid": true}
+{"command": "setup", "request_id": 7648, "episode_name": "ex_design_d12_base", "episode_index": 0, "total_episodes": 1, "phase": "setup", "soil": {"cohesion": 2100.0, "friction_angle_deg": 39.98, "density": 1474.0, "swell_factor": 1.28, "youngs_modulus": -1.0, "hardening_ke": -1.0, "hardening_ne": -1.0}, "terrain_ops": []}
 {"command": "phase", "phase": "lowering"}
 {"command": "phase", "phase": "running"}
 {"command": "phase", "phase": "raising"}

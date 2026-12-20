@@ -43309,11 +43309,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1062378303}
-  - component: {fileID: 1062378302}
   - component: {fileID: 1062378305}
   - component: {fileID: 1062378304}
   - component: {fileID: 118486666}
-  - component: {fileID: 1062378306}
   m_Layer: 0
   m_Name: Experiments
   m_TagString: Untagged
@@ -43321,30 +43319,6 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!114 &1062378302
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1062378301}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 45464d76903dff4419085dfc7d58f781, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  terrain: {fileID: 573832392}
-  referenceFrame: {fileID: 1413310746}
-  episodeManager: {fileID: 118486664}
-  leftTrack: {fileID: 547941649}
-  rightTrack: {fileID: 614060113}
-  xMin: -1
-  xMax: 14
-  trackWidth: 0.6
-  controlOffset: 3.5
-  depthLayers: 6
-  sampleInterval: 1
-  probeTopic: /sim/compaction_probe
 --- !u!4 &1062378303
 Transform:
   m_ObjectHideFlags: 0
@@ -43386,29 +43360,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   machineRoot: {fileID: 488108186}
---- !u!114 &1062378306
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1062378301}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3b6fb33263623ed47b009c428be84d4e, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  terrain: {fileID: 573832392}
-  shovel: {fileID: 659973830}
-  referenceFrame: {fileID: 1892569716}
-  episodeManager: {fileID: 118486664}
-  xMin: -1
-  xMax: 17
-  yHalf: 2.5
-  step: 0.3125
-  sampleInterval: 0.5
-  cmdTopic: /sim/episode_cmd
-  gridTopic: /sim/height_grid
 --- !u!1 &1067374239
 GameObject:
   m_ObjectHideFlags: 0

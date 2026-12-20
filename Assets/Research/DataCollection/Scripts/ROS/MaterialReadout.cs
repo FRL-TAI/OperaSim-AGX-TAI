@@ -20,7 +20,7 @@ namespace PWRISimulator.ROS
     ///   LogParticles : phase が "raising" になったとき（排土板の前に粒子が残っている時点）。粒子の質量と半径
     ///
     /// AGX のバージョンで関数の名前や引数が違ってもコンパイルエラーにならないよう、
-    /// 存在が確かでない関数はリフレクションで呼ぶ（CompactionProbe と同じ方針）。
+    /// 存在が確かでない関数はリフレクションで呼ぶ（前の CompactionProbe と同じ方針）。
     /// 呼べなかったものは "n/a（理由）" と出す。
     /// </summary>
     public static class MaterialReadout

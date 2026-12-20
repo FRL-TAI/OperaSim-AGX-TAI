@@ -49,7 +49,6 @@
   "episode_index": 3,
   "total_episodes": 60,
   "phase": "setup",
-  "record_compaction": false,
   "soil": {"cohesion": 10000, "friction_angle_deg": 30, "density": 1600,
            "swell_factor": -1, "youngs_modulus": -1, "hardening_ke": -1, "hardening_ne": -1},
   "terrain_ops": []
@@ -65,7 +64,6 @@
 | `soil.swell_factor` | 膨張率 [−] |
 | `soil.youngs_modulus` | ヤング率 [Pa] |
 | `soil.hardening_ke`、`soil.hardening_ne` | 硬化の係数 KE・指数 NE [−]（`getCompactionProperties()` に設定する。締固めのしやすさ） |
-| `record_compaction` | true なら、このエピソードの間 [CompactionProbe](CompactionProbe.md) が締固めを記録して送る |
 | `terrain_ops` | 地形の加工のリスト（下記） |
 
 `soil` の各値は、負の値なら「変更しない」と解釈する。
@@ -103,7 +101,7 @@
 ```json
 {"boot_id": 1733042, "request_id": 12, "episode_name": "flat_constant", "episode_index": 3,
  "total_episodes": 60, "phase": "running", "cohesion": 10000.0, "friction_angle_deg": 30.0,
- "record_compaction": false, "density": 1600.0, "swell_factor": 1.28, "youngs_modulus": 6500000.0,
+ "density": 1600.0, "swell_factor": 1.28, "youngs_modulus": 6500000.0,
  "hardening_ke": 1.0, "hardening_ne": 0.0833, "ops_requested": 0,
  "ops_applied": true, "ops_cells": 0, "grid_control_enabled": false, "reset_count": 1,
  "sim_time": 123.4, "error": ""}
@@ -115,7 +113,6 @@
 | `request_id` | 直近に処理した setup 指令の番号（シーンの立ち上がり直後は −1）。ROS2 側は、これが自分の送った番号になるまで待つ |
 | `episode_name` / `episode_index` / `total_episodes` | 現在のエピソード名、番号（0 始まり）、総数 |
 | `phase` | 進行状況（上の `phase` の値。立ち上がり直後は `idle`） |
-| `record_compaction` | 直近の setup の `record_compaction`（CompactionProbe が記録を始めるかの判定に使う） |
 | `cohesion` 〜 `youngs_modulus`、`hardening_ke`、`hardening_ne` | **AGX 本体から読み戻した**土質パラメータ。学習データのラベルとして使う |
 | `ops_requested` / `ops_applied` / `ops_cells` | 地形の加工の要求件数、成否、加工したマスの数 |
 | `grid_control_enabled` | `AGX_GRID_CONTROL` が有効か |
