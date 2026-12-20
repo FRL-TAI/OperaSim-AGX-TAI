@@ -17,7 +17,8 @@ namespace PWRISimulator.ROS
     ///   decisions/2026-12-20_soil_truthを推定器に効きそうなマクロな量だけにしearthmoving_truthとする.md）。
     ///   topicName（/d37pxi_24/blade_state）       : 排土板そのものの値。sim_time、F_*・T_pen_*、edge_*、blade_width、blade_alpha_deg（24 個）
     ///   soilTopicName（/sim/debug/soil_truth）     : 周りの土の値（T83b6 で /d37pxi_24/soil_state から /sim/soil_truth、T83b7 で今の名前に替えた）。
-    ///                                               sim_time、ground_below 〜 state_cut_compaction_n（72 個）。T83c の関門を新しい値で通したら送るのをやめる
+    ///                                               sim_time、ground_below 〜 state_cut_compaction_n（72 個）＋ 照合用の pile_static_mass_k（T83b7 段1'）。
+    ///                                               T83c の関門を新しい値で通したら送るのをやめる
     ///   earthTopicName（/sim/earthmoving_truth）  : 推定器に効きそうなマクロな量（T83b7、7 個）。sim_time、wedge_mass、front_flow_mass、
     ///                                               inner_fill_ratio、pile_static_mass、pile_flow_mass、cut_volume_step。
     ///                                               pile_static_mass 以外は 72 個の値（front_soil_mass、front_dynamic_mass、front_dead_load_fraction、
@@ -88,6 +89,7 @@ namespace PWRISimulator.ROS
         static readonly string[] EarthSources = { "front_soil_mass", "front_dynamic_mass", "front_dead_load_fraction", null, "pile_mass_particle", "excavated_volume_step" };
         int[] earthIdx;                 // EarthSources の values の中の位置（null は −1）
         double pileStaticMass = double.NaN;
+        double pileStaticMassK = double.NaN;   // 照合用（T83b7 段1'）：前の式 Σ max(h − h0, 0)·A × ρ × K。debug/soil_truth の末尾にだけ出す
 
         // 削っている層の読み取り（CompactionProbe と同じく、リフレクションで呼ぶ）
         bool cutApiResolved = false;
@@ -223,6 +225,7 @@ namespace PWRISimulator.ROS
             pile.Update(edgeMid, SoilSimUtils.TopEdgeMid(shovel), referenceFrame.forward);
             bool pv = pile.Valid;
             pileStaticMass = pv ? pile.StaticMass : double.NaN;
+            pileStaticMassK = pv ? pile.StaticMassK : double.NaN;
             Add("pile_volume", pv ? pile.Volume(PileVolume.Bin.Base) : double.NaN);
             Add("pile_vol_terrain", pv ? pile.TerrainVol[(int)PileVolume.Bin.Base] : double.NaN);
             Add("pile_vol_dynamic", pv ? pile.ParticleMass[(int)PileVolume.Bin.Base] / pile.BulkDensity : double.NaN);
@@ -289,6 +292,8 @@ namespace PWRISimulator.ROS
             Add("state_cut_compaction_min", ccMin);
             Add("state_cut_compaction_max", ccMax);
             Add("state_cut_compaction_n", ccN);
+            // 照合用の値（T83b7 段1'）：72 個の中身・並びは変えず、末尾に 1 個足す。bull_ope は self.blade・ep*.csv に入れない
+            Add("pile_static_mass_k", pileStaticMassK);
 
             if (namesLabel == null)
             {
