@@ -3885,7 +3885,6 @@ MonoBehaviour:
   pileFrontLength: 2
   pileHalfWidth: 1.48
   topicName: /d37pxi_24/blade_state
-  soilTopicName: /sim/debug/soil_truth
   earthTopicName: /sim/earthmoving_truth
   publishRate: 50
 --- !u!114 &118486666
