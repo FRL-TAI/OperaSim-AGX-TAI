@@ -22,9 +22,9 @@ namespace PWRISimulator.ROS
     /// 列：sim_time, phase, edge_x, edge_y, x, y, h_vis, h_terrain
     ///   edge_x, edge_y : その時点の刃先の中点（エピソード座標系）[m]
     ///   x, y           : 格子の点（エピソード座標系）[m]
-    ///   h_terrain      : AGX の地形の高さ場（Terrain.getHeight）の双一次補間（ワールドの高さ [m]。blade_state の ground_terrain_* と同じ）
+    ///   h_terrain      : AGX の地形の高さ場（Terrain.getHeight）の双一次補間（ワールドの高さ [m]。soil_state の ground_terrain_* と同じ）
     ///   h_vis          : 粒子を含む高さ場（Terrain.getSoilParticleBoundedHeightField）の双一次補間と h_terrain の大きいほう
-    ///                    （blade_state の ground_vis_* と同じ）。粒子を含む高さ場が取れないときは NaN
+    ///                    （soil_state の ground_vis_* と同じ）。粒子を含む高さ場が取れないときは NaN
     ///
     /// 送るメッセージ（std_msgs/String, JSON）は CompactionProbe と同じ形：
     ///   {"request_id": …, "episode_name": …, "final": false, "header": "sim_time,…", "rows": "…\n…\n"}

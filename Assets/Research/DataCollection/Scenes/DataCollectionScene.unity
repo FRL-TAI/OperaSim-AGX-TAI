@@ -3861,6 +3861,7 @@ MonoBehaviour:
   pileFrontLength: 2
   pileHalfWidth: 1.48
   topicName: /d37pxi_24/blade_state
+  soilTopicName: /d37pxi_24/soil_state
   publishRate: 50
 --- !u!114 &118486666
 MonoBehaviour:
