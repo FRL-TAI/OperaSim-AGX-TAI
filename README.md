@@ -72,7 +72,7 @@ Assets/Research/SoilAdaptiveControl/
 ### 自作の GameObject の扱い方
 自作のコンポーネントは、Hierarchy の見出し `------ RESEARCH ------` の下にある、用途ごとの 5 つの GameObject のどれかに付ける。どれもシーンのルートにあり、子は持たない。用途の GameObject は増やさない。
 
-GameObject は「何のためにあるか」で分け、配信・購読するトピックの名前空間とそろえる。研究の方針（推定器の入力は実機で計測できる量に限り、シミュレーションの真値は正解ラベルにだけ使う）が、Hierarchy で見て分かるようにするため。
+GameObject は「何のためにあるか」で分け、publish・subscribe するトピックの名前空間とそろえる。研究の方針（推定器の入力は実機で計測できる量に限り、シミュレーションの真値は正解ラベルにだけ使う）が、Hierarchy で見て分かるようにするため。
 
 | GameObject | 用途 | トピックの目安 | スクリプトの置き場所 |
 | --- | --- | --- | --- |
@@ -81,14 +81,6 @@ GameObject は「何のためにあるか」で分け、配信・購読するト
 | `SimTruth` | シミュレーションでしか取れない真値。正解ラベル・検証用で、制御・推定の入力には使わない | `/sim/*_truth` | `Scripts/Truth/` |
 | `Overlay` | Game ビューへの表示だけ。物理にも記録にも影響しない | `/estimation/*`（受けるだけ） | `Scripts/Overlay/` |
 | `Diagnostics` | 検証・調査用。外しても収集・推定は動く。普段使わないものは無効にしておく | なし（Console・Editor.log に出す） | `Scripts/Diagnostics/` |
-
-新しいコンポーネントは、次の順に問うて付ける先を決める。
-
-1. 物理やエピソードを動かすか → `SimControl`
-2. 実機でも取れる（取れるはずの）量を送るか → `MachineSensors`
-3. シミュレーションの真値を送るか → `SimTruth`
-4. 描くだけか → `Overlay`
-5. どれでもない（調べるため）→ `Diagnostics`
 
 GameObject に付けない共通の処理は `Scripts/Common/` に置く。シーンに保存されず実行時に付く・作られるもの（`CommandWatchdog` など）と、各 GameObject に付いているコンポーネントの設定は、[FlatTerrainScene](docs/feature/FlatTerrainScene.md) §3 にある。
 

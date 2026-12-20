@@ -4,7 +4,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Truth/EarthmovingTruthPublisher.cs` |
-| 依存するファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Common/SoilSimUtils.cs`、`Assets/Research/SoilAdaptiveControl/Scripts/Common/PileVolume.cs`（`pile_static_mass`・`pile_flow_mass`） |
+| 依存するファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Common/SoilSimUtils.cs`、`Assets/Research/SoilAdaptiveControl/Scripts/Common/PileVolume.cs`（`pile_static_mass`・`pile_flow_mass`。[PileVolume](PileVolume.md)） |
 | 取り付け先 | シーンの `SimTruth` オブジェクト |
 | 配信するトピック | `/sim/earthmoving_truth`（`std_msgs/Float64MultiArray`、50 Hz） |
 

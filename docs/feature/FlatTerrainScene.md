@@ -23,10 +23,10 @@
 5 つの GameObject の用途と、新しいコンポーネントを付ける先の決め方は、[リポジトリの README](../../README.md) の「自作の GameObject の扱い方」にある。スクリプトの一覧は [docs/feature/README.md](README.md)。
 
 例外（シーンに保存されず、実行時に付く・作られるもの）：
-- `CommandWatchdog`（`Scripts/Control/`）：`BulldozerInput` と組で働くので、読み込み直しのたびに `d37pxi_24` に自分で付く。
-- `RosConnectionWatchdog`（`Scripts/Control/`）：ROS-TCP-Endpoint との接続の見張り。読み込み直しのたびに `SimControl` に自分で付く（T83b9 の U1）。接続のスレッドがない・エラーの状態・トピックの一覧の問い合わせ（1 s ごと）に答えが返らない（2 s）、のどれかが 5 s 続いたら、`ROSConnection.Disconnect()` を呼び、購読の「登録を送った」印が古い接続のスレッドの後始末で戻ってから `Connect()` を呼ぶ（`[RosConnectionWatchdog] reconnect n 回目: …`）。印が 3 s で戻らなければ（古いスレッドが止まっている）、シーンを読み込み直す（`[RosConnectionWatchdog] reload n 回目: …`）。すぐ `Connect()` すると購読が Endpoint に登録されないことが、T83b9 段3 で分かったため。起動・作り直しの直後 3 s は問い合わせない（接続ができた直後の登録と重ねないため）。ROS-TCP-Connector（パッケージ）は変えていない。つなぎ直しの直後に Unity から届くバイトの区切りがずれて Endpoint が接続を閉じると、Unity の受信のスレッドはそれに気づけず、Play をやり直すまで固まることがあったため。
-- `ReloadDiagnostics`（`Scripts/Diagnostics/`）：Play の開始時に自分で GameObject を 1 つ作る（DontDestroyOnLoad、Hierarchy に出さない）。
-- `MaterialReadout`（`Scripts/Diagnostics/`）：static のクラス。`SimEpisodeManager` から呼ばれ、AGX の設定を Console に出す。
+- [CommandWatchdog](CommandWatchdog.md)（`Scripts/Control/`）：`BulldozerInput` と組で働くので、読み込み直しのたびに `d37pxi_24` に自分で付く。
+- [RosConnectionWatchdog](RosConnectionWatchdog.md)（`Scripts/Control/`）：ROS-TCP-Endpoint との接続の見張り。読み込み直しのたびに `SimControl` に自分で付く（T83b9 の U1）。接続のスレッドがない・エラーの状態・トピックの一覧の問い合わせ（1 s ごと）に答えが返らない（2 s）、のどれかが 5 s 続いたら、`ROSConnection.Disconnect()` を呼び、購読の「登録を送った」印が古い接続のスレッドの後始末で戻ってから `Connect()` を呼ぶ（`[RosConnectionWatchdog] reconnect n 回目: …`）。印が 3 s で戻らなければ（古いスレッドが止まっている）、シーンを読み込み直す（`[RosConnectionWatchdog] reload n 回目: …`）。すぐ `Connect()` すると購読が Endpoint に登録されないことが、T83b9 段3 で分かったため。起動・作り直しの直後 3 s は問い合わせない（接続ができた直後の登録と重ねないため）。ROS-TCP-Connector（パッケージ）は変えていない。つなぎ直しの直後に Unity から届くバイトの区切りがずれて Endpoint が接続を閉じると、Unity の受信のスレッドはそれに気づけず、Play をやり直すまで固まることがあったため。
+- [ReloadDiagnostics](ReloadDiagnostics.md)（`Scripts/Diagnostics/`）：Play の開始時に自分で GameObject を 1 つ作る（DontDestroyOnLoad、Hierarchy に出さない）。
+- [MaterialReadout](MaterialReadout.md)（`Scripts/Diagnostics/`）：static のクラス。`SimEpisodeManager` から呼ばれ、AGX の設定を Console に出す。
 
 ### 3.1 SimControl
 | コンポーネント | 役割 | 主な設定 |
@@ -44,7 +44,7 @@
 ### 3.3 SimTruth
 | コンポーネント | 役割 | 主な設定 |
 | --- | --- | --- |
-| [TerrainFieldPublisher](../ros/custom_topics.md) | 地形の高さの格子の真値を `/sim/terrain_truth` に 10 Hz で配信 | Terrain、Episode Manager（`SimControl` の `SimEpisodeManager`）、範囲・マスの大きさ |
+| [TerrainFieldPublisher](TerrainFieldPublisher.md) | 地形の高さの格子の真値を `/sim/terrain_truth` に 10 Hz で配信 | Terrain、Episode Manager（`SimControl` の `SimEpisodeManager`）、範囲・マスの大きさ |
 | [EarthmovingTruthPublisher](EarthmovingTruthPublisher.md) | 推定器に効きそうなマクロな量（7 個）を `/sim/earthmoving_truth` に 50 Hz で配信 | Terrain、Shovel、Reference Frame、土の山の範囲（前 2.0 m・横 ±1.48 m）。Publish Rate は `BladeStatePublisher` と同じにする |
 
 `EarthmovingTruthPublisher` は 2026-12-21 に `BladeStatePublisher` から分けた（計算は変えていない）。どちらも `PostStepForward` で `Time.fixedTimeAsDouble` を `sim_time` に入れ、同じ周期の判定で送るので、同じ Publish Rate なら同じ `sim_time` になる（`bull_ope` はこれで突き合わせる）。
@@ -53,7 +53,7 @@
 | コンポーネント | 役割 | 主な設定 |
 | --- | --- | --- |
 | [EpisodeStatusOverlay](EpisodeStatusOverlay.md) | Game ビューの右下にデータ収集の実行状況を表示 | Manager（`SimControl` の `SimEpisodeManager`） |
-| AutonomousControlOverlay | Game ビューの右上に自動制御（推定）の状態と推定値 (c, φ) を表示。`/estimation/state` を受け取るまで描かない | トピック名・文字の大きさ |
+| [AutonomousControlOverlay](AutonomousControlOverlay.md) | Game ビューの右上に自動制御（推定）の状態と推定値 (c, φ) を表示。`/estimation/state` を受け取るまで描かない | トピック名・文字の大きさ |
 
 ### 3.5 Diagnostics
 普段使わないものは、コンポーネントを無効にしておく。締固めの記録の `CompactionProbe` と高さのグリッドの `HeightGridProbe` は、2026-12-21 に消した（締固めの場は今後 `/sim/compaction_truth` として `SimTruth` に作る）。
