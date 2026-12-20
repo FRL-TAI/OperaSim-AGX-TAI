@@ -323,10 +323,15 @@ velocity: [0.015533730983734118, 0.0, 0.0]
 effort: [0.0, 0.0, 0.0]
 ```
 
-### 3.3 `/d37pxi_24/track_cmd`・`/d37pxi_24/track_volume_cmd`（`com3_msgs/JointCmd`）・`/d37pxi_24/emg_stop_cmd`（`std_msgs/Bool`）
+### 3.3 `/d37pxi_24/track_cmd`・`/d37pxi_24/track_volume_cmd`（`com3_msgs/JointCmd`）
 
 | 名称 | データ型 | 単位 | 物理的意味 |
 | --- | --- | --- | --- |
 | `track_cmd` の `position`・`velocity`・`effort` の [0] 右・[1] 左 | float64 | rad・rad/s・N·m | 左右のスプロケットへの直接の指令 |
 | `track_volume_cmd`（JointCmd、2 要素） | float64 | — | レバーの倒し量の指令（本家の想定） |
-| `emg_stop_cmd` の `data` | bool | − | 非常停止 |
+
+### 3.4 `/d37pxi_24/emg_stop_cmd`（`std_msgs/Bool`）
+
+| 名称 | データ型 | 単位 | 物理的意味 |
+| --- | --- | --- | --- |
+| `data` | bool | − | 非常停止 |
