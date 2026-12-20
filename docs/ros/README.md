@@ -44,7 +44,7 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 | `d37pxi_24` | `TrackMessageSubscriber` | ~~`/d37pxi_24/track_volume_cmd`~~ | ~~`com3_msgs/JointCmd`~~ | ~~subscribe~~ |
 | `d37pxi_24` | `BulldozerBladeSubscriber` | `/d37pxi_24/blade_cmd` | `com3_msgs/JointCmd` | subscribe |
 | `d37pxi_24` | `BulldozerSettingSubscriber` | `/d37pxi_24/emg_stop_cmd` | `std_msgs/Bool` | subscribe |
-| `ROS/WorldClock` | `ROSClockPublisher` | `/clock` | `rosgraph_msgs/Clock`（詳細は [default_topics.md §2](default_topics.md#2-publishclockrosgraph_msgsclock)） | publish |
+| `ROS/WorldClock` | `ROSClockPublisher` | `/clock` | `rosgraph_msgs/Clock`（詳細は [default_topics.md](default_topics.md#rosworldclock-clockrosgraph_msgsclock)） | publish |
 | `DataCollection` | `BladeStatePublisher` | `/d37pxi_24/blade_state` | `std_msgs/Float64MultiArray` | publish |
 | `DataCollection` | `BladeStatePublisher` | `/sim/earthmoving_truth` | `std_msgs/Float64MultiArray` | publish |
 | `DataCollection` | `BladeStatePublisher` | `/sim/debug/soil_truth` | `std_msgs/Float64MultiArray` | publish |
@@ -64,8 +64,8 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
   - `ImuSensor`（本家、AWSIM）：`upper_body_rot` を出す `ImuPublisher` が動き始めるときに、`body_link` に無ければ `AddComponent` される。
   - `CommandWatchdog`（自作）：`cmd_vel`・`blade_cmd` が 0.5 s（シミュレーション時刻）来なければブルドーザを止める。
 - 取り消し線の行は、付いていても使われないもの：`track_cmd` は走行を `Twist Command` にしているので読まれない。`track_volume_cmd` はどこからも読まれない。
-- `blade_state`（排土板の値）、`/sim/earthmoving_truth`（土工のマクロな状態、7 個）、`/sim/debug/soil_truth`（周りの土の値 72 個と照合用の 1 個）は、同じステップで同じ `sim_time` を入れて送る。2026-12-20 の T83b5 までは 1 つの `blade_state` に 95 個を入れていた。T83b5 で分けたときは周りの土の値を `/d37pxi_24/soil_state` と呼び、T83b6 で `/sim/soil_truth`、T83b7 で `/sim/debug/soil_truth` に名前を替えた（custom_topics.md §6）。推定器に効きそうな量は `/sim/earthmoving_truth` にまとめ（custom_topics.md §3）、`/sim/debug/soil_truth` は関門（T83c）を新しい値で通したら送るのをやめる。
-- `/sim/terrain_truth` は地形の場の真値で、world に固定した高さの格子（`grid_map_msgs/GridMap`、マス 0.3125 m、層 `elevation`・`elevation_initial`、10 Hz）。将来の LiDAR の地形の地図と同じ形にしてある（custom_topics.md §2）。
+- `blade_state`（排土板の値）、`/sim/earthmoving_truth`（土工のマクロな状態、7 個）、`/sim/debug/soil_truth`（周りの土の値 72 個と照合用の 1 個）は、同じステップで同じ `sim_time` を入れて送る。2026-12-20 の T83b5 までは 1 つの `blade_state` に 95 個を入れていた。T83b5 で分けたときは周りの土の値を `/d37pxi_24/soil_state` と呼び、T83b6 で `/sim/soil_truth`、T83b7 で `/sim/debug/soil_truth` に名前を替えた（custom_topics.md）。推定器に効きそうな量は `/sim/earthmoving_truth` にまとめ（custom_topics.md）、`/sim/debug/soil_truth` は関門（T83c）を新しい値で通したら送るのをやめる。
+- `/sim/terrain_truth` は地形の場の真値で、world に固定した高さの格子（`grid_map_msgs/GridMap`、マス 0.3125 m、層 `elevation`・`elevation_initial`、10 Hz）。将来の LiDAR の地形の地図と同じ形にしてある（custom_topics.md）。
 - `/sim/height_grid`・`/sim/compaction_probe` は、エピソードの setup で記録が求められたときだけ送る。
 - 同じコンポーネントは無効の建機（`zx200`・`zx120`・`ic120`・`mst110cr`）にも付いているが、GameObject ごと無効なので動かない。
 

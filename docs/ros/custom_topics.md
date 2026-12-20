@@ -4,9 +4,13 @@
 
 座標系・時刻、表の列の意味（「実機で取得可能か」の書き方）は [README.md](README.md) を参照。
 
-## 1. publish：`/d37pxi_24/blade_state`（`std_msgs/Float64MultiArray`）
+`/sim/*` はどれもシミュレーション専用。表の実機の列には、実機で代わりになる計測があるものだけ書く。
 
-排土板の値（力・刃先の位置・幅・角度）。24 個。AGX の 1 ステップの直後（`PostStepForward`）に読み、`earthmoving_truth`（§3）・`debug/soil_truth`（§6）と同じ `sim_time` を入れて送る。
+## Publish
+
+### DataCollection: `/d37pxi_24/blade_state`（`std_msgs/Float64MultiArray`）
+
+排土板の値（力・刃先の位置・幅・角度）。24 個。AGX の 1 ステップの直後（`PostStepForward`）に読み、`earthmoving_truth`・`debug/soil_truth` と同じ `sim_time` を入れて送る。
 
 型は `std_msgs/Float64MultiArray`（値はすべて `float64`）で、値の名前を `layout.dim[0].label` にカンマ区切りで入れる。
 
@@ -77,7 +81,7 @@ data:
 
 ![blade_stateのイメージ図](images/blade_state/blade_state_model.png)
 
-## 2. publish：`/sim/terrain_truth`（`grid_map_msgs/GridMap`）
+### DataCollection: `/sim/terrain_truth`（`grid_map_msgs/GridMap`）
 
 地形の高さの格子の真値（粒子を含む、LiDAR で見える地表）。`TerrainFieldPublisher`（`DataCollection`）が 10 Hz で送る。将来の LiDAR の地図と同じ型にしてある。
 
@@ -92,7 +96,7 @@ data:
 | `info.pose` | geometry_msgs/Pose | m | 格子の中心：(0, 7.03125, 0)、向きなし。覆う範囲は x −15〜15 m・y 1.25〜12.8125 m | 同上 |
 | `layers` | string[] | — | 層の名前：`["elevation", "elevation_initial"]`。`data` の順番と対応する | — |
 | `basic_layers` | string[] | — | 必ず値がある層：`["elevation"]` | — |
-| `data[0]`（`elevation`） | Float32MultiArray（3,686 個） | m | 見える表面の高さ（world の z）。max(粒子を含む高さ場, 地形の高さ) を頂点で読む。`debug/soil_truth`（§6）の `ground_vis_*`・`/sim/height_grid` の `h_vis` と同じ定義（あちらは双一次補間） | LiDAR・ステレオカメラで地表を測り、GNSS＋IMU の位置で地図にする【推】。機体・排土板の陰は見えない |
+| `data[0]`（`elevation`） | Float32MultiArray（3,686 個） | m | 見える表面の高さ（world の z）。max(粒子を含む高さ場, 地形の高さ) を頂点で読む。`debug/soil_truth` の `ground_vis_*`・`/sim/height_grid` の `h_vis` と同じ定義（あちらは双一次補間） | LiDAR・ステレオカメラで地表を測り、GNSS＋IMU の位置で地図にする【推】。機体・排土板の陰は見えない |
 | `data[1]`（`elevation_initial`） | Float32MultiArray（3,686 個） | m | setup（地形の加工）の後の最初の `elevation`。次の setup まで変えない | 作業の前の測量・LiDAR の地図 |
 | `data[i].layout` | MultiArrayLayout | — | 配列の並び：`dim[0]` = `column_index`（38）、`dim[1]` = `row_index`（97） | — |
 | `outer_start_index`・`inner_start_index` | uint16 | — | 循環バッファの始まり：0（ずらさない） | — |
@@ -101,7 +105,7 @@ data:
 - 行 r は x の向き、列 c は y の向き。(0, 0) は +x・+y の隅で、r・c が増えるほど x・y は減る。
 - 配列は列優先：マス (r, c) の値は `data[i].data[c * 97 + r]`。マスの中心は x = 15 − 0.3125·r、y = 12.8125 − 0.3125·c。
 
-- `debug/soil_truth`（§6）の `ground_vis_*`・`pile_volume_vis`、`/sim/height_grid` の `h_vis` と同じ時刻の値が合うことを確かめた
+- `debug/soil_truth` の `ground_vis_*`・`pile_volume_vis`、`/sim/height_grid` の `h_vis` と同じ時刻の値が合うことを確かめた
 - RViz で機体と重ねて見る：WS-Bulldozer の `bull_ope_viz`（`ros2 launch bull_ope_viz view_terrain.launch.py`）
 
 **publishするデータの例**
@@ -159,9 +163,9 @@ WS-Bulldozer の `bull_ope_viz` パッケージで、走っている機体と地
 - 棒の色を初期の地面からの差にする：起動のときに `color_mode:=change` を付ける（`ros2 launch bull_ope_viz view_terrain.launch.py color_mode:=change`）。棒の高さを強調するときは `z_scale:=3.0` など。
 - 機体のモデルは排土板などの関節を 0 にした見た目だけで、実際の排土板の高さは表さない。
 
-## 3. publish：`/sim/earthmoving_truth`（`std_msgs/Float64MultiArray`）
+### DataCollection: `/sim/earthmoving_truth`（`std_msgs/Float64MultiArray`）
 
-刃の前の土の状態の真値。7 個。`blade_state`（§1）と同じステップで、同じ `sim_time` を入れて送る。値の名前は `layout.dim[0].label` にカンマ区切りで入る。推定器の入力にはせず、推定の誤差との関係を調べるのに使う。
+刃の前の土の状態の真値。7 個。`blade_state` と同じステップで、同じ `sim_time` を入れて送る。値の名前は `layout.dim[0].label` にカンマ区切りで入る。推定器の入力にはせず、推定の誤差との関係を調べるのに使う。
 
 **言葉**
 - **静止土**：止まっている土（地山・止まったほぐし土）。AGX の地形（ボクセル）。
@@ -204,11 +208,7 @@ data:
 **イメージ図**
 ![earthmoving_truthのイメージ図](images/earthmoving_truth/earthmoving_truth_model.png)
 
-## 4. publish：シミュレーションの管理（`/sim/*`）
-
-どれも**シミュレーション専用**。実機の列には、実機で代わりになる計測があるものだけ書く。
-
-### 4.1 `/sim/episode_status`（`std_msgs/String`、JSON）
+### DataCollection: `/sim/episode_status`（`std_msgs/String`、JSON）
 
 `SimEpisodeManager` の状態。5 Hz（Unity の時刻）と、指令を処理した直後に送る。土質の値は**AGX 本体から読み戻した値**で、学習データのラベルになる。
 
@@ -270,7 +270,7 @@ data:
 }
 ```
 
-### 4.2 `/sim/height_grid`（`std_msgs/String`、JSON）
+### Experiments: `/sim/height_grid`（`std_msgs/String`、JSON）
 
 setup の `record_height_grid` が true のエピソードだけ、`phase` が `lowering`（または `running`）になってから `done`（または `idle`）になるまで、0.5 s ごとに格子の高さを送る（`HeightGridProbe`）。格子はエピソード座標系の x −1〜17 m・y ±2.5 m、0.3125 m おき（58 × 17 = 986 点）。1 つのメッセージの `rows` に、その時刻の 986 行が入る。
 
@@ -300,7 +300,7 @@ setup の `record_height_grid` が true のエピソードだけ、`phase` が `
 ```
 （`rows` は実際には 986 行。最初の 3 行だけ載せた。行は `\n` で区切られる）
 
-### 4.3 `/sim/compaction_probe`（`std_msgs/String`、JSON）
+### Experiments: `/sim/compaction_probe`（`std_msgs/String`、JSON）
 
 setup の `record_compaction` が true のエピソードだけ、1 s ごとに、履帯の走路（左右、履帯の幅 0.6 m の中のマスすべて）・機体の中心・対照（左 3.5 m）の列に沿ったマスの地表の高さと締固めの程度を送る（`CompactionProbe`）。前後は開始時の `body_link` から −1〜14 m。JSON の形は `/sim/height_grid` と同じ（`request_id`・`episode_name`・`final`・`header`・`rows`）。
 
@@ -331,79 +331,13 @@ setup の `record_compaction` が true のエピソードだけ、1 s ごとに�
 ```
 （`rows` は実際には 294 行。最初の 3 行だけ載せた。行は `\n` で区切られる）
 
-## 5. subscribe：シミュレーションの管理と表示（`/sim/episode_cmd`・`/estimation/*`）
+### DataCollection: `/sim/debug/soil_truth`（`std_msgs/Float64MultiArray`、debug）
 
-### 5.1 `/sim/episode_cmd`（`std_msgs/String`、JSON）
+排土板の周りの土の値（地面の高さ・刃の前の土の質量と体積・山の体積・締固め）。`sim_time` を含めて 72 個と、照合用の `pile_static_mass_k`（末尾の 1 個）。`blade_state`・`earthmoving_truth` と同じステップで、同じ `sim_time` を入れて送る。
 
-`command` で 3 種類：`reload`（シーンを読み込み直す）、`setup`（土質の設定 → 粒子の削除 → 地形のリセット → 地形の加工）、`phase`（進行状況だけを更新）。`setup` は `request_id` が `episode_status` に返るまで 1 s ごとに再送し、Unity は同じ番号を無視する。どれもシミュレーション専用。
+**照合・関門のための debug のトピック。** 推定器に効きそうな量は `/sim/earthmoving_truth`（7 個）にまとめた。このトピックは、関門（T83c）を新しい値で通したら送るのをやめる。それまで WS-Bulldozer の `ep*.csv`（156 列）はこのトピックから作る（`pile_static_mass_k` は記録に入れない）。
 
-| 名称 | データ型 | 単位 | 物理的意味 | ROS 側での作り方 | Unity 側での使われ方 | 実機で何に当たるか |
-| --- | --- | --- | --- | --- | --- | --- |
-| `command` | string | − | 指令の種類 `reload`・`setup`・`phase` | `reload_scene`・`setup_episode`・`set_phase` | `SimEpisodeManager.OnEpisodeCmd` で分ける | シミュレーション専用 |
-| `request_id` | int | − | setup の番号 | 起動時刻から作った番号に 1 ずつ足す | 処理した番号を `episode_status` に返す。同じ番号は無視 | シミュレーション専用 |
-| `episode_name・episode_index・total_episodes` | string・int・int | − | エピソードの名前・番号・総数 | エピソードのクラスから | 状態と画面の表示に使う | シミュレーション専用 |
-| `phase` | string | − | 進行状況（setup では `setup`、phase の指令では `lowering`・`running`・`raising`・`done`・`finished`・`idle`） | `EpisodeRunner._phase` | 状態に入れる。`HeightGridProbe`・`CompactionProbe` の記録の開始と終了、`raising` で粒子の値をログに出す（`MaterialReadout`） | シミュレーション専用 |
-| `record_compaction` | bool | − | 締固めを記録するか | エピソードの `RECORD_COMPACTION` | 状態に入れ、`CompactionProbe` が読む | シミュレーション専用 |
-| `record_height_grid` | bool | − | 高さのグリッドを記録するか | エピソードの `RECORD_HEIGHT_GRID` | `HeightGridProbe` が同じトピックを購読して読む（`SimEpisodeManager` は無視する） | シミュレーション専用（実機では LiDAR の記録の開始に当たる） |
-| `soil.cohesion` | float64 | Pa | 粘着力 c | エピソードの土質（Sobol 列など）。負の値は「変えない」 | `setCohesion` | シミュレーション専用（実機の土は与えられない。推定の対象 c・φ、既知とする ρ・s に当たる） |
-| `soil.friction_angle_deg` | float64 | deg | 内部摩擦角 φ | 同上 | `setFrictionAngle`（rad に直す） | シミュレーション専用（実機の土は与えられない。推定の対象 c・φ、既知とする ρ・s に当たる） |
-| `soil.density` | float64 | kg/m³ | 密度 ρ | 同上 | `setDensity` | シミュレーション専用（実機の土は与えられない。推定の対象 c・φ、既知とする ρ・s に当たる） |
-| `soil.swell_factor` | float64 | − | 膨張率 s | 同上 | `setSwellFactor` | シミュレーション専用（実機の土は与えられない。推定の対象 c・φ、既知とする ρ・s に当たる） |
-| `soil.youngs_modulus` | float64 | Pa | ヤング率 | 同上（普通は −1） | `setYoungsModulus` | シミュレーション専用 |
-| `soil.hardening_ke・soil.hardening_ne` | float64 | − | 硬化の係数・指数 | 同上（普通は −1） | `setHardeningConstantKE/NE` | シミュレーション専用 |
-| `soil.max_density` | float64 | kg/m³ | 締固めの上限の密度の上書き | 同上（普通は −1） | 負なら (2000/1474)·ρ にする（ρ より先に設定） | シミュレーション専用 |
-| `terrain_ops[].type` | string | − | 地形の加工 `compaction_rect`（締固めの程度を設定）・`loose_layer_rect`（緩い土の層を積む） | エピソードの `terrain_ops()` | `ApplyTerrainOps`（`AGX_GRID_CONTROL` のときだけ） | シミュレーション専用（実機の現場の状態に当たる） |
-| `terrain_ops[].x_start・x_end・y_min・y_max` | float32 | m | 加工する長方形（エピソード座標系） | 同上 | その範囲のマスに加工する | シミュレーション専用 |
-| `terrain_ops[].value` | float32 | −・m | 締固めの程度（compaction_rect）、または層の厚さ [m]（loose_layer_rect） | 同上 | `setSurfaceCompactionToDepth`・`addSolidOccupancyLayerInColum` | シミュレーション専用 |
-| `terrain_ops[].depth` | float32 | m | 締固めを設定する深さ（compaction_rect だけ） | 同上 | 同上 | シミュレーション専用 |
-
-**例**（bull_ope の `test_episode` が 1 エピソード（dirt_1・`ex_design_d12_base`）の間に送ったものを、送った順にすべて。同じ中身の再送は 1 回にまとめた。`data` の文字列の中身）
-
-```json
-{"command": "phase", "phase": "reloading"}
-{"command": "reload"}
-{"command": "setup", "request_id": 7648, "episode_name": "ex_design_d12_base", "episode_index": 0, "total_episodes": 1, "phase": "setup", "soil": {"cohesion": 2100.0, "friction_angle_deg": 39.98, "density": 1474.0, "swell_factor": 1.28, "youngs_modulus": -1.0, "hardening_ke": -1.0, "hardening_ne": -1.0}, "terrain_ops": [], "record_compaction": false, "record_height_grid": true}
-{"command": "phase", "phase": "lowering"}
-{"command": "phase", "phase": "running"}
-{"command": "phase", "phase": "raising"}
-{"command": "phase", "phase": "done"}
-{"command": "phase", "phase": "idle"}
-```
-
-### 5.2 `/estimation/state`（`std_msgs/String`）・`/estimation/soil`（`std_msgs/Float32MultiArray`）
-
-推論のノード `estimate_demo` が送り、Unity は右上のパネル（`AutonomousControlOverlay`）に表示するだけ（物理には何も入らない）。
-
-| 名称 | データ型 | 単位 | 物理的意味 | ROS 側での作り方 | Unity 側での使われ方 | 実機で何に当たるか |
-| --- | --- | --- | --- | --- | --- | --- |
-| `/estimation/state` の `data` | string | − | 推定の状態：`maneuver`（推定の作業中）・`estimating`（刃を上げた後、推論中）・`realtime`（開始位置に着いた後）・`off`（消す） | `estimate_demo` が状態の変わり目に送る | 文に直して表示する。`maneuver` で前の推定値を消す | 実機の画面（モニタ）の表示に当たる |
-| `/estimation/soil` の `data[0]` | float32 | Pa | 推定した粘着力 ĉ | (i) のモデル（5 seed の平均）で推論した値 | 表示する（Pa のまま） | 推定値の表示（実機でも同じ） |
-| `/estimation/soil` の `data[1]` | float32 | deg | 推定した内部摩擦角 φ̂ | 同上 | 表示する（deg） | 同上 |
-
-**例**（`estimate_demo --points dirt_1` が送ったものを、送った順にすべて）
-
-```yaml
-# /estimation/state（作業中）
-data: 'maneuver'
-# /estimation/state（刃を上げて推論を始めたとき）
-data: 'estimating'
-# /estimation/soil（推論の結果。[c (Pa), φ (deg)]）
-layout:
-  dim: []
-  data_offset: 0
-data: [4423.77587890625, 30.405864715576172]
-# /estimation/state（開始位置に戻ったとき）
-data: 'realtime'
-```
-（推論のモデルは 2.37 の記録で学習した t79 なので、2.42 での推定値（真値は c 2100 Pa・φ 39.98°）は参考）
-
-## 6. publish（debug）：`/sim/debug/soil_truth`（`std_msgs/Float64MultiArray`）
-
-排土板の周りの土の値（地面の高さ・刃の前の土の質量と体積・山の体積・締固め）。`sim_time` を含めて 72 個と、照合用の `pile_static_mass_k`（末尾の 1 個）。`blade_state`（§1）・`earthmoving_truth`（§3）と同じステップで、同じ `sim_time` を入れて送る。
-
-**照合・関門のための debug のトピック。** 推定器に効きそうな量は §3 の `/sim/earthmoving_truth`（7 個）にまとめた。このトピックは、関門（T83c）を新しい値で通したら送るのをやめる。それまで WS-Bulldozer の `ep*.csv`（156 列）はこのトピックから作る（`pile_static_mass_k` は記録に入れない）。
-
-2026-12-20（T83b7）に、`/sim/soil_truth` から今の名前に替えた（72 個の中身・計算は変えていない）。その前の T83b6 で、`/d37pxi_24/soil_state` から `/sim/soil_truth` に替えた（中身・計算は変えていない）。その後、地形の高さの格子（§2）に `/d37pxi_24/soil_state` を使い、同じ日に `/sim/terrain_truth` に替えたので、今は `/d37pxi_24/soil_state` を使っていない。72 個の整理は、§3 の `earthmoving_truth` を作る形で決めた（OperaSim-AGX-TAI の外の研究ノートの決定。2026-12-20）。多くは AGX の内部の量で、実機で取れるかの扱いが `blade_state` と違う（README.md §4）。
+2026-12-20（T83b7）に、`/sim/soil_truth` から今の名前に替えた（72 個の中身・計算は変えていない）。その前の T83b6 で、`/d37pxi_24/soil_state` から `/sim/soil_truth` に替えた（中身・計算は変えていない）。その後、地形の高さの格子（`/sim/terrain_truth`）に `/d37pxi_24/soil_state` を使い、同じ日に `/sim/terrain_truth` に替えたので、今は `/d37pxi_24/soil_state` を使っていない。72 個の整理は、`earthmoving_truth` を作る形で決めた（OperaSim-AGX-TAI の外の研究ノートの決定。2026-12-20）。多くは AGX の内部の量で、実機で取れるかの扱いが `blade_state` と違う（README.md §4）。
 
 型は `std_msgs/Float64MultiArray` で、値の名前を `layout.dim[0].label` にカンマ区切りで入れる（受信側は名前で取り出す）。データ型はすべて `float64`（`data` の要素）。締固めの値（`state_*`）は Scripting Define Symbols の `AGX_GRID_CONTROL` が有効なときだけ値が入る（このプロジェクトでは有効）。
 
@@ -481,9 +415,9 @@ data: 'realtime'
 | `state_cut_compaction_min` | float64 | − | 同じく最小 | 不可：AGX の締固めの程度（ボクセルの値）。実機では現場密度試験（砂置換法・RI 計器）で点ごとに測れるだけで、走行中に連続しては測れない【推】 |
 | `state_cut_compaction_max` | float64 | − | 同じく最大 | 不可：AGX の締固めの程度（ボクセルの値）。実機では現場密度試験（砂置換法・RI 計器）で点ごとに測れるだけで、走行中に連続しては測れない【推】 |
 | `state_cut_compaction_n` | float64 | 個 | 読んだマスの数（削っていない行は 0 で、上の 3 つは NaN） | 実機には当たる量がない（シミュレーションの集計の補助） |
-| `pile_static_mass_k` | float64 | kg | 照合用（T83b7。72 個の後ろに足した）：V_pile の範囲で、Σ max(h − h0, 0)·A × ρ × K（K は地表のボクセルの締固めの程度）。§3 の `pile_static_mass` の前の式。薄く載った土が地山と同じボクセルに入ると K が 1 に引っぱられ、大きく出る | 不可：AGX の締固めの程度（ボクセルの値）を使う |
+| `pile_static_mass_k` | float64 | kg | 照合用（T83b7。72 個の後ろに足した）：V_pile の範囲で、Σ max(h − h0, 0)·A × ρ × K（K は地表のボクセルの締固めの程度）。`earthmoving_truth` の `pile_static_mass` の前の式。薄く載った土が地山と同じボクセルに入ると K が 1 に引っぱられ、大きく出る | 不可：AGX の締固めの程度（ボクセルの値）を使う |
 
-**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後。各値の後ろの `#` は名前の注記で、メッセージには含まれない。§1 の例と同じステップの 1 通。T83b5 の記録で、照合用の `pile_static_mass_k` を足す前の 72 個）
+**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後。各値の後ろの `#` は名前の注記で、メッセージには含まれない。`blade_state` の例と同じステップの 1 通。T83b5 の記録で、照合用の `pile_static_mass_k` を足す前の 72 個）
 
 ```yaml
 layout:
@@ -566,3 +500,69 @@ data:
 - 1.0                     # [70] state_cut_compaction_max
 - 10.0                    # [71] state_cut_compaction_n
 ```
+
+## Subscribe
+
+### DataCollection・Experiments: `/sim/episode_cmd`（`std_msgs/String`、JSON）
+
+`command` で 3 種類：`reload`（シーンを読み込み直す）、`setup`（土質の設定 → 粒子の削除 → 地形のリセット → 地形の加工）、`phase`（進行状況だけを更新）。`setup` は `request_id` が `episode_status` に返るまで 1 s ごとに再送し、Unity は同じ番号を無視する。どれもシミュレーション専用。
+
+| 名称 | データ型 | 単位 | 物理的意味 | ROS 側での作り方 | Unity 側での使われ方 | 実機で何に当たるか |
+| --- | --- | --- | --- | --- | --- | --- |
+| `command` | string | − | 指令の種類 `reload`・`setup`・`phase` | `reload_scene`・`setup_episode`・`set_phase` | `SimEpisodeManager.OnEpisodeCmd` で分ける | シミュレーション専用 |
+| `request_id` | int | − | setup の番号 | 起動時刻から作った番号に 1 ずつ足す | 処理した番号を `episode_status` に返す。同じ番号は無視 | シミュレーション専用 |
+| `episode_name・episode_index・total_episodes` | string・int・int | − | エピソードの名前・番号・総数 | エピソードのクラスから | 状態と画面の表示に使う | シミュレーション専用 |
+| `phase` | string | − | 進行状況（setup では `setup`、phase の指令では `lowering`・`running`・`raising`・`done`・`finished`・`idle`） | `EpisodeRunner._phase` | 状態に入れる。`HeightGridProbe`・`CompactionProbe` の記録の開始と終了、`raising` で粒子の値をログに出す（`MaterialReadout`） | シミュレーション専用 |
+| `record_compaction` | bool | − | 締固めを記録するか | エピソードの `RECORD_COMPACTION` | 状態に入れ、`CompactionProbe` が読む | シミュレーション専用 |
+| `record_height_grid` | bool | − | 高さのグリッドを記録するか | エピソードの `RECORD_HEIGHT_GRID` | `HeightGridProbe` が同じトピックを購読して読む（`SimEpisodeManager` は無視する） | シミュレーション専用（実機では LiDAR の記録の開始に当たる） |
+| `soil.cohesion` | float64 | Pa | 粘着力 c | エピソードの土質（Sobol 列など）。負の値は「変えない」 | `setCohesion` | シミュレーション専用（実機の土は与えられない。推定の対象 c・φ、既知とする ρ・s に当たる） |
+| `soil.friction_angle_deg` | float64 | deg | 内部摩擦角 φ | 同上 | `setFrictionAngle`（rad に直す） | シミュレーション専用（実機の土は与えられない。推定の対象 c・φ、既知とする ρ・s に当たる） |
+| `soil.density` | float64 | kg/m³ | 密度 ρ | 同上 | `setDensity` | シミュレーション専用（実機の土は与えられない。推定の対象 c・φ、既知とする ρ・s に当たる） |
+| `soil.swell_factor` | float64 | − | 膨張率 s | 同上 | `setSwellFactor` | シミュレーション専用（実機の土は与えられない。推定の対象 c・φ、既知とする ρ・s に当たる） |
+| `soil.youngs_modulus` | float64 | Pa | ヤング率 | 同上（普通は −1） | `setYoungsModulus` | シミュレーション専用 |
+| `soil.hardening_ke・soil.hardening_ne` | float64 | − | 硬化の係数・指数 | 同上（普通は −1） | `setHardeningConstantKE/NE` | シミュレーション専用 |
+| `soil.max_density` | float64 | kg/m³ | 締固めの上限の密度の上書き | 同上（普通は −1） | 負なら (2000/1474)·ρ にする（ρ より先に設定） | シミュレーション専用 |
+| `terrain_ops[].type` | string | − | 地形の加工 `compaction_rect`（締固めの程度を設定）・`loose_layer_rect`（緩い土の層を積む） | エピソードの `terrain_ops()` | `ApplyTerrainOps`（`AGX_GRID_CONTROL` のときだけ） | シミュレーション専用（実機の現場の状態に当たる） |
+| `terrain_ops[].x_start・x_end・y_min・y_max` | float32 | m | 加工する長方形（エピソード座標系） | 同上 | その範囲のマスに加工する | シミュレーション専用 |
+| `terrain_ops[].value` | float32 | −・m | 締固めの程度（compaction_rect）、または層の厚さ [m]（loose_layer_rect） | 同上 | `setSurfaceCompactionToDepth`・`addSolidOccupancyLayerInColum` | シミュレーション専用 |
+| `terrain_ops[].depth` | float32 | m | 締固めを設定する深さ（compaction_rect だけ） | 同上 | 同上 | シミュレーション専用 |
+
+**例**（bull_ope の `test_episode` が 1 エピソード（dirt_1・`ex_design_d12_base`）の間に送ったものを、送った順にすべて。同じ中身の再送は 1 回にまとめた。`data` の文字列の中身）
+
+```json
+{"command": "phase", "phase": "reloading"}
+{"command": "reload"}
+{"command": "setup", "request_id": 7648, "episode_name": "ex_design_d12_base", "episode_index": 0, "total_episodes": 1, "phase": "setup", "soil": {"cohesion": 2100.0, "friction_angle_deg": 39.98, "density": 1474.0, "swell_factor": 1.28, "youngs_modulus": -1.0, "hardening_ke": -1.0, "hardening_ne": -1.0}, "terrain_ops": [], "record_compaction": false, "record_height_grid": true}
+{"command": "phase", "phase": "lowering"}
+{"command": "phase", "phase": "running"}
+{"command": "phase", "phase": "raising"}
+{"command": "phase", "phase": "done"}
+{"command": "phase", "phase": "idle"}
+```
+
+### AutonomousControlOverlay: `/estimation/state`（`std_msgs/String`）・`/estimation/soil`（`std_msgs/Float32MultiArray`）
+
+推論のノード `estimate_demo` が送り、Unity は右上のパネル（`AutonomousControlOverlay`）に表示するだけ（物理には何も入らない）。
+
+| 名称 | データ型 | 単位 | 物理的意味 | ROS 側での作り方 | Unity 側での使われ方 | 実機で何に当たるか |
+| --- | --- | --- | --- | --- | --- | --- |
+| `/estimation/state` の `data` | string | − | 推定の状態：`maneuver`（推定の作業中）・`estimating`（刃を上げた後、推論中）・`realtime`（開始位置に着いた後）・`off`（消す） | `estimate_demo` が状態の変わり目に送る | 文に直して表示する。`maneuver` で前の推定値を消す | 実機の画面（モニタ）の表示に当たる |
+| `/estimation/soil` の `data[0]` | float32 | Pa | 推定した粘着力 ĉ | (i) のモデル（5 seed の平均）で推論した値 | 表示する（Pa のまま） | 推定値の表示（実機でも同じ） |
+| `/estimation/soil` の `data[1]` | float32 | deg | 推定した内部摩擦角 φ̂ | 同上 | 表示する（deg） | 同上 |
+
+**例**（`estimate_demo --points dirt_1` が送ったものを、送った順にすべて）
+
+```yaml
+# /estimation/state（作業中）
+data: 'maneuver'
+# /estimation/state（刃を上げて推論を始めたとき）
+data: 'estimating'
+# /estimation/soil（推論の結果。[c (Pa), φ (deg)]）
+layout:
+  dim: []
+  data_offset: 0
+data: [4423.77587890625, 30.405864715576172]
+# /estimation/state（開始位置に戻ったとき）
+data: 'realtime'
+```
+（推論のモデルは 2.37 の記録で学習した t79 なので、2.42 での推定値（真値は c 2100 Pa・φ 39.98°）は参考）
