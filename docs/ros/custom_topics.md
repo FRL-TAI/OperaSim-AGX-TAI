@@ -239,7 +239,7 @@ data:
 | `agx_version` | string | − | AGX Dynamics の版（例 2.42.2.1） | シミュレーション専用 |
 | `agxunity_version` | string | − | AGXUnity の版（例 5.6.1） | シミュレーション専用 |
 
-**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後。`data` の文字列の中身を整形したもの）
+**publishするデータの例**
 
 ```json
 {
@@ -306,29 +306,48 @@ data:
 {"command": "phase", "phase": "idle"}
 ```
 
-### AutonomousControlOverlay: `/estimation/state`（`std_msgs/String`）・`/estimation/soil`（`std_msgs/Float32MultiArray`）
+### AutonomousControlOverlay: `/estimation/state`（`std_msgs/String`）
 
-推論のノード `estimate_demo` が送り、Unity は右上のパネル（`AutonomousControlOverlay`）に表示するだけ（物理には何も入らない）。
+推定の状態。推論のノード `estimate_demo` が状態の変わり目に送り、Unity は右上のパネル（`AutonomousControlOverlay`、タイトル「Autonomous Control」）の「State」の行に文で表示するだけ（物理には何も入らない）。
+
+- パネルは、このトピックを 1 度も受け取っていない間と、`off` を受け取った後は描かない（収集のときは出ない）。
+- `maneuver` を受け取ると、前の回の推定値（`/estimation/soil`）を消して「—」にする。
+- 知らない値を受け取ったときは、その文字列をそのまま表示する。
 
 | 名称 | データ型 | 単位 | 物理的意味 | ROS 側での作り方 | Unity 側での使われ方 | 実機で何に当たるか |
 | --- | --- | --- | --- | --- | --- | --- |
-| `/estimation/state` の `data` | string | − | 推定の状態：`maneuver`（推定の作業中）・`estimating`（刃を上げた後、推論中）・`realtime`（開始位置に着いた後）・`off`（消す） | `estimate_demo` が状態の変わり目に送る | 文に直して表示する。`maneuver` で前の推定値を消す | 実機の画面（モニタ）の表示に当たる |
-| `/estimation/soil` の `data[0]` | float32 | Pa | 推定した粘着力 ĉ | (i) のモデル（5 seed の平均）で推論した値 | 表示する（Pa のまま） | 推定値の表示（実機でも同じ） |
-| `/estimation/soil` の `data[1]` | float32 | deg | 推定した内部摩擦角 φ̂ | 同上 | 表示する（deg） | 同上 |
+| `data` | string | − | 推定の状態。`maneuver`（推定の作業中）・`estimating`（刃を上げた後、推論中）・`realtime`（開始位置に着いた後）・`off`（パネルを消す） | `estimate_demo` が、シーンの読み込み直しの前と lowering に入った時点で `maneuver`、刃を上げ始めた時点で `estimating`、開始位置に着いた時点で `realtime` を送る。`estimate_demo --off` で `off` | 表示の文に直す：`maneuver` → 「Performing estimation maneuver (c, φ)」、`estimating` → 「Estimating (c, φ)」、`realtime` → 「Real-time compaction & soil estimation」（この段は文だけで中身は未実装） | 実機の画面（モニタ）の表示に当たる |
 
-**例**（`estimate_demo --points dirt_1` が送ったものを、送った順にすべて）
+**例**（`estimate_demo --points dirt_1` が送ったものを、送った順に）
 
 ```yaml
-# /estimation/state（作業中）
+# 作業中
 data: 'maneuver'
-# /estimation/state（刃を上げて推論を始めたとき）
+# 刃を上げて推論を始めたとき
 data: 'estimating'
-# /estimation/soil（推論の結果。[c (Pa), φ (deg)]）
+# 開始位置に戻ったとき
+data: 'realtime'
+```
+
+### AutonomousControlOverlay: `/estimation/soil`（`std_msgs/Float32MultiArray`）
+
+推定した土質パラメータ [c (Pa), φ (deg)]。`estimate_demo` が推論を終えた時点で 1 回送り、Unity は同じパネルの「Estimation」の 2 行に表示するだけ（物理には何も入らない）。
+
+- 要素が 2 個より少ないメッセージは無視する。`layout` は使わない（空のまま）。
+- 次に `/estimation/state` で `maneuver` を受け取るまで、最後の値を表示し続ける（`realtime` の間も残る）。
+- 受け取る前は「—」を表示する。
+
+| 名称 | データ型 | 単位 | 物理的意味 | ROS 側での作り方 | Unity 側での使われ方 | 実機で何に当たるか |
+| --- | --- | --- | --- | --- | --- | --- |
+| `data[0]` | float32 | Pa | 推定した粘着力 ĉ | 刃を上げた後、記録の行から作った入力で (i) のモデル（5 seed の平均）が推論した値 | 「Cohesion c」に整数で表示する（Pa のまま） | 推定値の表示（実機でも同じ） |
+| `data[1]` | float32 | deg | 推定した内部摩擦角 φ̂ | 同上 | 「Friction angle φ」に小数 1 桁で表示する（deg） | 同上 |
+
+**例**（同じ実行で、`estimating` と `realtime` の間に送ったもの）
+
+```yaml
 layout:
   dim: []
   data_offset: 0
 data: [4423.77587890625, 30.405864715576172]
-# /estimation/state（開始位置に戻ったとき）
-data: 'realtime'
 ```
 （推論のモデルは 2.37 の記録で学習した t79 なので、2.42 での推定値（真値は c 2100 Pa・φ 39.98°）は参考）
