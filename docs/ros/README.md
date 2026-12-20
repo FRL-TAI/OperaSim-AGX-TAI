@@ -59,6 +59,7 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 - 実行時に付け足されるコンポーネント（シーンには保存されていない）
   - `ImuSensor`（本家、AWSIM）：`upper_body_rot` を出す `ImuPublisher` が動き始めるときに、`body_link` に無ければ `AddComponent` される。
   - `CommandWatchdog`（自作）：`cmd_vel`・`blade_cmd` が 0.5 s（シミュレーション時刻）来なければブルドーザを止める。
+  - `RosConnectionWatchdog`（自作、`SimControl`）：Endpoint との接続がない・答えが返らない状態が 5 s（実時間）続いたら、接続を作り直す（[FlatTerrainScene](../feature/FlatTerrainScene.md) §3）。
 - 取り消し線の行は、付いていても使われないもの：`track_cmd` は走行を `Twist Command` にしているので読まれない。`track_volume_cmd` はどこからも読まれない。
 - 同じコンポーネントは無効の建機（`zx200`・`zx120`・`ic120`・`mst110cr`）にも付いているが、GameObject ごと無効なので動かない。
 

@@ -42,6 +42,7 @@ GameObject に付けない共通の処理（`SoilSimUtils`・`PileVolume`）は 
 
 例外（シーンに保存されず、実行時に付く・作られるもの）：
 - `CommandWatchdog`（`Scripts/Control/`）：`BulldozerInput` と組で働くので、読み込み直しのたびに `d37pxi_24` に自分で付く。
+- `RosConnectionWatchdog`（`Scripts/Control/`）：ROS-TCP-Endpoint との接続の見張り。読み込み直しのたびに `SimControl` に自分で付く（T83b9 の U1）。接続のスレッドがない・エラーの状態・トピックの一覧の問い合わせ（1 s ごと）に答えが返らない（2 s）、のどれかが 5 s 続いたら、`ROSConnection.Disconnect()` を呼び、購読の「登録を送った」印が古い接続のスレッドの後始末で戻ってから `Connect()` を呼ぶ（`[RosConnectionWatchdog] reconnect n 回目: …`）。印が 3 s で戻らなければ（古いスレッドが止まっている）、シーンを読み込み直す（`[RosConnectionWatchdog] reload n 回目: …`）。すぐ `Connect()` すると購読が Endpoint に登録されないことが、T83b9 段3 で分かったため。起動・作り直しの直後 3 s は問い合わせない（接続ができた直後の登録と重ねないため）。ROS-TCP-Connector（パッケージ）は変えていない。つなぎ直しの直後に Unity から届くバイトの区切りがずれて Endpoint が接続を閉じると、Unity の受信のスレッドはそれに気づけず、Play をやり直すまで固まることがあったため。
 - `ReloadDiagnostics`（`Scripts/Diagnostics/`）：Play の開始時に自分で GameObject を 1 つ作る（DontDestroyOnLoad、Hierarchy に出さない）。
 - `MaterialReadout`（`Scripts/Diagnostics/`）：static のクラス。`SimEpisodeManager` から呼ばれ、AGX の設定を Console に出す。
 

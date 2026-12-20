@@ -45,6 +45,7 @@
 {
   "command": "setup",
   "request_id": 12,
+  "run_name": "run_20261221_120000_pilot",
   "episode_name": "flat_constant",
   "episode_index": 3,
   "total_episodes": 60,
@@ -58,6 +59,7 @@
 | 項目 | 内容 |
 | --- | --- |
 | `request_id` | 指令の番号。同じ番号の指令がすでに処理済みなら無視する（ROS2 側は1秒ごとに再送するため） |
+| `run_name` | 実行の名前。Editor.log の setup の行に `run=<run_name>` として書く（ROS 側の点検が (run, request_id) で引くため。T83b9）。なくてもよい |
 | `soil.cohesion` | 粘着力 [Pa] |
 | `soil.friction_angle_deg` | 内部摩擦角 [deg] |
 | `soil.density` | 密度 [kg/m³] |

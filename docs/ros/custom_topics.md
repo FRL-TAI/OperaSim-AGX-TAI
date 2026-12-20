@@ -279,6 +279,7 @@ data:
 | --- | --- | --- | --- |
 | `command` | string | − | 指令の種類 `reload`・`setup`・`phase` |
 | `request_id` | int | − | setup の番号 |
+| `run_name` | string | − | 実行の名前（ROS 側の出力のフォルダ名 `run_*`、test_episode は `test_<記録のファイル名>`）。Editor.log の setup の行（`[MaterialReadout] ==== setup run=<run_name> episode=<名前> request_id=<番号> ====`）に書き、WS-Bulldozer の `check_watchdog.py` が (run, request_id) でエピソードと突き合わせる。空なら書かない（T83b9 の R3） |
 | `episode_name・episode_index・total_episodes` | string・int・int | − | エピソードの名前・番号・総数 |
 | `phase` | string | − | 進行状況（setup では `setup`、phase の指令では `lowering`・`running`・`raising`・`done`・`finished`・`idle`） |
 | `soil.cohesion` | float64 | Pa | 粘着力 c |
