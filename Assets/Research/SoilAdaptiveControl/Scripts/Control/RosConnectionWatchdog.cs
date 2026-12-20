@@ -1,3 +1,4 @@
+using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Unity.Robotics.ROSTCPConnector;
@@ -21,10 +22,16 @@ namespace PWRISimulator.ROS
     ///   3. 答えが返るか：pingInterval ごとに GetTopicAndTypeList（Endpoint にトピックの一覧を問い合わせる syscommand）を送り、
     ///      ROSConnection.LastMessageReceivedRealtime（ROS から何かを受け取った最後の時刻）が silentTimeout より古くないかを見る。
     ///      Endpoint は問い合わせに必ず答えるので、つながっていれば pingInterval ごとに受け取る。
-    /// 判定：1〜3 のどれかの異常が errorDuration [s]（実時間）続いたら、Disconnect() → Connect() で接続を作り直す。
-    ///   作り直したら "[RosConnectionWatchdog] reconnect" を 1 行ログに出す（回数・理由・時刻）。
-    ///   errorDuration は異常の判定の時間で、待ちの運用ではない。
     ///   起動・作り直しの直後 pingDelay [s] は問い合わせず、3 の判定もしない（接続ができた直後の登録と重ねないため）。
+    ///
+    /// 判定：1〜3 のどれかの異常が errorDuration [s]（実時間）続いたら、接続を作り直す。errorDuration は異常の判定の時間で、待ちの運用ではない。
+    /// 作り直し方（段3 の 1 回目で、Disconnect → すぐ Connect では購読が登録し直されないことが分かったため、2 段にした）：
+    ///   a. Disconnect() を呼ぶ。古い接続のスレッドは、後始末で購読の「登録を送った」印（RosTopicState.SentSubscriberRegistration）を戻す。
+    ///      戻る前に Connect() すると、新しい接続では配信だけが登録され、購読（/sim/episode_cmd など）が登録されない。
+    ///   b. 購読のあるトピックの印がすべて戻ったのを見たら、すぐ Connect() を呼ぶ（"[RosConnectionWatchdog] reconnect" を 1 行ログに出す）。
+    ///   c. oldThreadTimeout [s] たっても印が戻らなければ（古いスレッドが止まっている）、シーンを読み込み直す（SceneReloader）。
+    ///      新しいシーンの ROSConnection は、すべてを登録し直す（"[RosConnectionWatchdog] reload" を 1 行ログに出す）。
+    ///      ROS 側の collect_data は、読み込み直しの後に届く episode_status を見て、そのエピソードをやり直す（E3）。
     /// 時刻は実時間（Time.realtimeSinceStartup）。接続はシミュレーションの進みと関係なく動くため。
     /// </summary>
     public class RosConnectionWatchdog : MonoBehaviour
@@ -37,6 +44,8 @@ namespace PWRISimulator.ROS
         public float silentTimeout = 2.0f;
         [Tooltip("異常がこの時間続いたら接続を作り直す [s]（実時間）")]
         public float errorDuration = 5.0f;
+        [Tooltip("Disconnect の後、古い接続のスレッドが後始末を済ませるのを待つ上限 [s]（実時間）。超えたらシーンを読み込み直す")]
+        public float oldThreadTimeout = 3.0f;
 
         const string Tag = "[RosConnectionWatchdog]";
         const string HostName = "SimControl";
@@ -45,12 +54,16 @@ namespace PWRISimulator.ROS
         float startedAt;
         float lastPing = -1f;
         float badSince = -1f;
-        static int reconnects;   // Play の間の通算（読み込み直しでは 0 に戻らない）
+        float disconnectedAt = -1f;   // a の Disconnect の時刻（b・c を待っている間だけ 0 以上）
+        string pendingReason;
+        static int reconnects;        // Play の間の通算（読み込み直しでは 0 に戻らない）
+        static int reloads;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Register()
         {
             reconnects = 0;
+            reloads = 0;
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneLoaded += OnSceneLoaded;
         }
@@ -73,10 +86,38 @@ namespace PWRISimulator.ROS
             startedAt = Time.realtimeSinceStartup;
         }
 
+        string When(float now) =>
+            $"実時間 {now:F1} s、シミュレーション時刻 {Time.fixedTimeAsDouble:F2} s、{System.DateTime.Now:yyyy-MM-dd HH:mm:ss}";
+
         void Update()
         {
             if (ros == null) return;
             float now = Time.realtimeSinceStartup;
+
+            if (disconnectedAt >= 0f)
+            {
+                // b・c：古いスレッドの後始末（購読の印が戻る）を待つ
+                bool cleared = !ros.AllTopics.Any(t => t.HasSubscriberCallback && t.SentSubscriberRegistration);
+                if (cleared)
+                {
+                    reconnects++;
+                    Debug.Log($"{Tag} reconnect {reconnects} 回目: {pendingReason}（Disconnect から {now - disconnectedAt:F1} s で Connect。{When(now)}）");
+                    ros.Connect();
+                    disconnectedAt = -1f;
+                    badSince = -1f;
+                    startedAt = now;    // 作り直した直後も、起動の時と同じに数える
+                    lastPing = -1f;
+                }
+                else if (now - disconnectedAt > oldThreadTimeout)
+                {
+                    reloads++;
+                    Debug.Log($"{Tag} reload {reloads} 回目: {pendingReason}。Disconnect から {oldThreadTimeout:F1} s たっても"
+                              + $" 購読の登録の印が戻らないので、シーンを読み込み直す（{When(now)}）");
+                    disconnectedAt = -1f;
+                    SceneReloader.Reload();   // このコンポーネントは破棄され、新しいシーンで付き直す
+                }
+                return;
+            }
 
             // 問い合わせ（QueueSysCommand）は、接続ができた直後に接続のスレッドが行う登録と同じ serializer を使う。
             // (b) の区切りのずれはその競合の見込みなので、起動・作り直しの直後 pingDelay の間は送らない
@@ -101,14 +142,10 @@ namespace PWRISimulator.ROS
             if (badSince < 0f) badSince = now;
             if (now - badSince < errorDuration) return;
 
-            reconnects++;
-            Debug.Log($"{Tag} reconnect {reconnects} 回目: {reason}（{now - badSince:F1} s 続いた。実時間 {now:F1} s、"
-                      + $"シミュレーション時刻 {Time.fixedTimeAsDouble:F2} s、{System.DateTime.Now:yyyy-MM-dd HH:mm:ss}）");
+            // a：Disconnect して、b・c に進む
+            pendingReason = $"{reason}（{now - badSince:F1} s 続いた）";
             ros.Disconnect();
-            ros.Connect();
-            badSince = -1f;
-            startedAt = now;    // 作り直した直後も、起動の時と同じに数える
-            lastPing = -1f;
+            disconnectedAt = now;
         }
     }
 }
