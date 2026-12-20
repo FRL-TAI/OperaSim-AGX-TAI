@@ -74,6 +74,7 @@ data:
 ```
 
 **イメージ図**
+
 ![blade_stateのイメージ図](images/blade_state/blade_state_model.png)
 
 ## 2. publish：`/d37pxi_24/soil_state`
