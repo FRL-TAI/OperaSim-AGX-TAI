@@ -51,48 +51,52 @@
 
 
 ## 自作部分に関して
-研究に直接関わるもの（自作のスクリプト・シーン・地形のデータ）は、すべて `Assets/Research/` 以下にある。`Assets/Research/` の外にある OperaSim-AGX 本体のファイル・設定を変えたものは、[docs/fix/README.md](docs/fix/README.md) にまとめている。
+研究に直接関わるもの（自作のスクリプト・シーン・地形のデータ）は、すべて `Assets/Research/` 以下にある。`Assets/Research/` の外にある OperaSim-AGX 本体のファイル・設定を変えたものは、[docs/fix/](docs/fix/README.md) にまとめている。
 
+### 置き場所
 ```
 Assets/Research/SoilAdaptiveControl/
-├ Scenes/     FlatTerrainScene.unity（研究用のシーン（平らな地面））
-├ Scripts/     （フォルダは、付ける GameObject の用途と同じ分け方。docs/feature/FlatTerrainScene.md §3）
-│  ├ Control/      SimControl：SimEpisodeManager.cs、SceneReloader.cs、CommandWatchdog.cs（実行時に d37pxi_24 に付く）
-│  ├ Sensors/      MachineSensors：BladeStatePublisher.cs
-│  ├ Truth/        SimTruth：TerrainFieldPublisher.cs、EarthmovingTruthPublisher.cs
-│  ├ Overlay/      Overlay：EpisodeStatusOverlay.cs、AutonomousControlOverlay.cs
-│  ├ Diagnostics/  Diagnostics（検証用）：ShowShovelForces.cs、MassReport.cs、TrackWheelReport.cs、ReloadDiagnostics.cs、MaterialReadout.cs
-│  └ Common/       GameObject に付けない共通の処理：SoilSimUtils.cs、PileVolume.cs
-└ Terrain/    FlatTerrainData.asset（平らな地形のデータ）
+├ Scenes/     研究用のシーン
+├ Scripts/    自作のスクリプト（フォルダは、付ける GameObject の用途と同じ分け方）
+│  ├ Control/      SimControl に付けるもの
+│  ├ Sensors/      MachineSensors に付けるもの
+│  ├ Truth/        SimTruth に付けるもの
+│  ├ Overlay/      Overlay に付けるもの
+│  ├ Diagnostics/  Diagnostics に付けるもの（検証用）
+│  └ Common/       GameObject に付けない共通の処理
+└ Terrain/    地形のデータ
 ```
 
-### ROS 2 との通信
-- [Topicの詳細について](docs/ros/README.md)
+スクリプトごとの説明は [docs/feature/](docs/feature/README.md) にある。
 
-### 追加機能について
-- [研究用のシーン（平らな地面）](docs/feature/FlatTerrainScene.md)
-- [排土板の状態の配信](docs/feature/BladeStatePublisher.md)
-- [刃の前の土の状態の真値の配信](docs/feature/EarthmovingTruthPublisher.md)
-- [データ収集のエピソード管理](docs/feature/SimEpisodeManager.md)
-- [シーンの読み込み直しによる初期化](docs/feature/SceneReloader.md)
-- [データ収集の実行状況の表示](docs/feature/EpisodeStatusOverlay.md)
-- [データ収集用の共通処理](docs/feature/SoilSimUtils.md)
-- [ブルドーザのブレードに生じる抵抗力の表示](docs/feature/ShowShovelForces.md)（検証用）
-- [機体の質量の確認](docs/feature/MassReport.md)（検証用）
-- [履帯の車輪と接地長の確認](docs/feature/TrackWheelReport.md)（検証用）
+### 自作の GameObject の扱い方
+自作のコンポーネントは、Hierarchy の見出し `------ RESEARCH ------` の下にある、用途ごとの 5 つの GameObject のどれかに付ける。どれもシーンのルートにあり、子は持たない。用途の GameObject は増やさない。
 
-`TerrainFieldPublisher`・`CommandWatchdog`・`MaterialReadout`・`ReloadDiagnostics`・`PileVolume`・`AutonomousControlOverlay` のページはまだない（`TerrainFieldPublisher` は [custom_topics.md](docs/ros/custom_topics.md) の `/sim/terrain_truth` の節）（各スクリプトの先頭のコメントに説明がある）。
+GameObject は「何のためにあるか」で分け、配信・購読するトピックの名前空間とそろえる。研究の方針（推定器の入力は実機で計測できる量に限り、シミュレーションの真値は正解ラベルにだけ使う）が、Hierarchy で見て分かるようにするため。
 
-### Tips
-- [cmd_vel のTopicをpublishしても建機が動かない場合](docs/tips/cmd_vel.md)
-- [シーンを閉じるときに AGXUnity.Simulation が作り直される（Some objects were not cleaned up）](docs/tips/simulation_recreated_on_destroy.md)
-- [シーンを読み込み直すたびに ROS の接続と HUD 表示がたまる](docs/tips/scene_reload_ros_connection.md)
+| GameObject | 用途 | トピックの目安 | スクリプトの置き場所 |
+| --- | --- | --- | --- |
+| `SimControl` | シミュレーションの進め方（エピソード・読み込み直し）。物理やエピソードの状態を変える | `/sim/episode_cmd`・`/sim/episode_status` | `Scripts/Control/` |
+| `MachineSensors` | 機体の観測。実機ではセンサ（またはその代わり）に当たる値 | `/d37pxi_24/*` | `Scripts/Sensors/` |
+| `SimTruth` | シミュレーションでしか取れない真値。正解ラベル・検証用で、制御・推定の入力には使わない | `/sim/*_truth` | `Scripts/Truth/` |
+| `Overlay` | Game ビューへの表示だけ。物理にも記録にも影響しない | `/estimation/*`（受けるだけ） | `Scripts/Overlay/` |
+| `Diagnostics` | 検証・調査用。外しても収集・推定は動く。普段使わないものは無効にしておく | なし（Console・Editor.log に出す） | `Scripts/Diagnostics/` |
+
+新しいコンポーネントは、次の順に問うて付ける先を決める。
+
+1. 物理やエピソードを動かすか → `SimControl`
+2. 実機でも取れる（取れるはずの）量を送るか → `MachineSensors`
+3. シミュレーションの真値を送るか → `SimTruth`
+4. 描くだけか → `Overlay`
+5. どれでもない（調べるため）→ `Diagnostics`
+
+GameObject に付けない共通の処理は `Scripts/Common/` に置く。シーンに保存されず実行時に付く・作られるもの（`CommandWatchdog` など）と、各 GameObject に付いているコンポーネントの設定は、[FlatTerrainScene](docs/feature/FlatTerrainScene.md) §3 にある。
 
 
-## ドキュメントの置き場所
-| フォルダ | 中身 |
-| --- | --- |
-| `docs/feature/` | 自作の機能（`Assets/Research/` のスクリプト・シーン）ごとの説明 |
-| `docs/ros/` | ROS 2 との通信（トピック） |
-| `docs/fix/` | OperaSim-AGX 本体への変更の詳細 |
-| `docs/tips/` | はまりどころと対処 |
+## ドキュメント
+| フォルダ | 中身 | 入口 |
+| --- | --- | --- |
+| `docs/feature/` | 自作の機能（`Assets/Research/` のシーン・スクリプト）の説明 | [docs/feature/README.md](docs/feature/README.md) |
+| `docs/ros/` | ROS 2 との通信（トピック） | [docs/ros/README.md](docs/ros/README.md) |
+| `docs/fix/` | OperaSim-AGX 本体への変更 | [docs/fix/README.md](docs/fix/README.md) |
+| `docs/tips/` | はまりどころと対処 | [docs/tips/README.md](docs/tips/README.md) |

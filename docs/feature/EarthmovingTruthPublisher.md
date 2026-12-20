@@ -12,7 +12,7 @@
 ## 2. 目的
 推定器に効きそうな土工のマクロな量（刃の前の土の質量など）の真値を、ROS2 から取得できるようにする。シミュレーションでしか取れない値で、正解ラベル・検証にだけ使い、制御・推定の入力には使わない。
 
-2026-12-21 に [BladeStatePublisher](BladeStatePublisher.md) から分けた（計算は変えていない）。GameObject を用途で分けたため（[FlatTerrainScene](FlatTerrainScene.md) §3）。
+2026-12-21 に [BladeStatePublisher](BladeStatePublisher.md) から分けた（計算は変えていない）。GameObject を用途で分けたため（[リポジトリの README](../../README.md) の「自作の GameObject の扱い方」）。
 
 
 ## 3. 実装の内容

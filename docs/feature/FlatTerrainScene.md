@@ -20,25 +20,7 @@
 自作の GameObject は、Hierarchy の見出し `------ RESEARCH ------` の下に置く。どれもシーンのルートにあり、子は持たない。
 
 ### 3.0 どこに付けるか（分け方）
-GameObject は「何のためにあるか」で分け、配信・購読するトピックの名前空間とそろえる。研究の方針（推定器の入力は実機で計測できる量に限り、シミュレーションの真値は正解ラベルにだけ使う）が、Hierarchy で見て分かるようにするため。
-
-| GameObject | 用途 | トピックの目安 | スクリプトの置き場所 |
-| --- | --- | --- | --- |
-| `SimControl` | シミュレーションの進め方（エピソード・読み込み直し）。物理やエピソードの状態を変える | `/sim/episode_cmd`・`/sim/episode_status` | `Scripts/Control/` |
-| `MachineSensors` | 機体の観測。実機ではセンサ（またはその代わり）に当たる値 | `/d37pxi_24/*` | `Scripts/Sensors/` |
-| `SimTruth` | シミュレーションでしか取れない真値。正解ラベル・検証用で、制御・推定の入力には使わない | `/sim/*_truth` | `Scripts/Truth/` |
-| `Overlay` | Game ビューへの表示だけ。物理にも記録にも影響しない | `/estimation/*`（受けるだけ） | `Scripts/Overlay/` |
-| `Diagnostics` | 検証・調査用。外しても収集・推定は動く。普段使わないものは無効にしておく | なし（Console・Editor.log に出す） | `Scripts/Diagnostics/` |
-
-新しいコンポーネントは、次の順に問うて付ける先を決める。
-
-1. 物理やエピソードを動かすか → `SimControl`
-2. 実機でも取れる（取れるはずの）量を送るか → `MachineSensors`
-3. シミュレーションの真値を送るか → `SimTruth`
-4. 描くだけか → `Overlay`
-5. どれでもない（調べるため）→ `Diagnostics`
-
-GameObject に付けない共通の処理（`SoilSimUtils`・`PileVolume`）は `Scripts/Common/` に置く。
+5 つの GameObject の用途と、新しいコンポーネントを付ける先の決め方は、[リポジトリの README](../../README.md) の「自作の GameObject の扱い方」にある。スクリプトの一覧は [docs/feature/README.md](README.md)。
 
 例外（シーンに保存されず、実行時に付く・作られるもの）：
 - `CommandWatchdog`（`Scripts/Control/`）：`BulldozerInput` と組で働くので、読み込み直しのたびに `d37pxi_24` に自分で付く。

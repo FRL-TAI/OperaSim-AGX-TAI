@@ -55,7 +55,7 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 
 - 表のトピックを持つコンポーネントは、すべてシーンに保存されている
   - `d37pxi_24`・`ROS/WorldClock` は本家（OperaSim-AGX）の GameObject
-  - `SimControl`・`MachineSensors`・`SimTruth`・`Overlay` は自作の GameObject（分け方は [FlatTerrainScene](../feature/FlatTerrainScene.md) §3）
+  - `SimControl`・`MachineSensors`・`SimTruth`・`Overlay` は自作の GameObject（分け方は [リポジトリの README](../../README.md) の「自作の GameObject の扱い方」）
 - 実行時に付け足されるコンポーネント（シーンには保存されていない）
   - `ImuSensor`（本家、AWSIM）：`upper_body_rot` を出す `ImuPublisher` が動き始めるときに、`body_link` に無ければ `AddComponent` される。
   - `CommandWatchdog`（自作）：`cmd_vel`・`blade_cmd` が 0.5 s（シミュレーション時刻）来なければブルドーザを止める。

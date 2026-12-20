@@ -1,6 +1,6 @@
 # 自作のトピック
 
-この研究で足したスクリプト（`Assets/Research/` 以下）が出す（受ける）トピック。`SimControl`・`MachineSensors`・`SimTruth`・`Overlay` の GameObject に付いている（分け方は [FlatTerrainScene](../feature/FlatTerrainScene.md) §3）。
+この研究で足したスクリプト（`Assets/Research/` 以下）が出す（受ける）トピック。`SimControl`・`MachineSensors`・`SimTruth`・`Overlay` の GameObject に付いている（分け方は [リポジトリの README](../../README.md) の「自作の GameObject の扱い方」）。
 
 座標系・時刻、表の列の意味（「実機で取得可能か」の書き方）は [README.md](README.md) を参照。
 
