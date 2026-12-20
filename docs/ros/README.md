@@ -24,8 +24,8 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 
 | 文書 | 中身 |
 | --- | --- |
-| [default_topics.md](default_topics.md) | 本家（OperaSim-AGX）のスクリプトのトピック：`joint_states`・`global_pose`・`odom_pose`・`upper_body_rot`　など |
-| [custom_topics.md](custom_topics.md) | 自作のスクリプトのトピック：`blade_state`・`/sim/terrain_truth`（地形の高さの格子）・`/sim/earthmoving_truth`（土工のマクロな状態）・`/sim/episode_status`・`/sim/height_grid` など |
+| [default_topics.md](default_topics.md) | 本家（OperaSim-AGX）のトピック：`joint_states`・`global_pose`　など |
+| [custom_topics.md](custom_topics.md) | 自作のトピック：`blade_state`・`/sim/terrain_truth`・`/sim/episode_status` など |
 
 ## 2. トピックの一覧
 
@@ -63,9 +63,6 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
   - `ImuSensor`（本家、AWSIM）：`upper_body_rot` を出す `ImuPublisher` が動き始めるときに、`body_link` に無ければ `AddComponent` される。
   - `CommandWatchdog`（自作）：`cmd_vel`・`blade_cmd` が 0.5 s（シミュレーション時刻）来なければブルドーザを止める。
 - 取り消し線の行は、付いていても使われないもの：`track_cmd` は走行を `Twist Command` にしているので読まれない。`track_volume_cmd` はどこからも読まれない。
-- `blade_state`（排土板の値）と `/sim/earthmoving_truth`（土工のマクロな状態、7 個）は、同じステップで同じ `sim_time` を入れて送る。2026-12-20 の T83b5 までは 1 つの `blade_state` に 95 個を入れていた。T83b5 で周りの土の値（72 個）を `/d37pxi_24/soil_state` に分け、T83b6 で `/sim/soil_truth`、T83b7 で `/sim/debug/soil_truth` に名前を替え、2026-12-21 の T83b8 で送るのをやめた（地面の高さ・前方の断面・締固め・山の体積などの計算も消した。h0 と地形 3 成分は WS-Bulldozer が `/sim/terrain_truth` から求める）。推定器に効きそうな量は `/sim/earthmoving_truth` にまとめた（custom_topics.md）。
-- `/sim/terrain_truth` は地形の場の真値で、world に固定した高さの格子（`grid_map_msgs/GridMap`、マス 0.3125 m、層 `elevation`・`elevation_initial`、10 Hz）。将来の LiDAR の地形の地図と同じ形にしてある（custom_topics.md）。
-- `/sim/height_grid`・`/sim/compaction_probe` は、エピソードの setup で記録が求められたときだけ送る。
 - 同じコンポーネントは無効の建機（`zx200`・`zx120`・`ic120`・`mst110cr`）にも付いているが、GameObject ごと無効なので動かない。
 
 
