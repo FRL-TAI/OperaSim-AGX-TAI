@@ -14,11 +14,19 @@ namespace PWRISimulator.ROS
     ///   {"command":"setup", "request_id":…, "run_name":…, "episode_name":…, "episode_index":…, "total_episodes":…,
     ///    "soil":{"cohesion":Pa, "friction_angle_deg":deg, "density":kg/m3, "swell_factor":…, "youngs_modulus":Pa,
     ///            "hardening_ke":…, "hardening_ne":…, "max_density":kg/m3},
-    ///    "terrain_ops":[{"type":"compaction_rect", "x_start":…, "x_end":…, "y_min":…, "y_max":…, "value":…, "depth":…}]}
+    ///    "terrain_ops":[{"type":"compaction_rect", "x_start":…, "x_end":…, "y_min":…, "y_max":…, "value":…, "depth":…},
+    ///                   {"type":"loose_layer_rect", "x_start":…, "x_end":…, "y_min":…, "y_max":…, "value":厚さ},
+    ///                   {"type":"loose_cone", "x":…, "y":…, "height":…, "radius":…}]}
     ///     → 土質パラメータを設定 → 粒子を削除 → 地形の高さ（と締固め）をリセット → 地形を加工
     ///     soil の負の値は「変更しない」。ただし maxDensity は、max_density を指定しなければ
     ///     MaxDensityPerDensity × ρ（設定後の density）にする（締固めの上限をどの ρ でも同じ比にする。案D）。
-    ///     terrain_ops の座標は開始時の刃先中点が原点、x:前方, y:左方 [m]
+    ///     terrain_ops の座標は開始時の刃先中点が原点、x:前方, y:左方 [m]。届いた順に加工する
+    ///     （締固めと土を積む加工を組み合わせるときは「締固め → 土を積む」の順に並べる。積んだ土を締め固めないため）。
+    ///     compaction_rect：範囲の地表から depth [m] までの締固めの程度を value にする。
+    ///     loose_layer_rect：範囲に厚さ value [m] の緩い土（締固めの程度 1/膨張率）を積む。
+    ///     loose_cone：中心 (x, y)・高さ height・底面の半径 radius [m] の円錐の形に緩い土を積む。マスの厚さは、
+    ///       中心からの水平距離 r で height × max(0, 1 − r/radius)。radius は必須（0 以下はエラー）。
+    ///     JsonUtility では送られなかったフィールドは 0 になるので、ROS 側は type ごとに使うフィールドだけを送る。
     ///     run_name は実行の名前（ROS 側の出力のフォルダ名、例 run_20261221_035643_reload50）。
     ///     Editor.log の setup の行に書き、check_watchdog.py が (run, request_id) で引く（R3。なくてもよい）。
     ///   {"command":"phase", "phase":"running"}  → 表示用の進行状況だけ更新
@@ -45,7 +53,8 @@ namespace PWRISimulator.ROS
         [Serializable] public class TerrainOp
         {
             public string type;
-            public float x_start, x_end, y_min, y_max, value, depth;
+            public float x_start, x_end, y_min, y_max, value, depth;   // compaction_rect・loose_layer_rect
+            public float x, y, height, radius;                          // loose_cone（T83b10）
         }
 
         [Serializable] public class EpisodeCommand
@@ -260,6 +269,21 @@ namespace PWRISimulator.ROS
                     case "loose_layer_rect":
                         n = SoilSimUtils.ForEachCellInRect(terrain, origin, fwd, op.x_start, op.x_end, op.y_min, op.y_max,
                             idx => grid.addSolidOccupancyLayerInColum(idx, op.value, 1.0f / swell, true));
+                        break;
+                    case "loose_cone":
+                        if (!(op.radius > 0f))
+                        {
+                            Status.error = "loose_cone の radius が 0 以下";
+                            return false;
+                        }
+                        n = 0;
+                        SoilSimUtils.ForEachCellInCircle(terrain, origin, fwd, op.x, op.y, op.radius, (idx, r) =>
+                        {
+                            float t = op.height * Mathf.Max(0f, 1f - r / op.radius);
+                            if (t <= 0f) return;
+                            grid.addSolidOccupancyLayerInColum(idx, t, 1.0f / swell, true);
+                            n++;
+                        });
                         break;
                     default:
                         Status.error = $"不明な地形の加工: {op.type}";

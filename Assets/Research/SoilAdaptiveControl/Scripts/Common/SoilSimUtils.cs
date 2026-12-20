@@ -101,5 +101,47 @@ namespace PWRISimulator.ROS
             }
             return count;
         }
+
+        /// <summary>
+        /// 原点 origin・前方 forward を基準とした円（中心 前方 cx・左方 cy、半径 radius [m]）に中心が入る
+        /// 地形のマスについて action(AGXのマス番号, 中心からの水平距離 [m]) を呼ぶ。呼んだマスの数を返す。
+        /// 座標の扱いは ForEachCellInRect と同じ（T83b10 の loose_cone）。
+        /// </summary>
+        public static int ForEachCellInCircle(DeformableTerrain terrain, Vector3 origin, Vector3 forward,
+                                              float cx, float cy, float radius, Action<agx.Vec2i, float> action)
+        {
+            Vector3 fwd = Flat(forward);
+            Vector3 left = -Vector3.Cross(Vector3.up, fwd);   // Unity は左手系
+            int res = terrain.TerrainDataResolution;
+
+            // 円を囲む正方形の4隅からマス番号の探索範囲を決める（ForEachCellInRect と同じ）
+            int minX = int.MaxValue, minY = int.MaxValue, maxX = int.MinValue, maxY = int.MinValue;
+            foreach (var (a, b) in new[] { (cx - radius, cy - radius), (cx - radius, cy + radius),
+                                           (cx + radius, cy - radius), (cx + radius, cy + radius) })
+            {
+                var idx = WorldToUnityIndex(terrain, origin + a * fwd + b * left);
+                minX = Math.Min(minX, idx.x); maxX = Math.Max(maxX, idx.x);
+                minY = Math.Min(minY, idx.y); maxY = Math.Max(maxY, idx.y);
+            }
+            minX = Mathf.Clamp(minX - 1, 0, res - 1); maxX = Mathf.Clamp(maxX + 1, 0, res - 1);
+            minY = Mathf.Clamp(minY - 1, 0, res - 1); maxY = Mathf.Clamp(maxY + 1, 0, res - 1);
+
+            int count = 0;
+            for (int iy = minY; iy <= maxY; iy++)
+            {
+                for (int ix = minX; ix <= maxX; ix++)
+                {
+                    Vector3 d = UnityIndexToWorld(terrain, ix, iy) - origin;
+                    d.y = 0f;
+                    float dx = Vector3.Dot(d, fwd) - cx;
+                    float dy = Vector3.Dot(d, left) - cy;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    if (r > radius) continue;
+                    action(UnityToAgxIndex(terrain, ix, iy), r);
+                    count++;
+                }
+            }
+            return count;
+        }
     }
 }
