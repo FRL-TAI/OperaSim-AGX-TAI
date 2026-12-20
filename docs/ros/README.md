@@ -25,7 +25,7 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 | 文書 | 中身 |
 | --- | --- |
 | [default_topics.md](default_topics.md) | 本家（OperaSim-AGX）のスクリプトのトピック：`joint_states`・`global_pose`・`odom_pose`・`upper_body_rot`　など |
-| [custom_topics.md](custom_topics.md) | 自作のスクリプトのトピック：`blade_state`・`/sim/episode_status`・`/sim/height_grid` など |
+| [custom_topics.md](custom_topics.md) | 自作のスクリプトのトピック：`blade_state`・`soil_state`・`/sim/episode_status`・`/sim/height_grid` など |
 
 ## 2. トピックの一覧
 
@@ -46,6 +46,7 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 | `d37pxi_24` | `BulldozerSettingSubscriber` | `/d37pxi_24/emg_stop_cmd` | `std_msgs/Bool` | subscribe |
 | `ROS/WorldClock` | `ROSClockPublisher` | `/clock` | `rosgraph_msgs/Clock`（詳細は [default_topics.md §2](default_topics.md#2-publishclock)） | publish |
 | `DataCollection` | `BladeStatePublisher` | `/d37pxi_24/blade_state` | `std_msgs/Float64MultiArray` | publish |
+| `DataCollection` | `BladeStatePublisher` | `/d37pxi_24/soil_state` | `std_msgs/Float64MultiArray` | publish |
 | `DataCollection` | `SimEpisodeManager` | `/sim/episode_status` | `std_msgs/String`（JSON） | publish |
 | `DataCollection` | `SimEpisodeManager` | `/sim/episode_cmd` | `std_msgs/String`（JSON） | subscribe |
 | `Experiments` | `HeightGridProbe` | `/sim/height_grid` | `std_msgs/String`（JSON・CSV の行） | publish |
@@ -61,6 +62,7 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
   - `ImuSensor`（本家、AWSIM）：`upper_body_rot` を出す `ImuPublisher` が動き始めるときに、`body_link` に無ければ `AddComponent` される。
   - `CommandWatchdog`（自作）：`cmd_vel`・`blade_cmd` が 0.5 s（シミュレーション時刻）来なければブルドーザを止める。
 - 取り消し線の行は、付いていても使われないもの：`track_cmd` は走行を `Twist Command` にしているので読まれない。`track_volume_cmd` はどこからも読まれない。
+- `blade_state`（排土板の値）と `soil_state`（周りの土の値）は、同じステップで同じ `sim_time` を入れて送る。2026-12-20 までは 1 つの `blade_state` に 95 個を入れていた（custom_topics.md §1）。
 - `/sim/height_grid`・`/sim/compaction_probe` は、エピソードの setup で記録が求められたときだけ送る。
 - 同じコンポーネントは無効の建機（`zx200`・`zx120`・`ic120`・`mst110cr`）にも付いているが、GameObject ごと無効なので動かない。
 
@@ -72,10 +74,10 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 | FLU | ROS の慣例。x：前方、y：左方、z：上方 |
 | `blade_state` の力・トルク | 車体（`base_link`）に固定した FLU。AGX のワールドのベクトルを Unity の座標に直し、`base_link` の向きで回してから FLU に並べ替える（`ToBaseFLU`）。4 つの力はすべて「排土板が土から受ける力」の向き（押土中は `F_total_x` が負、`F_total_z` も負＝下向き） |
 | `blade_state` の位置 | Unity のワールド座標を ROS の並びにしたもの（x = Unity の z、y = −Unity の x、z = Unity の y）。回転はしていない |
-| `blade_state` の高さ（`ground_*`） | ワールドの高さ（Unity の y）[m]。地形の初期の地表は約 0 m |
+| `soil_state` の高さ（`ground_*`） | ワールドの高さ（Unity の y）[m]。地形の初期の地表は約 0 m |
 | `global_pose` | `frame_id = world`。pose は Unity のワールドの位置・回転を ROS-TCP-Connector の `To<FLU>()` で変換したもの。twist は `child_frame_id`（`base_link`）の FLU で、AGX のワールド（右手系）から (x, y, z)_FLU = (z, x, y)_AGX で移してから `base_link` の向きで回したもの（角速度にも同じ式が使える） |
 | エピソード座標系（`/sim/*`） | setup の指令を受けた時点の刃先の中点が原点、`base_link`（または `body_link`）の前方を水平にした向きが x、左方が y [m] |
-| 時刻 | `header.stamp`・`sim_time` は Unity の物理の時刻 `Time.fixedTimeAsDouble`（1 ステップ 0.02 s）。シーンを読み込み直しても 0 には戻らない。`/clock` は `Time.timeAsDouble`（フレームの時刻）で、物理の時刻と最大 1 ステップずれる |
+| 時刻 | `header.stamp`・`sim_time`（`blade_state`・`soil_state` は同じステップで同じ値）は Unity の物理の時刻 `Time.fixedTimeAsDouble`（1 ステップ 0.02 s）。シーンを読み込み直しても 0 には戻らない。`/clock` は `Time.timeAsDouble`（フレームの時刻）で、物理の時刻と最大 1 ステップずれる |
 
 ## 4. 実機で取れない値のまとめ
 

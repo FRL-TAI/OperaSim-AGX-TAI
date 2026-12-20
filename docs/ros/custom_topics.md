@@ -6,7 +6,9 @@
 
 ## 1. publish：`/d37pxi_24/blade_state`
 
-1 つの `Float64MultiArray` に 95 個の値を入れ、値の名前を `layout.dim[0].label` にカンマ区切りで入れる（受信側は名前で取り出す）。AGX の 1 ステップの計算が終わった直後（`PostStepForward`）に読む。データ型はすべて `float64`（`data` の要素）。締固めの値（`state_*`）は Scripting Define Symbols の `AGX_GRID_CONTROL` が有効なときだけ値が入る（このプロジェクトでは有効）。
+排土板そのものの値（力・刃先の位置・幅・角度）。24 個。`BladeStatePublisher` は、AGX の 1 ステップの計算が終わった直後（`PostStepForward`）に値を読み、`blade_state`（§1）と `soil_state`（§2）を同じ `sim_time` を入れて続けて送る（2026-12-20 に、95 個を 1 通で送っていた `blade_state` を 2 つに分けた）。`sim_time` を除いて 2 つを合わせた名前と順番は、分ける前の 95 個と同じ。WS-Bulldozer の `bull_ope` は 2 つを `sim_time` で突き合わせ、そろうたびに `ep*.csv` に 1 行を書く。
+
+型は `std_msgs/Float64MultiArray` で、値の名前を `layout.dim[0].label` にカンマ区切りで入れる（受信側は名前で取り出す）。データ型はすべて `float64`（`data` の要素）。
 
 | 名称 | データ型 | 単位 | 物理的意味 | 取得経路 | 実機で取得可能か |
 | --- | --- | --- | --- | --- | --- |
@@ -34,6 +36,52 @@
 | `edge_z` | float64 | m | 刃先の中点の高さ（ワールド）。切削の深さ `depth = ground_h0 − edge_z` の元 | 同上 | GNSS（キャブ上、RTK）＋ IMU+ ＋ ストロークセンサ付きシリンダから、機体の形（リンクの寸法）を使って刃先の位置を計算する（iMC の標準装備。iMC が刃先を制御するのに使う量）。シミュレーションの刃先は AGX の刃先の線（排土板の当たり判定の箱の下の前の角。T83b）なので、実機の刃先（カッティングエッジ）と同じ点を取ること |
 | `blade_width` | float64 | m | 刃先の線の両端の距離（排土板の幅。3.20 m） | `CuttingEdge` の両端の距離 | 諸元の固定値（カタログの排土板の幅） |
 | `blade_alpha_deg` | float64 | deg | 排土板の角度 α：刃先から上端の線の中点へのベクトルが、水平（車体の後ろ向き）となす角。90° で垂直 | `CuttingEdge`・`TopEdge` と `base_link` の向き | リフト（とチルト）のストロークと IMU+ のピッチから、リンクの寸法を使って計算する（iMC の標準装備の組み合わせ）【推】 |
+
+**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後。各値の後ろの `#` は名前の注記で、メッセージには含まれない。§1・§2 は同じステップの 2 通）
+
+```yaml
+layout:
+  dim:
+  - label: 'sim_time,F_total_x,F_total_y,…'  # 24 個の値の名前をカンマで区切った文字列
+    size: 24
+    stride: 24
+  data_offset: 0
+data:
+- 77.93999825790524       # [0] sim_time
+- -21065.716796875        # [1] F_total_x
+- 995.8102416992188       # [2] F_total_y
+- -277.8636474609375      # [3] F_total_z
+- -2517.265380859375      # [4] F_pen_x
+- -6.554788589477539      # [5] F_pen_y
+- -1418.2137451171875     # [6] F_pen_z
+- -18548.451171875        # [7] F_sep_x
+- 1002.3650512695312      # [8] F_sep_y
+- 1140.35009765625        # [9] F_sep_z
+- 0.0                     # [10] F_def_x
+- -0.0                    # [11] F_def_y
+- 0.0                     # [12] F_def_z
+- 0.0                     # [13] F_con_x
+- -0.0                    # [14] F_con_y
+- 0.0                     # [15] F_con_z
+- -1.2594369991347776e-12 # [16] T_pen_x
+- -4.547473508864641e-13  # [17] T_pen_y
+- 2.2364332608049153e-12  # [18] T_pen_z
+- -5.891932487487793      # [19] edge_x
+- 6.994867324829102       # [20] edge_y
+- -0.12054808437824249    # [21] edge_z
+- 3.1999998092651367      # [22] blade_width
+- 82.30537872365403       # [23] blade_alpha_deg
+```
+
+## 2. publish：`/d37pxi_24/soil_state`
+
+排土板の周りの土の値（地面の高さ・刃の前の土の質量と体積・山の体積・締固め）。`sim_time` を含めて 72 個。`blade_state`（§1）と同じステップで、同じ `sim_time` を入れて送る。多くは AGX の内部の量で、実機で取れるかの扱いが `blade_state` と違う（README.md §4）。
+
+型は `std_msgs/Float64MultiArray` で、値の名前を `layout.dim[0].label` にカンマ区切りで入れる（受信側は名前で取り出す）。データ型はすべて `float64`（`data` の要素）。締固めの値（`state_*`）は Scripting Define Symbols の `AGX_GRID_CONTROL` が有効なときだけ値が入る（このプロジェクトでは有効）。
+
+| 名称 | データ型 | 単位 | 物理的意味 | 取得経路 | 実機で取得可能か |
+| --- | --- | --- | --- | --- | --- |
+| `sim_time` | float64 | s | その値を読んだ時点のシミュレーション時刻（同じステップの `blade_state` の `sim_time` と同じ値。受信側はこれで 2 つを突き合わせる） | `Time.fixedTimeAsDouble` | 実機の時刻（ROS の時刻・GNSS の時刻）で代える |
 | `ground_below` | float64 | m | 刃先の真下の地表の高さ（削っている間は、まだ削られていない土と刃の前の山の高さで、のこぎり波になる） | Unity の `Terrain.SampleHeight`（`TerrainData`。粒子を含まず、1 ステップ遅れる） | 刃の真下は LiDAR から見えない。履帯で踏んだ面の記録（GNSS の軌跡）から作業前の地表を推定する方法はある【推】 |
 | `ground_behind` | float64 | m | 刃先の 0.3 m 後ろの地表の高さ（削った後の地面） | 同上 | 排土板の後ろは機体の下で、LiDAR から見えにくい。後ろ向きの LiDAR、または後で履帯が踏んだ高さ（GNSS＋IMU）で代える【推】 |
 | `ground_ahead` | float64 | m | 刃先の 0.5 m 前の地表の高さ | 同上 | LiDAR・ステレオカメラで前方の地表を測る（粒子を含む表面＝見える表面に当たる）。刃先の位置（GNSS＋IMU＋ストローク）と合わせて点を選ぶ。iMC の公表された装備にない【推】。ただしこの値は粒子を含まない地形の高さ |
@@ -106,118 +154,95 @@
 | `state_cut_compaction_max` | float64 | − | 同じく最大 | 同上 | 不可：AGX の締固めの程度（ボクセルの値）。実機では現場密度試験（砂置換法・RI 計器）で点ごとに測れるだけで、走行中に連続しては測れない【推】 |
 | `state_cut_compaction_n` | float64 | 個 | 読んだマスの数（削っていない行は 0 で、上の 3 つは NaN） | 同上 | 実機には当たる量がない（シミュレーションの集計の補助） |
 
-**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後。各値の後ろの `#` は名前の注記で、メッセージには含まれない）
+**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後。各値の後ろの `#` は名前の注記で、メッセージには含まれない。§1・§2 は同じステップの 2 通）
 
 ```yaml
 layout:
   dim:
-  - label: 'sim_time,F_total_x,F_total_y,…'  # 95 個の値の名前をカンマで区切った文字列
-    size: 95
-    stride: 95
+  - label: 'sim_time,ground_below,ground_behind,…'  # 72 個の値の名前をカンマで区切った文字列
+    size: 72
+    stride: 72
   data_offset: 0
 data:
-- 25.959999419748783      # [0] sim_time
-- -26940.87890625         # [1] F_total_x
-- 276.5096435546875       # [2] F_total_y
-- -5990.669921875         # [3] F_total_z
-- -2285.77880859375       # [4] F_pen_x
-- -15.076665878295898     # [5] F_pen_y
-- -1328.5152587890625     # [6] F_pen_z
-- -24655.099609375        # [7] F_sep_x
-- 291.5863037109375       # [8] F_sep_y
-- -4662.15478515625       # [9] F_sep_z
-- 0.0                     # [10] F_def_x
-- -0.0                    # [11] F_def_y
-- 0.0                     # [12] F_def_z
-- 0.0                     # [13] F_con_x
-- -0.0                    # [14] F_con_y
-- 0.0                     # [15] F_con_z
-- 0.0                     # [16] T_pen_x
-- 4.547473508864641e-13   # [17] T_pen_y
-- 0.0                     # [18] T_pen_z
-- -5.439100742340088      # [19] edge_x
-- 7.019434452056885       # [20] edge_y
-- -0.12819837033748627    # [21] edge_z
-- 3.200000762939453       # [22] blade_width
-- 81.50380137368302       # [23] blade_alpha_deg
-- -0.08670425415039062    # [24] ground_below
-- -0.1251220703125        # [25] ground_behind
-- -0.00014495849609375    # [26] ground_ahead
-- -0.0333404541015625     # [27] ground_profile_025cm
-- -0.00014495849609375    # [28] ground_profile_050cm
-- -0.00014495849609375    # [29] ground_profile_075cm
-- -0.00014495849609375    # [30] ground_profile_100cm
-- -0.00014495849609375    # [31] ground_profile_125cm
-- -0.00014495849609375    # [32] ground_profile_150cm
-- -0.00014495849609375    # [33] ground_profile_175cm
-- -0.00014495849609375    # [34] ground_profile_200cm
-- 1209.9881730739532      # [35] front_soil_mass
-- 0.0                     # [36] front_soil_mass_deform
-- 454.5261645978944       # [37] front_dynamic_mass
-- 0.16105701957939098     # [38] front_inner_volume
-- 0.3282595105492772      # [39] front_dead_load_fraction
-- 0.004770863597514108    # [40] excavated_volume_step
-- 0.7358852393275932      # [41] pile_volume
-- 3.725290298461914e-07   # [42] pile_vol_terrain
-- 0.7358848667985634      # [43] pile_vol_dynamic
-- 847.4174169227206       # [44] pile_mass_particle
-- 0.7358852393275932      # [45] pile_volume_front150
-- 0.7358852393275932      # [46] pile_volume_front250
-- 0.7775668735290188      # [47] pile_volume_wide
-- 0.04168163420142569     # [48] pile_volume_ridge
-- 3.725290298461914e-07   # [49] pile_vol_terrain_setup
-- 0.13138818740844727     # [50] pile_back_offset
-- 1151.5625               # [51] pile_bulk_density
-- 747.6042820639174       # [52] dyn_mass_particle_near
-- 930.5624831222385       # [53] dyn_mass_particle_total
-- 0.0                     # [54] dyn_mass_fluid_total
-- 930.5624831222385       # [55] dyn_mass_total
-- 19.0                    # [56] dyn_num_particles
-- 3.725290298461914e-07   # [57] bal_vol_pos
-- -0.833350419998169      # [58] bal_vol_neg
-- 0.49833152206291        # [59] pile_volume_vis
-- 0.8386846887570536      # [60] pile_volume_vis_wide
-- 0.6769931015386529      # [61] vis_net_pos
-- 0.5418994811407174      # [62] vis_net_neg
-- 0.1350936203979355      # [63] vis_net
-- -0.03744194904834597    # [64] ground_terrain_025cm
-- -0.0006056238029117367  # [65] ground_terrain_050cm
-- -0.0006065310561211845  # [66] ground_terrain_075cm
-- -0.000606536865234375   # [67] ground_terrain_100cm
-- -0.0006065368652308223  # [68] ground_terrain_125cm
-- -0.0006065368652370395  # [69] ground_terrain_150cm
-- -0.000606536865234375   # [70] ground_terrain_175cm
-- -0.000606536865234375   # [71] ground_terrain_200cm
-- 0.2444310489979893      # [72] ground_vis_025cm
-- 0.07634558063179586     # [73] ground_vis_050cm
-- 0.07634557422060695     # [74] ground_vis_075cm
-- 0.01517806295111157     # [75] ground_vis_100cm
-- -0.0006065368652308223  # [76] ground_vis_125cm
-- -0.0006065368652370395  # [77] ground_vis_150cm
-- -0.000606536865234375   # [78] ground_vis_175cm
-- -0.000606536865234375   # [79] ground_vis_200cm
-- 0.3595985174179077      # [80] ground_ptop_025cm
-- -0.0006065219640731812  # [81] ground_ptop_050cm
-- -0.000606536865234375   # [82] ground_ptop_075cm
-- -0.000606536865234375   # [83] ground_ptop_100cm
-- -0.000606536865234375   # [84] ground_ptop_125cm
-- -0.000606536865234375   # [85] ground_ptop_150cm
-- -0.000606536865234375   # [86] ground_ptop_175cm
-- -0.000606536865234375   # [87] ground_ptop_200cm
-- 0.9999998768170675      # [88] state_compaction_mean
-- 6.633109260813887e-07   # [89] state_compaction_std
-- 30.0                    # [90] state_compaction_n
-- 0.9999998152256012      # [91] state_cut_compaction_mean
-- 0.9999963045120239      # [92] state_cut_compaction_min
-- 1.0                     # [93] state_cut_compaction_max
-- 20.0                    # [94] state_cut_compaction_n
+- 77.93999825790524       # [0] sim_time
+- -0.10507965087890625    # [1] ground_below
+- -0.110076904296875      # [2] ground_behind
+- -0.00014495849609375    # [3] ground_ahead
+- -0.00684356689453125    # [4] ground_profile_025cm
+- -0.00014495849609375    # [5] ground_profile_050cm
+- -0.00014495849609375    # [6] ground_profile_075cm
+- -0.00014495849609375    # [7] ground_profile_100cm
+- -0.00014495849609375    # [8] ground_profile_125cm
+- -0.00014495849609375    # [9] ground_profile_150cm
+- -0.00014495849609375    # [10] ground_profile_175cm
+- -0.00014495849609375    # [11] ground_profile_200cm
+- 1036.09576722577        # [12] front_soil_mass
+- 0.0                     # [13] front_soil_mass_deform
+- 502.6275880764019       # [14] front_dynamic_mass
+- 0.16105701957939098     # [15] front_inner_volume
+- 0.4813986708390849      # [16] front_dead_load_fraction
+- 0.0                     # [17] excavated_volume_step
+- 0.5238614141990549      # [18] pile_volume
+- 3.725290298461914e-06   # [19] pile_vol_terrain
+- 0.5238576889087564      # [20] pile_vol_dynamic
+- 603.2548698839898       # [21] pile_mass_particle
+- 0.5238614141990549      # [22] pile_volume_front150
+- 0.5238614141990549      # [23] pile_volume_front250
+- 0.5866881824769666      # [24] pile_volume_wide
+- 0.0628267682779117      # [25] pile_volume_ridge
+- 3.725290298461914e-06   # [26] pile_vol_terrain_setup
+- 0.11906814575195312     # [27] pile_back_offset
+- 1151.5625               # [28] pile_bulk_density
+- 603.2548698839898       # [29] dyn_mass_particle_near
+- 717.732308293971        # [30] dyn_mass_particle_total
+- 0.0033650189236549667   # [31] dyn_mass_fluid_total
+- 717.7356733128946       # [32] dyn_mass_total
+- 15.0                    # [33] dyn_num_particles
+- 3.725290298461914e-06   # [34] bal_vol_pos
+- -0.6012514233589172     # [35] bal_vol_neg
+- 0.6016409013750066      # [36] pile_volume_vis
+- 0.8337587809679554      # [37] pile_volume_vis_wide
+- 0.5872464151444015      # [38] vis_net_pos
+- 0.34621001132109086     # [39] vis_net_neg
+- 0.2410364038233106      # [40] vis_net
+- -0.007261983641562608   # [41] ground_terrain_025cm
+- -0.0005889443088733515  # [42] ground_terrain_050cm
+- -0.0005959562557737996  # [43] ground_terrain_075cm
+- -0.0006065378000181809  # [44] ground_terrain_100cm
+- -0.0006065368652325986  # [45] ground_terrain_125cm
+- -0.000606536865234375   # [46] ground_terrain_150cm
+- -0.0006065368652379277  # [47] ground_terrain_175cm
+- -0.000606536865234375   # [48] ground_terrain_200cm
+- 0.262923259926243       # [49] ground_vis_025cm
+- 0.1911837915781085      # [50] ground_vis_050cm
+- 0.07539686502155085     # [51] ground_vis_075cm
+- -0.0006065378000181809  # [52] ground_vis_100cm
+- -0.0006065368652325986  # [53] ground_vis_125cm
+- -0.000606536865234375   # [54] ground_vis_150cm
+- -0.0006065368652379277  # [55] ground_vis_175cm
+- -0.000606536865234375   # [56] ground_vis_200cm
+- -0.0006051529198884964  # [57] ground_ptop_025cm
+- -0.0005691107362508774  # [58] ground_ptop_050cm
+- -0.000606536865234375   # [59] ground_ptop_075cm
+- -0.000606536865234375   # [60] ground_ptop_100cm
+- -0.000606536865234375   # [61] ground_ptop_125cm
+- -0.000606536865234375   # [62] ground_ptop_150cm
+- -0.000606536865234375   # [63] ground_ptop_175cm
+- -0.000606536865234375   # [64] ground_ptop_200cm
+- 0.9999979913234711      # [65] state_compaction_mean
+- 1.0249756984456487e-05  # [66] state_compaction_std
+- 30.0                    # [67] state_compaction_n
+- 0.9999997854232788      # [68] state_cut_compaction_mean
+- 0.9999978542327881      # [69] state_cut_compaction_min
+- 1.0                     # [70] state_cut_compaction_max
+- 10.0                    # [71] state_cut_compaction_n
 ```
 
-## 2. publish：シミュレーションの管理（`/sim/*`）
+## 3. publish：シミュレーションの管理（`/sim/*`）
 
 どれも**シミュレーション専用**。実機の列には、実機で代わりになる計測があるものだけ書く。
 
-### 2.1 `/sim/episode_status`（`std_msgs/String`、JSON）
+### 3.1 `/sim/episode_status`（`std_msgs/String`、JSON）
 
 `SimEpisodeManager` の状態。5 Hz（Unity の時刻）と、指令を処理した直後に送る。土質の値は**AGX 本体から読み戻した値**で、学習データのラベルになる。
 
@@ -279,7 +304,7 @@ data:
 }
 ```
 
-### 2.2 `/sim/height_grid`（`std_msgs/String`、JSON）
+### 3.2 `/sim/height_grid`（`std_msgs/String`、JSON）
 
 setup の `record_height_grid` が true のエピソードだけ、`phase` が `lowering`（または `running`）になってから `done`（または `idle`）になるまで、0.5 s ごとに格子の高さを送る（`HeightGridProbe`）。格子はエピソード座標系の x −1〜17 m・y ±2.5 m、0.3125 m おき（58 × 17 = 986 点）。1 つのメッセージの `rows` に、その時刻の 986 行が入る。
 
@@ -289,7 +314,7 @@ setup の `record_height_grid` が true のエピソードだけ、`phase` が `
 | `episode_name` | string | − | エピソードの名前 | setup の値 | シミュレーション専用 |
 | `final` | bool | − | true ならそのエピソードの最後の記録 | phase が done・idle | シミュレーション専用 |
 | `header` | string | − | `rows` の列の名前 `sim_time,phase,edge_x,edge_y,x,y,h_vis,h_terrain` | 固定 | シミュレーション専用 |
-| rows の `sim_time` | float64（CSV の文字） | s | 記録の時刻（AGX のシミュレーションの時刻。シーンを読み込み直すと AGX のシミュレーションが作り直されるので、`blade_state`・`episode_status` の `sim_time`（Unity の `Time.fixedTimeAsDouble`）とは値が違う） | `Simulation.getTimeStamp()` | 実機の時刻 |
+| rows の `sim_time` | float64（CSV の文字） | s | 記録の時刻（AGX のシミュレーションの時刻。シーンを読み込み直すと AGX のシミュレーションが作り直されるので、`blade_state`・`soil_state`・`episode_status` の `sim_time`（Unity の `Time.fixedTimeAsDouble`）とは値が違う） | `Simulation.getTimeStamp()` | 実機の時刻 |
 | rows の `phase` | string | − | その時点の進行状況 | `episode_status` の phase | シミュレーション専用 |
 | rows の `edge_x`・`edge_y` | float64 | m | その時点の刃先の中点（エピソード座標系） | `CuttingEdge` の中点 | GNSS（キャブ上、RTK）＋ IMU+ ＋ ストロークセンサ付きシリンダから、機体の形（リンクの寸法）を使って刃先の位置を計算する（iMC の標準装備。iMC が刃先を制御するのに使う量）。シミュレーションの刃先は AGX の刃先の線（排土板の当たり判定の箱の下の前の角。T83b）なので、実機の刃先（カッティングエッジ）と同じ点を取ること |
 | rows の `x`・`y` | float64 | m | 格子の点（エピソード座標系） | 固定の格子 | LiDAR の点群を、機体の位置（GNSS）で同じ格子に並べ直す【推】 |
@@ -309,13 +334,13 @@ setup の `record_height_grid` が true のエピソードだけ、`phase` が `
 ```
 （`rows` は実際には 986 行。最初の 3 行だけ載せた。行は `\n` で区切られる）
 
-### 2.3 `/sim/compaction_probe`（`std_msgs/String`、JSON）
+### 3.3 `/sim/compaction_probe`（`std_msgs/String`、JSON）
 
 setup の `record_compaction` が true のエピソードだけ、1 s ごとに、履帯の走路（左右、履帯の幅 0.6 m の中のマスすべて）・機体の中心・対照（左 3.5 m）の列に沿ったマスの地表の高さと締固めの程度を送る（`CompactionProbe`）。前後は開始時の `body_link` から −1〜14 m。JSON の形は `/sim/height_grid` と同じ（`request_id`・`episode_name`・`final`・`header`・`rows`）。
 
 | 名称 | データ型 | 単位 | 物理的意味 | 取得経路 | 実機で取得可能か |
 | --- | --- | --- | --- | --- | --- |
-| rows の `sim_time` | float64 | s | 記録の時刻（AGX のシミュレーションの時刻。`height_grid` と同じく、`blade_state` の `sim_time` とは値が違う） | `Simulation.getTimeStamp()` | 実機の時刻 |
+| rows の `sim_time` | float64 | s | 記録の時刻（AGX のシミュレーションの時刻。`height_grid` と同じく、`blade_state`・`soil_state` の `sim_time` とは値が違う） | `Simulation.getTimeStamp()` | 実機の時刻 |
 | rows の `phase` | string | − | 進行状況 | `episode_status` の phase | シミュレーション専用 |
 | rows の `machine_x` | float64 | m | 開始時からの機体（`body_link`）の前への移動 | `referenceFrame.position` | GNSS の位置から求める（iMC の標準装備） |
 | rows の `lane` | string | − | 列の名前（`track_L+0.16` のように、履帯の中心線からのマスの横の位置を付ける。`center`・`control`） | 列の設定 | シミュレーション専用 |
@@ -340,9 +365,9 @@ setup の `record_compaction` が true のエピソードだけ、1 s ごとに�
 ```
 （`rows` は実際には 294 行。最初の 3 行だけ載せた。行は `\n` で区切られる）
 
-## 3. subscribe：シミュレーションの管理と表示（`/sim/episode_cmd`・`/estimation/*`）
+## 4. subscribe：シミュレーションの管理と表示（`/sim/episode_cmd`・`/estimation/*`）
 
-### 3.1 `/sim/episode_cmd`（`std_msgs/String`、JSON）
+### 4.1 `/sim/episode_cmd`（`std_msgs/String`、JSON）
 
 `command` で 3 種類：`reload`（シーンを読み込み直す）、`setup`（土質の設定 → 粒子の削除 → 地形のリセット → 地形の加工）、`phase`（進行状況だけを更新）。`setup` は `request_id` が `episode_status` に返るまで 1 s ごとに再送し、Unity は同じ番号を無視する。どれもシミュレーション専用。
 
@@ -379,7 +404,7 @@ setup の `record_compaction` が true のエピソードだけ、1 s ごとに�
 {"command": "phase", "phase": "idle"}
 ```
 
-### 3.2 `/estimation/state`・`/estimation/soil`
+### 4.2 `/estimation/state`・`/estimation/soil`
 
 推論のノード `estimate_demo` が送り、Unity は右上のパネル（`AutonomousControlOverlay`）に表示するだけ（物理には何も入らない）。
 
