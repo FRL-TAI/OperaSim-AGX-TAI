@@ -368,6 +368,8 @@ terrain_ops:                    # この順に加工する（締固め → 土�
 ```
 
 **`terrain_ops`のイメージ図**
+
+`/sim/episode_cmd`そのもののイメージ図は`/docs/ros/images/episode_cmd/episode_cmd_model.png`を参照せよ
 ![terrain_opsのイメージ図](images/episode_cmd/terrain_ops_model.png)
 
 ### Overlay: `/estimation/state`（`std_msgs/String`）
