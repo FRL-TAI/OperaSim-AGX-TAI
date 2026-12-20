@@ -3793,6 +3793,7 @@ GameObject:
   - component: {fileID: 118486664}
   - component: {fileID: 118486663}
   - component: {fileID: 118486669}
+  - component: {fileID: 118486670}
   m_Layer: 0
   m_Name: DataCollection
   m_TagString: Untagged
@@ -3800,6 +3801,29 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &118486670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 118486662}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7b5a5311d2e4c5fade8d82242b9def2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  terrain: {fileID: 573832392}
+  episodeManager: {fileID: 118486664}
+  xMin: -15
+  xMax: 15
+  yMin: 1
+  yMax: 13
+  resolution: 0.3125
+  publishInterval: 0.1
+  timingLogInterval: 100
+  topicName: /d37pxi_24/soil_state
+  frameId: world
 --- !u!114 &118486663
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3861,7 +3885,7 @@ MonoBehaviour:
   pileFrontLength: 2
   pileHalfWidth: 1.48
   topicName: /d37pxi_24/blade_state
-  soilTopicName: /d37pxi_24/soil_state
+  soilTopicName: /sim/soil_truth
   publishRate: 50
 --- !u!114 &118486666
 MonoBehaviour:

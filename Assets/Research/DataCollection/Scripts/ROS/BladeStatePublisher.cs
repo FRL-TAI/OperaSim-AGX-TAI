@@ -15,7 +15,7 @@ namespace PWRISimulator.ROS
     /// 排土板まわりの状態を、2 つの std_msgs/Float64MultiArray で配信する
     /// （notes decisions/2026-12-20_blade_stateを排土板と周りの土の2つのトピックに分ける.md）。
     ///   topicName（/d37pxi_24/blade_state）    : 排土板そのものの値。sim_time、F_*・T_pen_*、edge_*、blade_width、blade_alpha_deg（24 個）
-    ///   soilTopicName（/d37pxi_24/soil_state） : 周りの土の値。sim_time、ground_below 〜 state_cut_compaction_n（72 個）
+    ///   soilTopicName（/sim/soil_truth）        : 周りの土の値（T83b6 で /d37pxi_24/soil_state から名前を替えた）。sim_time、ground_below 〜 state_cut_compaction_n（72 個）
     /// 2 つは同じ PostStepForward で読み、同じ sim_time を入れて続けて送る。sim_time を除いて合わせた名前と順番は、分ける前の 95 個と同じ。
     /// 各値の名前を layout.dim[0].label にカンマ区切りで入れるので、受信側は名前で値を取り出せる。
     ///
@@ -65,7 +65,7 @@ namespace PWRISimulator.ROS
 
         [Header("ROS")]
         [SerializeField] string topicName = "/d37pxi_24/blade_state";
-        [SerializeField] string soilTopicName = "/d37pxi_24/soil_state";
+        [SerializeField] string soilTopicName = "/sim/soil_truth";
         [SerializeField] float publishRate = 50f;
 
         ROSConnection ros;
@@ -73,7 +73,7 @@ namespace PWRISimulator.ROS
         readonly List<string> names = new List<string>();
         readonly List<double> values = new List<double>();
         string namesLabel = null;       // 排土板の値（blade_state）の名前
-        string soilNamesLabel = null;   // 周りの土の値（soil_state）の名前（先頭は sim_time）
+        string soilNamesLabel = null;   // 周りの土の値（soil_truth）の名前（先頭は sim_time）
         int soilStart = -1;             // values の中で、周りの土の値が始まる位置（ground_below）
 
         // 削っている層の読み取り（CompactionProbe と同じく、リフレクションで呼ぶ）
@@ -154,7 +154,7 @@ namespace PWRISimulator.ROS
             Add("blade_alpha_deg", Mathf.Atan2(Vector3.Dot(bladeVec, Vector3.up),
                                                -Vector3.Dot(bladeVec, referenceFrame.forward)) * Mathf.Rad2Deg);
 
-            // ---- ここから周りの土の値（soil_state）----
+            // ---- ここから周りの土の値（soil_truth）----
             soilStart = values.Count;
 
             // ---- 地面の高さ ----
