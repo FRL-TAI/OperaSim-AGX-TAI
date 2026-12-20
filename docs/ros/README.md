@@ -25,7 +25,7 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 | 文書 | 中身 |
 | --- | --- |
 | [default_topics.md](default_topics.md) | 本家（OperaSim-AGX）のスクリプトのトピック：`joint_states`・`global_pose`・`odom_pose`・`upper_body_rot`　など |
-| [custom_topics.md](custom_topics.md) | 自作のスクリプトのトピック：`blade_state`・`soil_state`・`/sim/episode_status`・`/sim/height_grid` など |
+| [custom_topics.md](custom_topics.md) | 自作のスクリプトのトピック：`blade_state`・`soil_state`（地形の高さの格子）・`/sim/soil_truth`・`/sim/episode_status`・`/sim/height_grid` など |
 
 ## 2. トピックの一覧
 
@@ -46,7 +46,8 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 | `d37pxi_24` | `BulldozerSettingSubscriber` | `/d37pxi_24/emg_stop_cmd` | `std_msgs/Bool` | subscribe |
 | `ROS/WorldClock` | `ROSClockPublisher` | `/clock` | `rosgraph_msgs/Clock`（詳細は [default_topics.md §2](default_topics.md#2-publishclock)） | publish |
 | `DataCollection` | `BladeStatePublisher` | `/d37pxi_24/blade_state` | `std_msgs/Float64MultiArray` | publish |
-| `DataCollection` | `BladeStatePublisher` | `/d37pxi_24/soil_state` | `std_msgs/Float64MultiArray` | publish |
+| `DataCollection` | `BladeStatePublisher` | `/sim/soil_truth` | `std_msgs/Float64MultiArray` | publish |
+| `DataCollection` | `TerrainFieldPublisher` | `/d37pxi_24/soil_state` | `grid_map_msgs/GridMap` | publish |
 | `DataCollection` | `SimEpisodeManager` | `/sim/episode_status` | `std_msgs/String`（JSON） | publish |
 | `DataCollection` | `SimEpisodeManager` | `/sim/episode_cmd` | `std_msgs/String`（JSON） | subscribe |
 | `Experiments` | `HeightGridProbe` | `/sim/height_grid` | `std_msgs/String`（JSON・CSV の行） | publish |
@@ -62,7 +63,8 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
   - `ImuSensor`（本家、AWSIM）：`upper_body_rot` を出す `ImuPublisher` が動き始めるときに、`body_link` に無ければ `AddComponent` される。
   - `CommandWatchdog`（自作）：`cmd_vel`・`blade_cmd` が 0.5 s（シミュレーション時刻）来なければブルドーザを止める。
 - 取り消し線の行は、付いていても使われないもの：`track_cmd` は走行を `Twist Command` にしているので読まれない。`track_volume_cmd` はどこからも読まれない。
-- `blade_state`（排土板の値）と `soil_state`（周りの土の値）は、同じステップで同じ `sim_time` を入れて送る。2026-12-20 までは 1 つの `blade_state` に 95 個を入れていた（custom_topics.md §1）。
+- `blade_state`（排土板の値）と `/sim/soil_truth`（周りの土の値、72 個）は、同じステップで同じ `sim_time` を入れて送る。2026-12-20 の T83b5 までは 1 つの `blade_state` に 95 個を入れていた。T83b5 で分けたときは周りの土の値を `/d37pxi_24/soil_state` と呼んでいたが、T83b6 で `/sim/soil_truth` に名前を替えた（custom_topics.md §3）。
+- `/d37pxi_24/soil_state` は地形の場の真値で、world に固定した高さの格子（`grid_map_msgs/GridMap`、マス 0.3125 m、層 `elevation`・`elevation_initial`、10 Hz）。将来の LiDAR の地形の地図と同じ形にしてある（custom_topics.md §2）。
 - `/sim/height_grid`・`/sim/compaction_probe` は、エピソードの setup で記録が求められたときだけ送る。
 - 同じコンポーネントは無効の建機（`zx200`・`zx120`・`ic120`・`mst110cr`）にも付いているが、GameObject ごと無効なので動かない。
 
@@ -74,10 +76,11 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 | FLU | ROS の慣例。x：前方、y：左方、z：上方 |
 | `blade_state` の力・トルク | 車体（`base_link`）に固定した FLU。AGX のワールドのベクトルを Unity の座標に直し、`base_link` の向きで回してから FLU に並べ替える（`ToBaseFLU`）。4 つの力はすべて「排土板が土から受ける力」の向き（押土中は `F_total_x` が負、`F_total_z` も負＝下向き） |
 | `blade_state` の位置 | Unity のワールド座標を ROS の並びにしたもの（x = Unity の z、y = −Unity の x、z = Unity の y）。回転はしていない |
-| `soil_state` の高さ（`ground_*`） | ワールドの高さ（Unity の y）[m]。地形の初期の地表は約 0 m |
+| `soil_truth` の高さ（`ground_*`） | ワールドの高さ（Unity の y）[m]。地形の初期の地表は約 0 m |
+| `soil_state`（格子） | `frame_id = world`（FLU）。`info.pose` が格子の中心、添字 (0, 0) は +x・+y の隅、行は x が減る向き・列は y が減る向き、データは列優先（grid_map の約束）。高さはワールドの z（= Unity の y）[m] |
 | `global_pose` | `frame_id = world`。pose は Unity のワールドの位置・回転を ROS-TCP-Connector の `To<FLU>()` で変換したもの。twist は `child_frame_id`（`base_link`）の FLU で、AGX のワールド（右手系）から (x, y, z)_FLU = (z, x, y)_AGX で移してから `base_link` の向きで回したもの（角速度にも同じ式が使える） |
 | エピソード座標系（`/sim/*`） | setup の指令を受けた時点の刃先の中点が原点、`base_link`（または `body_link`）の前方を水平にした向きが x、左方が y [m] |
-| 時刻 | `header.stamp`・`sim_time`（`blade_state`・`soil_state` は同じステップで同じ値）は Unity の物理の時刻 `Time.fixedTimeAsDouble`（1 ステップ 0.02 s）。シーンを読み込み直しても 0 には戻らない。`/clock` は `Time.timeAsDouble`（フレームの時刻）で、物理の時刻と最大 1 ステップずれる |
+| 時刻 | `header.stamp`・`sim_time`（`blade_state`・`soil_truth` は同じステップで同じ値。`soil_state` の格子の stamp も同じ時計）は Unity の物理の時刻 `Time.fixedTimeAsDouble`（1 ステップ 0.02 s）。シーンを読み込み直しても 0 には戻らない。`/clock` は `Time.timeAsDouble`（フレームの時刻）で、物理の時刻と最大 1 ステップずれる |
 
 ## 4. 実機で取れない値のまとめ
 
@@ -87,7 +90,7 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 | --- | --- | --- |
 | iMC の標準装備で取れる（出典あり） | `edge_x/y/z`、`global_pose` の位置・姿勢、`upper_body_rot`、`lift_joint`・`tilt_joint` の position・velocity | GNSS（キャブ上）・IMU+・ストロークセンサ付きシリンダ |
 | センサを足せば取れる【推】 | `*_joint_effort`（シリンダの力）、`*_track_vel`・`*_track_effort`（走行の速さ・駆動力）、`*_fluid_pressure` | シリンダの圧力センサ、走行モータの回転数・回路圧のセンサ |
-| LiDAR・測量を足せば取れる【推】 | `ground_vis_*`、`pile_volume_vis`・`_wide`、`vis_net_*`、`/sim/height_grid` の `h_vis` | キャブ上などの LiDAR・ステレオカメラ、作業の前後の測量 |
+| LiDAR・測量を足せば取れる【推】 | `soil_state` の `elevation`・`elevation_initial`、`ground_vis_*`、`pile_volume_vis`・`_wide`、`vis_net_*`、`/sim/height_grid` の `h_vis` | キャブ上などの LiDAR・ステレオカメラ、作業の前後の測量 |
 | 合計（またはその一部）しか取れない | `F_total_*`（間接に推定） | シリンダの力と走行の駆動力から逆算する【推】 |
 | 取れない（AGX のモデルの内部の量） | `F_pen`・`F_sep`・`F_def`・`F_con`・`T_pen`、`front_*`（`front_inner_volume` を除く）、`excavated_volume_step`、粒子の質量・数（`pile_vol_dynamic`・`pile_mass_particle`・`dyn_*`）、`pile_volume`（`_front150`・`_front250`・`_wide`・`_ridge`） | —（実機では分けられない・存在しない） |
 | 取れない（粒子を含まない地形） | `ground_below`・`ground_behind`・`ground_ahead`・`ground_profile_*`・`ground_terrain_*`・`pile_vol_terrain`・`pile_vol_terrain_setup`・`bal_vol_*`・`h_terrain` | LiDAR が見るのは粒子を含む表面だけ（`ground_below`・`ground_behind` は見る位置も難しい） |

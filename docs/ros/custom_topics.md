@@ -6,7 +6,7 @@
 
 ## 1. publish：`/d37pxi_24/blade_state`
 
-排土板の値（力・刃先の位置・幅・角度）。24 個。AGX の 1 ステップの直後（`PostStepForward`）に読み、`soil_state`（§2）と同じ `sim_time` を入れて送る。
+排土板の値（力・刃先の位置・幅・角度）。24 個。AGX の 1 ステップの直後（`PostStepForward`）に読み、`soil_truth`（§3）と同じ `sim_time` を入れて送る。
 
 型は `std_msgs/Float64MultiArray`（値はすべて `float64`）で、値の名前を `layout.dim[0].label` にカンマ区切りで入れる。
 
@@ -79,7 +79,71 @@ data:
 
 ## 2. publish：`/d37pxi_24/soil_state`
 
-排土板の周りの土の値（地面の高さ・刃の前の土の質量と体積・山の体積・締固め）。`sim_time` を含めて 72 個。`blade_state`（§1）と同じステップで、同じ `sim_time` を入れて送る。多くは AGX の内部の量で、実機で取れるかの扱いが `blade_state` と違う（README.md §4）。
+地形の場の真値：LiDAR で原理的に見える地表（こぼれた土＝粒子を含む表面）の高さの格子。`TerrainFieldPublisher`（`DataCollection` の GameObject）が送る。将来 LiDAR から作る地形の地図と同じ形（`grid_map_msgs/GridMap`）にしてあり、ROS 側は入力を差し替えるだけで済むようにしている（notes decisions/2026-12-20_soil_stateを地形の場の真値の格子にする.md）。
+
+| 項目 | 内容 |
+| --- | --- |
+| 型 | `grid_map_msgs/GridMap`（ROS 2 Humble の grid_map 2.0。C# は `Assets/RosMessages/GridMap/msg/`） |
+| 座標 | world に固定（`header.frame_id = world`、FLU。`global_pose`・`edge_*` と同じ）。FLU の x = Unity の z、y = −Unity の x、z = Unity の y |
+| 範囲 | x −15〜15 m・y 1.25〜12.8125 m（シーンの設定 x −15〜15・y 1〜13 m に入る頂点）。97 行 × 38 列 = 3,686 マス。開始位置 (−10, 7) から +x へ 16 m 削る作業と、横にこぼれた土を覆う |
+| マス | 0.3125 m。AGX の地形のマス（element size）と同じで、マスの中心は AGX の地形の頂点（補間しない）。地形の全体は 80 m × 80 m・257 × 257 頂点 |
+| 周期 | 0.1 s（シミュレーション時刻、10 Hz）。`header.stamp` は `Time.fixedTimeAsDouble`（`blade_state` の `sim_time` と同じ時計・同じステップの値） |
+| 並び | grid_map の約束どおり。`info.pose` は格子の中心、添字 (0, 0) は +x・+y の隅で、行は x が減る向き・列は y が減る向き。`data[i]` は列優先（`layout.dim[0].label = "column_index"`・`dim[1] = "row_index"`）で、マス (行 r, 列 c) は `data[i].data[c * 97 + r]`。`outer_start_index`・`inner_start_index` は 0 |
+| 重さ | 読み出しとメッセージづくり 平均 0.2〜0.4 ms・最大 3.4 ms（1 ステップ 20 ms。T83b6 の Play で測った） |
+
+| 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
+| --- | --- | --- | --- | --- |
+| `header.stamp` | builtin_interfaces/Time | s | 格子を読んだ物理のステップの時刻 | 実機の時刻（ROS の時刻・GNSS の時刻） |
+| `header.frame_id` | string | — | `world` | 実機では地図の座標（GNSS の平面直角座標など） |
+| `info.resolution`・`length_x`・`length_y`・`pose` | float64・geometry_msgs/Pose | m | マスの大きさ、格子の長さ（97 × 0.3125 = 30.3125 m、38 × 0.3125 = 11.875 m）、格子の中心 (0, 7.03125, 0)・向きなし | 地図を作るときに決める値 |
+| `layers` | string[] | — | `["elevation", "elevation_initial"]` | — |
+| `basic_layers` | string[] | — | `["elevation"]` | — |
+| `elevation`（`data[0]`） | float32 × 3,686 | m | 見える表面の高さ（world の z）。max(粒子を含む高さ場 `getSoilParticleBoundedHeightField`, 地形の高さ `getHeight`) を頂点で直接読む。`soil_truth` の `ground_vis_*`・`/sim/height_grid` の `h_vis` と同じ定義（あちらは 4 頂点の双一次補間）。値がないマスは NaN（真値では出ない） | LiDAR・ステレオカメラで地表を測り、GNSS＋IMU の位置で地図にする（elevation_mapping など）【推】。機体・排土板の陰は見えない |
+| `elevation_initial`（`data[1]`） | float32 × 3,686 | m | setup（地形の加工）の後の最初の物理のステップの `elevation`。次の setup まで変えない（シーンを読み込み直した直後、最初の setup の前は、最初に読んだ `elevation`） | 作業の前の測量・LiDAR の地図 |
+
+- `soil_truth` の `ground_vis_*`・`pile_volume_vis`、`/sim/height_grid` の `h_vis` と同じ時刻の値が合うことを確かめた（T83b6 の報告。`ground_vis_*` の差は中央値 0.004 mm）。
+- RViz で機体と重ねて見る：WS-Bulldozer の `bull_ope_viz`（`ros2 launch bull_ope_viz view_terrain.launch.py`）。
+
+**例**（T83b6 の検証の 1 本、dirt_1・深さ 12 cm、走行の途中。`data` は最初の 3 マスと溝の中の 1 マス）
+
+```yaml
+header:
+  stamp: {sec: 72, nanosec: 639998376}
+  frame_id: world
+info:
+  resolution: 0.3125
+  length_x: 30.3125
+  length_y: 11.875
+  pose: {position: {x: 0.0, y: 7.03125, z: 0.0}, orientation: {x: 0.0, y: 0.0, z: 0.0, w: 1.0}}
+layers: [elevation, elevation_initial]
+basic_layers: [elevation]
+data:
+- layout:
+    dim:
+    - {label: column_index, size: 38, stride: 3686}
+    - {label: row_index, size: 97, stride: 97}
+    data_offset: 0
+  data: [-0.000607, -0.000607, -0.000607, ...]   # [0] (x 15.0, y 12.8125)、[1] (x 14.6875, y 12.8125)、…
+                                                 # [1901] (x −3.125, y 6.875) は溝の中で −0.0999663
+- layout: {同じ}
+  data: [-0.000607, -0.000607, -0.000607, ...]   # elevation_initial（平らな地面）
+outer_start_index: 0
+inner_start_index: 0
+```
+
+**イメージ図**（記録した格子から作った図。走り始め・途中・終わり。棒の色は高さ、赤は刃先の線、橙は機体の位置の目安）
+
+![soil_stateの棒の図](images/soil_state/soil_state_bars_3times.png)
+
+終わりの時刻を上から見た図（等高線は初期の地面からの差、赤は刃先の中点の軌跡）
+
+![soil_stateの等高線](images/soil_state/soil_state_contour_end.png)
+
+## 3. publish：`/sim/soil_truth`
+
+排土板の周りの土の値（地面の高さ・刃の前の土の質量と体積・山の体積・締固め）。`sim_time` を含めて 72 個。`blade_state`（§1）と同じステップで、同じ `sim_time` を入れて送る。
+
+2026-12-20（T83b6）に、`/d37pxi_24/soil_state` から名前を替えた（中身・計算は変えていない）。`/d37pxi_24/soil_state` は地形の高さの格子（§2）になった。72 個の整理（格子から計算できる値を外すなど）は、関門（T83c）で使う値を確かめてから別に決める。多くは AGX の内部の量で、実機で取れるかの扱いが `blade_state` と違う（README.md §4）。
 
 型は `std_msgs/Float64MultiArray` で、値の名前を `layout.dim[0].label` にカンマ区切りで入れる（受信側は名前で取り出す）。データ型はすべて `float64`（`data` の要素）。締固めの値（`state_*`）は Scripting Define Symbols の `AGX_GRID_CONTROL` が有効なときだけ値が入る（このプロジェクトでは有効）。
 
@@ -158,7 +222,7 @@ data:
 | `state_cut_compaction_max` | float64 | − | 同じく最大 | 不可：AGX の締固めの程度（ボクセルの値）。実機では現場密度試験（砂置換法・RI 計器）で点ごとに測れるだけで、走行中に連続しては測れない【推】 |
 | `state_cut_compaction_n` | float64 | 個 | 読んだマスの数（削っていない行は 0 で、上の 3 つは NaN） | 実機には当たる量がない（シミュレーションの集計の補助） |
 
-**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後。各値の後ろの `#` は名前の注記で、メッセージには含まれない。§1・§2 は同じステップの 2 通）
+**例**（走行中の 1 通。dirt_1、深さ 12 cm・0.5 m/s、走り出して約 3 s 後。各値の後ろの `#` は名前の注記で、メッセージには含まれない。§1・§3 は同じステップの 2 通）
 
 ```yaml
 layout:
@@ -242,11 +306,11 @@ data:
 - 10.0                    # [71] state_cut_compaction_n
 ```
 
-## 3. publish：シミュレーションの管理（`/sim/*`）
+## 4. publish：シミュレーションの管理（`/sim/*`）
 
 どれも**シミュレーション専用**。実機の列には、実機で代わりになる計測があるものだけ書く。
 
-### 3.1 `/sim/episode_status`（`std_msgs/String`、JSON）
+### 4.1 `/sim/episode_status`（`std_msgs/String`、JSON）
 
 `SimEpisodeManager` の状態。5 Hz（Unity の時刻）と、指令を処理した直後に送る。土質の値は**AGX 本体から読み戻した値**で、学習データのラベルになる。
 
@@ -308,7 +372,7 @@ data:
 }
 ```
 
-### 3.2 `/sim/height_grid`（`std_msgs/String`、JSON）
+### 4.2 `/sim/height_grid`（`std_msgs/String`、JSON）
 
 setup の `record_height_grid` が true のエピソードだけ、`phase` が `lowering`（または `running`）になってから `done`（または `idle`）になるまで、0.5 s ごとに格子の高さを送る（`HeightGridProbe`）。格子はエピソード座標系の x −1〜17 m・y ±2.5 m、0.3125 m おき（58 × 17 = 986 点）。1 つのメッセージの `rows` に、その時刻の 986 行が入る。
 
@@ -318,7 +382,7 @@ setup の `record_height_grid` が true のエピソードだけ、`phase` が `
 | `episode_name` | string | − | エピソードの名前 | シミュレーション専用 |
 | `final` | bool | − | true ならそのエピソードの最後の記録 | シミュレーション専用 |
 | `header` | string | − | `rows` の列の名前 `sim_time,phase,edge_x,edge_y,x,y,h_vis,h_terrain` | シミュレーション専用 |
-| rows の `sim_time` | float64（CSV の文字） | s | 記録の時刻（AGX のシミュレーションの時刻。シーンを読み込み直すと AGX のシミュレーションが作り直されるので、`blade_state`・`soil_state`・`episode_status` の `sim_time`（Unity の `Time.fixedTimeAsDouble`）とは値が違う） | 実機の時刻 |
+| rows の `sim_time` | float64（CSV の文字） | s | 記録の時刻（AGX のシミュレーションの時刻。シーンを読み込み直すと AGX のシミュレーションが作り直されるので、`blade_state`・`soil_truth`・`episode_status` の `sim_time`（Unity の `Time.fixedTimeAsDouble`）とは値が違う） | 実機の時刻 |
 | rows の `phase` | string | − | その時点の進行状況 | シミュレーション専用 |
 | rows の `edge_x`・`edge_y` | float64 | m | その時点の刃先の中点（エピソード座標系） | GNSS（キャブ上、RTK）＋ IMU+ ＋ ストロークセンサ付きシリンダから、機体の形（リンクの寸法）を使って刃先の位置を計算する（iMC の標準装備。iMC が刃先を制御するのに使う量）。シミュレーションの刃先は AGX の刃先の線（排土板の当たり判定の箱の下の前の角。T83b）なので、実機の刃先（カッティングエッジ）と同じ点を取ること |
 | rows の `x`・`y` | float64 | m | 格子の点（エピソード座標系） | LiDAR の点群を、機体の位置（GNSS）で同じ格子に並べ直す【推】 |
@@ -338,13 +402,13 @@ setup の `record_height_grid` が true のエピソードだけ、`phase` が `
 ```
 （`rows` は実際には 986 行。最初の 3 行だけ載せた。行は `\n` で区切られる）
 
-### 3.3 `/sim/compaction_probe`（`std_msgs/String`、JSON）
+### 4.3 `/sim/compaction_probe`（`std_msgs/String`、JSON）
 
 setup の `record_compaction` が true のエピソードだけ、1 s ごとに、履帯の走路（左右、履帯の幅 0.6 m の中のマスすべて）・機体の中心・対照（左 3.5 m）の列に沿ったマスの地表の高さと締固めの程度を送る（`CompactionProbe`）。前後は開始時の `body_link` から −1〜14 m。JSON の形は `/sim/height_grid` と同じ（`request_id`・`episode_name`・`final`・`header`・`rows`）。
 
 | 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
 | --- | --- | --- | --- | --- |
-| rows の `sim_time` | float64 | s | 記録の時刻（AGX のシミュレーションの時刻。`height_grid` と同じく、`blade_state`・`soil_state` の `sim_time` とは値が違う） | 実機の時刻 |
+| rows の `sim_time` | float64 | s | 記録の時刻（AGX のシミュレーションの時刻。`height_grid` と同じく、`blade_state`・`soil_truth` の `sim_time` とは値が違う） | 実機の時刻 |
 | rows の `phase` | string | − | 進行状況 | シミュレーション専用 |
 | rows の `machine_x` | float64 | m | 開始時からの機体（`body_link`）の前への移動 | GNSS の位置から求める（iMC の標準装備） |
 | rows の `lane` | string | − | 列の名前（`track_L+0.16` のように、履帯の中心線からのマスの横の位置を付ける。`center`・`control`） | シミュレーション専用 |
@@ -369,9 +433,9 @@ setup の `record_compaction` が true のエピソードだけ、1 s ごとに�
 ```
 （`rows` は実際には 294 行。最初の 3 行だけ載せた。行は `\n` で区切られる）
 
-## 4. subscribe：シミュレーションの管理と表示（`/sim/episode_cmd`・`/estimation/*`）
+## 5. subscribe：シミュレーションの管理と表示（`/sim/episode_cmd`・`/estimation/*`）
 
-### 4.1 `/sim/episode_cmd`（`std_msgs/String`、JSON）
+### 5.1 `/sim/episode_cmd`（`std_msgs/String`、JSON）
 
 `command` で 3 種類：`reload`（シーンを読み込み直す）、`setup`（土質の設定 → 粒子の削除 → 地形のリセット → 地形の加工）、`phase`（進行状況だけを更新）。`setup` は `request_id` が `episode_status` に返るまで 1 s ごとに再送し、Unity は同じ番号を無視する。どれもシミュレーション専用。
 
@@ -408,7 +472,7 @@ setup の `record_compaction` が true のエピソードだけ、1 s ごとに�
 {"command": "phase", "phase": "idle"}
 ```
 
-### 4.2 `/estimation/state`・`/estimation/soil`
+### 5.2 `/estimation/state`・`/estimation/soil`
 
 推論のノード `estimate_demo` が送り、Unity は右上のパネル（`AutonomousControlOverlay`）に表示するだけ（物理には何も入らない）。
 
