@@ -99,6 +99,7 @@ namespace PWRISimulator.ROS
         [SerializeField] string statusTopic = "/sim/episode_status";
         [SerializeField] float statusRate = 5f;
         [SerializeField] bool logMaterials = true;         // setup のたびに材料・接触材料を Console に出す（MaterialReadout）
+        [SerializeField] bool logConeColumns = false;      // loose_cone を含む setup の後に柱の締固めを Console に出す（T83b10 の確かめ用）
 
         /// <summary>maxDensity/ρ の比（締固めの程度の上限）。dirt_1 の maxDensity 2,000 / ρ 1,474 ≈ 1.357。
         /// 固定のパラメータで、同定の対象にしない（notes decisions/2026-11-17_maxDensityをρに比例させる.md）</summary>
@@ -296,7 +297,7 @@ namespace PWRISimulator.ROS
                 }
                 Status.ops_cells += n;
             }
-            if (Array.Exists(ops, o => o.type == "loose_cone"))
+            if (logConeColumns && Array.Exists(ops, o => o.type == "loose_cone"))
                 LogConeColumns(ops, grid, origin, fwd, swell);
             return true;
 #else
@@ -307,7 +308,8 @@ namespace PWRISimulator.ROS
 
 #if AGX_GRID_CONTROL
         /// <summary>
-        /// loose_cone を含む setup の直後に、確かめ用に柱の締固めを Editor.log に書く（T83b10 段4。加工の中身は変えない）。
+        /// logConeColumns が true のとき、loose_cone を含む setup の直後に、確かめ用に柱の締固めを Editor.log に書く
+        /// （T83b10 段4。既定はオフ。加工の中身は変えない。compaction_truth ができたら消すかを決め直す）。
         /// 書く柱：各円錐の中心のマス、各 compaction_rect の中でどの円錐にも入らない代表のマス（範囲の角から 0.5 m 内側）。
         /// 1 行：[SimEpisodeManager] column <名前> (x, y) surface=<z> | z:occupancy:compaction …（地表から下へ 5 マス）
         /// </summary>
