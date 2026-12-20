@@ -296,12 +296,60 @@ namespace PWRISimulator.ROS
                 }
                 Status.ops_cells += n;
             }
+            if (Array.Exists(ops, o => o.type == "loose_cone"))
+                LogConeColumns(ops, grid, origin, fwd, swell);
             return true;
 #else
             Status.error = "AGX_GRID_CONTROL が無効なため地形の加工を適用できません";
             return false;
 #endif
         }
+
+#if AGX_GRID_CONTROL
+        /// <summary>
+        /// loose_cone を含む setup の直後に、確かめ用に柱の締固めを Editor.log に書く（T83b10 段4。加工の中身は変えない）。
+        /// 書く柱：各円錐の中心のマス、各 compaction_rect の中でどの円錐にも入らない代表のマス（範囲の角から 0.5 m 内側）。
+        /// 1 行：[SimEpisodeManager] column <名前> (x, y) surface=<z> | z:occupancy:compaction …（地表から下へ 5 マス）
+        /// </summary>
+        void LogConeColumns(TerrainOp[] ops, agxTerrain.TerrainGridControl grid, Vector3 origin, Vector3 fwd, float swell)
+        {
+            var probes = new System.Collections.Generic.List<(string name, float x, float y)>();
+            foreach (var op in ops)
+            {
+                if (op.type == "loose_cone")
+                    probes.Add(($"cone_center", op.x, op.y));
+                else if (op.type == "compaction_rect")
+                {
+                    foreach (var (px, py) in new[] { (op.x_start + 0.5f, op.y_max - 0.5f), (op.x_start + 0.5f, op.y_min + 0.5f),
+                                                     (op.x_end - 0.5f, op.y_max - 0.5f), (op.x_end - 0.5f, op.y_min + 0.5f) })
+                    {
+                        bool inCone = Array.Exists(ops, c => c.type == "loose_cone"
+                            && Mathf.Sqrt((px - c.x) * (px - c.x) + (py - c.y) * (py - c.y)) <= c.radius + 0.4f);
+                        if (inCone) continue;
+                        probes.Add(("rect_no_cone", px, py));
+                        break;
+                    }
+                }
+            }
+            foreach (var (name, px, py) in probes)
+            {
+                agx.Vec2i best = default;
+                bool found = false;   // agx.Vec2i は値型なので、見つかったかは別に持つ
+                float bestR = float.MaxValue;
+                SoilSimUtils.ForEachCellInCircle(terrain, origin, fwd, px, py, 0.25f, (idx, r) =>
+                {
+                    if (r < bestR) { bestR = r; best = idx; found = true; }
+                });
+                if (!found) continue;
+                int zs = grid.findSurfaceIndex(best);
+                var sb = new System.Text.StringBuilder();
+                sb.Append($"[SimEpisodeManager] column {name} ({px:F2}, {py:F2}) surface={zs} 1/s={1f / swell:F4} |");
+                for (int z = zs; z > zs - 5; z--)
+                    sb.Append($" {z}:{grid.getOccupancy(best, z):F3}:{grid.getCompaction(best, z):F4}");
+                Debug.Log(sb.ToString());
+            }
+        }
+#endif
 
         void Update()
         {
