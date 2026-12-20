@@ -289,40 +289,84 @@ data:
 | `soil.youngs_modulus` | float64 | Pa | ヤング率 |
 | `soil.hardening_ke・soil.hardening_ne` | float64 | − | 硬化の係数・指数 |
 | `soil.max_density` | float64 | kg/m³ | 締固めの上限の密度の上書き |
-| `terrain_ops[].type` | string | − | 地形の加工 `compaction_rect`（締固めの程度を設定）・`loose_layer_rect`（緩い土の層を積む）・`loose_cone`（緩い土を円錐の形に積む）。届いた順に加工する。締固めと土を積む加工を組み合わせるときは「締固め → 土を積む」の順に並べる（後から締め固めると、積んだ土も締め固める） |
-| `terrain_ops[].x_start・x_end・y_min・y_max` | float32 | m | 加工する長方形（エピソード座標系。compaction_rect・loose_layer_rect） |
-| `terrain_ops[].value` | float32 | −・m | 締固めの程度（compaction_rect）、または層の厚さ [m]（loose_layer_rect） |
-| `terrain_ops[].depth` | float32 | m | 締固めを設定する深さ（compaction_rect だけ） |
-| `terrain_ops[].x・y` | float32 | m | 円錐の中心（エピソード座標系。loose_cone だけ） |
-| `terrain_ops[].height` | float32 | m | 円錐の高さ（積む前の地表から。loose_cone だけ） |
-| `terrain_ops[].radius` | float32 | m | 円錐の底面の半径（loose_cone だけ。必須で、0 以下なら `episode_status` の `error` に「loose_cone の radius が 0 以下」を入れ、`ops_applied` を false にする）。マスの厚さは、マスの中心と円錐の中心の水平距離 r で height × max(0, 1 − r/radius) |
+| `terrain_ops[]` | 配列 | − | 地形の加工のリスト（下の「terrain_ops」）。空なら平らな地形のまま |
 
-エピソード座標系は、開始時の刃先の中点が原点、x が前方・y が左方。加工するのは、中心が範囲に入るマス（0.3125 m）。Unity の JsonUtility は送られなかったフィールドを 0 にするので、bull_ope は type ごとに使うフィールドだけを送る。
+#### terrain_ops
 
-積んだ土のふるまい（T83b10、dirt_1 で確かめた）：
+要素ごとに `type` で加工の種類を選び、**種類ごとに使うフィールドが違う**（下の 3 つの表）。届いた順に加工する。締固めと土を積む加工を組み合わせるときは「締固め → 土を積む」の順に並べる（後から締め固めると、積んだ土も締め固める）。
+
+- 座標はエピソード座標系（開始時の刃先の中点が原点、x が前方・y が左方 [m]）。加工するのは、中心が範囲に入るマス（0.3125 m）。
+- Unity の JsonUtility は送られなかったフィールドを 0 にするので、bull_ope は種類ごとに使うフィールドだけを送る。
+
+**`type: compaction_rect`**：長方形の範囲の締固めの程度を設定する
+
+| 名称 | データ型 | 単位 | 意味 |
+| --- | --- | --- | --- |
+| `x_start・x_end・y_min・y_max` | float32 | m | 加工する長方形 |
+| `value` | float32 | − | 締固めの程度 |
+| `depth` | float32 | m | 地表からこの深さまで設定する |
+
+**`type: loose_layer_rect`**：長方形の範囲に緩い土（締固め 1/膨張率）の層を積む
+
+| 名称 | データ型 | 単位 | 意味 |
+| --- | --- | --- | --- |
+| `x_start・x_end・y_min・y_max` | float32 | m | 積む長方形 |
+| `value` | float32 | m | 層の厚さ |
+
+**`type: loose_cone`**：緩い土（締固め 1/膨張率）を円錐の形に積む
+
+| 名称 | データ型 | 単位 | 意味 |
+| --- | --- | --- | --- |
+| `x・y` | float32 | m | 円錐の中心 |
+| `height` | float32 | m | 円錐の高さ（積む前の地表から） |
+| `radius` | float32 | m | 底面の半径。必須で、0 以下なら `episode_status` の `error` に「loose_cone の radius が 0 以下」を入れ、`ops_applied` を false にする |
+
+マスの厚さは、マスの中心と円錐の中心の水平距離 r で height × max(0, 1 − r/radius)。
+
+**積んだ土のふるまい**
 - `loose_layer_rect`：縁の 1 マスが安息角（φ、緩い土では 39.98°）まで崩れ、1 マス外の帯に積んだ体積の 2〜3% が移る。setup から 0.1 s 以内に終わり、その後は変わらない。崩れた土は静止土のまま移る（流動土にならない）。それより外には出ない。
 - `loose_cone`：斜面が安息角より緩ければ、円の外に出ない（高さ 0.5 m・半径 1.5 m と 0.75 m で外の体積 0、体積は π radius² height / 3 の 0.998〜0.999 倍）。新しく盛土を置くエピソードでは、こちらを勧める。
 - 土を積むと、元の地表のボクセルの締固めが、地山と積んだ土の値の間になる（地表のボクセルは部分的にしか埋まっておらず、締固めの値はボクセルごとに 1 つのため。0.3125 m のボクセルの限界。例：地山 1.10 に緩い土 1/s を積むと 0.927）。その下のボクセルは変わらない。
 
 ![episode_cmdのイメージ図](images/episode_cmd/episode_cmd_model.png)
 
-**例**（bull_ope の `test_episode` が 1 エピソード（dirt_1・`ex_design_d12_base`）の間に送ったものを、送った順にすべて。同じ中身の再送は 1 回にまとめた。`data` の文字列の中身）
+**例**（bull_ope の `test_episode` が 1 エピソード（dirt_1・`ex_design_d12_base`）の間に送ったものを、送った順にすべて。同じ中身の再送は 1 回にまとめた。`data` の文字列（JSON）の中身を YAML に直したもの）
 
-```json
-{"command": "phase", "phase": "reloading"}
-{"command": "reload"}
-{"command": "setup", "request_id": 7648, "episode_name": "ex_design_d12_base", "episode_index": 0, "total_episodes": 1, "phase": "setup", "soil": {"cohesion": 2100.0, "friction_angle_deg": 39.98, "density": 1474.0, "swell_factor": 1.28, "youngs_modulus": -1.0, "hardening_ke": -1.0, "hardening_ne": -1.0}, "terrain_ops": []}
-{"command": "phase", "phase": "lowering"}
-{"command": "phase", "phase": "running"}
-{"command": "phase", "phase": "raising"}
-{"command": "phase", "phase": "done"}
-{"command": "phase", "phase": "idle"}
+```yaml
+- {command: phase, phase: reloading}
+- {command: reload}
+- command: setup
+  request_id: 7648
+  episode_name: ex_design_d12_base
+  episode_index: 0
+  total_episodes: 1
+  phase: setup
+  soil: {cohesion: 2100.0, friction_angle_deg: 39.98, density: 1474.0, swell_factor: 1.28,
+         youngs_modulus: -1.0, hardening_ke: -1.0, hardening_ne: -1.0}
+  terrain_ops: []
+- {command: phase, phase: lowering}
+- {command: phase, phase: running}
+- {command: phase, phase: raising}
+- {command: phase, phase: done}
+- {command: phase, phase: idle}
 ```
 
-**例**（締固めと円錐の山 2 つを組み合わせた setup。`ex_terrain_cone_compaction`、T83b10）
+**例**（締固めと円錐の山 2 つを組み合わせた setup。`ex_terrain_cone_compaction`）
 
-```json
-{"command": "setup", "request_id": 200, "run_name": "test_20261221_055640_ex_terrain_cone_compaction", "episode_name": "ex_terrain_cone_compaction", "episode_index": 0, "total_episodes": 1, "phase": "setup", "soil": {"cohesion": 2100.0, "friction_angle_deg": 39.98, "density": 1474.0, "swell_factor": 1.28, "youngs_modulus": -1.0, "hardening_ke": -1.0, "hardening_ne": -1.0}, "terrain_ops": [{"type": "compaction_rect", "x_start": 0.0, "x_end": 10.0, "y_min": -2.5, "y_max": 2.5, "value": 1.1, "depth": 0.5}, {"type": "loose_cone", "x": 4.0, "y": 0.0, "height": 0.5, "radius": 1.5}, {"type": "loose_cone", "x": 8.0, "y": 0.0, "height": 0.5, "radius": 0.75}]}
+```yaml
+command: setup
+request_id: 200
+run_name: test_20261221_055640_ex_terrain_cone_compaction
+episode_name: ex_terrain_cone_compaction
+episode_index: 0
+total_episodes: 1
+phase: setup
+soil: {cohesion: 2100.0, friction_angle_deg: 39.98, density: 1474.0, swell_factor: 1.28,
+       youngs_modulus: -1.0, hardening_ke: -1.0, hardening_ne: -1.0}
+terrain_ops:                    # この順に加工する（締固め → 土を積む）
+  - {type: compaction_rect, x_start: 0.0, x_end: 10.0, y_min: -2.5, y_max: 2.5, value: 1.1, depth: 0.5}
+  - {type: loose_cone, x: 4.0, y: 0.0, height: 0.5, radius: 1.5}     # 斜面 約 18°
+  - {type: loose_cone, x: 8.0, y: 0.0, height: 0.5, radius: 0.75}    # 斜面 約 34°
 ```
 
 ### Overlay: `/estimation/state`（`std_msgs/String`）
