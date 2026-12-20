@@ -328,8 +328,6 @@ data:
 - `loose_cone`：斜面が安息角より緩ければ、円の外に出ない（高さ 0.5 m・半径 1.5 m と 0.75 m で外の体積 0、体積は π radius² height / 3 の 0.998〜0.999 倍）。新しく盛土を置くエピソードでは、こちらを勧める。
 - 土を積むと、元の地表のボクセルの締固めが、地山と積んだ土の値の間になる（地表のボクセルは部分的にしか埋まっておらず、締固めの値はボクセルごとに 1 つのため。0.3125 m のボクセルの限界。例：地山 1.10 に緩い土 1/s を積むと 0.927）。その下のボクセルは変わらない。
 
-![episode_cmdのイメージ図](images/episode_cmd/episode_cmd_model.png)
-
 **例**（bull_ope の `test_episode` が 1 エピソード（dirt_1・`ex_design_d12_base`）の間に送ったものを、送った順にすべて。同じ中身の再送は 1 回にまとめた。`data` の文字列（JSON）の中身を YAML に直したもの）
 
 ```yaml
@@ -368,6 +366,9 @@ terrain_ops:                    # この順に加工する（締固め → 土�
   - {type: loose_cone, x: 4.0, y: 0.0, height: 0.5, radius: 1.5}     # 斜面 約 18°
   - {type: loose_cone, x: 8.0, y: 0.0, height: 0.5, radius: 0.75}    # 斜面 約 34°
 ```
+
+**`terrain_ops`のイメージ図**
+![terrain_opsのイメージ図](images/episode_cmd/terrain_ops_model.png)
 
 ### Overlay: `/estimation/state`（`std_msgs/String`）
 
