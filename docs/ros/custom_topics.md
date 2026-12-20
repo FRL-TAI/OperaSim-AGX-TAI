@@ -79,29 +79,30 @@ data:
 
 ## 2. publish：`/sim/terrain_truth`
 
-地形の高さの格子の真値（粒子を含む、LiDAR で見える地表）。`TerrainFieldPublisher`（`DataCollection`）が送る。将来の LiDAR の地図と同じ型にしてある。T83b6 で `/d37pxi_24/soil_state` として作り、同じ日に名前を替えた（notes decisions/2026-12-20_地形の格子のトピック名をsim_terrain_truthにする.md）。
+地形の高さの格子の真値（粒子を含む、LiDAR で見える地表）。`TerrainFieldPublisher`（`DataCollection`）が 10 Hz で送る。型は `grid_map_msgs/GridMap` で、将来の LiDAR の地図と同じ型にしてある。
 
-| 項目 | 内容 |
-| --- | --- |
-| 型 | `grid_map_msgs/GridMap` |
-| 座標 | `world`（FLU） |
-| 範囲 | x −15〜15 m・y 1.25〜12.8125 m、97 行 × 38 列 |
-| マス | 0.3125 m（AGX の地形の頂点、補間なし） |
-| 周期 | 10 Hz（stamp は `blade_state` の `sim_time` と同じ時計） |
-| 並び | grid_map の約束（(0, 0) は +x・+y の隅、列優先）。マス (r, c) は `data[i].data[c * 97 + r]` |
+`GridMap` は、格子の置き方（`info`）と、層ごとの値の配列（`layers`・`data`）を 1 つのメッセージに持つ。下の表は、そのフィールドを上から順に並べ、このトピックでの値を書いたもの。
 
-| 名称 | データ型 | 単位 | 物理的意味 | 実機で取得可能か |
+| 名称 | データ型 | 単位 | 物理的意味（このトピックでの値） | 実機で取得可能か |
 | --- | --- | --- | --- | --- |
-| `header.stamp` | builtin_interfaces/Time | s | 格子を読んだ物理のステップの時刻 | 実機の時刻（ROS の時刻・GNSS の時刻） |
-| `header.frame_id` | string | — | `world` | 実機では地図の座標（GNSS の平面直角座標など） |
-| `info.resolution`・`length_x`・`length_y`・`pose` | float64・geometry_msgs/Pose | m | マスの大きさ、格子の長さ（97 × 0.3125 = 30.3125 m、38 × 0.3125 = 11.875 m）、格子の中心 (0, 7.03125, 0)・向きなし | 地図を作るときに決める値 |
-| `layers` | string[] | — | `["elevation", "elevation_initial"]` | — |
-| `basic_layers` | string[] | — | `["elevation"]` | — |
-| `elevation`（`data[0]`） | float32 × 3,686 | m | 見える表面の高さ（world の z）。max(粒子を含む高さ場 `getSoilParticleBoundedHeightField`, 地形の高さ `getHeight`) を頂点で直接読む。`soil_truth` の `ground_vis_*`・`/sim/height_grid` の `h_vis` と同じ定義（あちらは 4 頂点の双一次補間）。値がないマスは NaN（真値では出ない） | LiDAR・ステレオカメラで地表を測り、GNSS＋IMU の位置で地図にする（elevation_mapping など）【推】。機体・排土板の陰は見えない |
-| `elevation_initial`（`data[1]`） | float32 × 3,686 | m | setup（地形の加工）の後の最初の物理のステップの `elevation`。次の setup まで変えない（シーンを読み込み直した直後、最初の setup の前は、最初に読んだ `elevation`） | 作業の前の測量・LiDAR の地図 |
+| `header.stamp` | builtin_interfaces/Time | s | 格子を読んだ物理のステップの時刻（`blade_state` の `sim_time` と同じ時計） | 実機の時刻（ROS の時刻・GNSS の時刻） |
+| `header.frame_id` | string | — | 格子を置く座標系：`world`（FLU） | 地図の座標（GNSS の平面直角座標など） |
+| `info.resolution` | float64 | m | 1 マスの大きさ：0.3125（AGX の地形のマスと同じ。マスの中心は AGX の地形の頂点で、補間しない） | 地図を作るときに決める値 |
+| `info.length_x`・`length_y` | float64 | m | 格子の長さ：30.3125（97 マス）・11.875（38 マス） | 同上 |
+| `info.pose` | geometry_msgs/Pose | m | 格子の中心：(0, 7.03125, 0)、向きなし。覆う範囲は x −15〜15 m・y 1.25〜12.8125 m | 同上 |
+| `layers` | string[] | — | 層の名前：`["elevation", "elevation_initial"]`。`data` の順番と対応する | — |
+| `basic_layers` | string[] | — | 必ず値がある層：`["elevation"]` | — |
+| `data[0]`（`elevation`） | Float32MultiArray（3,686 個） | m | 見える表面の高さ（world の z）。max(粒子を含む高さ場, 地形の高さ) を頂点で読む。`soil_truth` の `ground_vis_*`・`/sim/height_grid` の `h_vis` と同じ定義（あちらは双一次補間） | LiDAR・ステレオカメラで地表を測り、GNSS＋IMU の位置で地図にする【推】。機体・排土板の陰は見えない |
+| `data[1]`（`elevation_initial`） | Float32MultiArray（3,686 個） | m | setup（地形の加工）の後の最初の `elevation`。次の setup まで変えない | 作業の前の測量・LiDAR の地図 |
+| `data[i].layout` | MultiArrayLayout | — | 配列の並び：`dim[0]` = `column_index`（38）、`dim[1]` = `row_index`（97） | — |
+| `outer_start_index`・`inner_start_index` | uint16 | — | 循環バッファの始まり：0（ずらさない） | — |
 
-- `soil_truth` の `ground_vis_*`・`pile_volume_vis`、`/sim/height_grid` の `h_vis` と同じ時刻の値が合うことを確かめた（T83b6 の報告。`ground_vis_*` の差は中央値 0.004 mm）。
-- RViz で機体と重ねて見る：WS-Bulldozer の `bull_ope_viz`（`ros2 launch bull_ope_viz view_terrain.launch.py`）。
+**マスと配列の対応**（grid_map の約束）
+- 行 r は x の向き、列 c は y の向き。(0, 0) は +x・+y の隅で、r・c が増えるほど x・y は減る。
+- 配列は列優先：マス (r, c) の値は `data[i].data[c * 97 + r]`。マスの中心は x = 15 − 0.3125·r、y = 12.8125 − 0.3125·c。
+
+- `soil_truth` の `ground_vis_*`・`pile_volume_vis`、`/sim/height_grid` の `h_vis` と同じ時刻の値が合うことを確かめた
+- RViz で機体と重ねて見る：WS-Bulldozer の `bull_ope_viz`（`ros2 launch bull_ope_viz view_terrain.launch.py`）
 
 **publishするデータの例**
 
