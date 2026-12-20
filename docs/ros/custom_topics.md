@@ -275,23 +275,23 @@ data:
 
 `command` で 3 種類：`reload`（シーンを読み込み直す）、`setup`（土質の設定 → 粒子の削除 → 地形のリセット → 地形の加工）、`phase`（進行状況だけを更新）。`setup` は `request_id` が `episode_status` に返るまで 1 s ごとに再送し、Unity は同じ番号を無視する。どれもシミュレーション専用。
 
-| 名称 | データ型 | 単位 | 物理的意味 | ROS 側での作り方 | Unity 側での使われ方 | 実機で何に当たるか |
-| --- | --- | --- | --- | --- | --- | --- |
-| `command` | string | − | 指令の種類 `reload`・`setup`・`phase` | `reload_scene`・`setup_episode`・`set_phase` | `SimEpisodeManager.OnEpisodeCmd` で分ける | シミュレーション専用 |
-| `request_id` | int | − | setup の番号 | 起動時刻から作った番号に 1 ずつ足す | 処理した番号を `episode_status` に返す。同じ番号は無視 | シミュレーション専用 |
-| `episode_name・episode_index・total_episodes` | string・int・int | − | エピソードの名前・番号・総数 | エピソードのクラスから | 状態と画面の表示に使う | シミュレーション専用 |
-| `phase` | string | − | 進行状況（setup では `setup`、phase の指令では `lowering`・`running`・`raising`・`done`・`finished`・`idle`） | `EpisodeRunner._phase` | 状態に入れる。`HeightGridProbe`・`CompactionProbe` の記録の開始と終了、`raising` で粒子の値をログに出す（`MaterialReadout`） | シミュレーション専用 |
-| `soil.cohesion` | float64 | Pa | 粘着力 c | エピソードの土質（Sobol 列など）。負の値は「変えない」 | `setCohesion` | シミュレーション専用（実機の土は与えられない。推定の対象 c・φ、既知とする ρ・s に当たる） |
-| `soil.friction_angle_deg` | float64 | deg | 内部摩擦角 φ | 同上 | `setFrictionAngle`（rad に直す） | シミュレーション専用（実機の土は与えられない。推定の対象 c・φ、既知とする ρ・s に当たる） |
-| `soil.density` | float64 | kg/m³ | 密度 ρ | 同上 | `setDensity` | シミュレーション専用（実機の土は与えられない。推定の対象 c・φ、既知とする ρ・s に当たる） |
-| `soil.swell_factor` | float64 | − | 膨張率 s | 同上 | `setSwellFactor` | シミュレーション専用（実機の土は与えられない。推定の対象 c・φ、既知とする ρ・s に当たる） |
-| `soil.youngs_modulus` | float64 | Pa | ヤング率 | 同上（普通は −1） | `setYoungsModulus` | シミュレーション専用 |
-| `soil.hardening_ke・soil.hardening_ne` | float64 | − | 硬化の係数・指数 | 同上（普通は −1） | `setHardeningConstantKE/NE` | シミュレーション専用 |
-| `soil.max_density` | float64 | kg/m³ | 締固めの上限の密度の上書き | 同上（普通は −1） | 負なら (2000/1474)·ρ にする（ρ より先に設定） | シミュレーション専用 |
-| `terrain_ops[].type` | string | − | 地形の加工 `compaction_rect`（締固めの程度を設定）・`loose_layer_rect`（緩い土の層を積む） | エピソードの `terrain_ops()` | `ApplyTerrainOps`（`AGX_GRID_CONTROL` のときだけ） | シミュレーション専用（実機の現場の状態に当たる） |
-| `terrain_ops[].x_start・x_end・y_min・y_max` | float32 | m | 加工する長方形（エピソード座標系） | 同上 | その範囲のマスに加工する | シミュレーション専用 |
-| `terrain_ops[].value` | float32 | −・m | 締固めの程度（compaction_rect）、または層の厚さ [m]（loose_layer_rect） | 同上 | `setSurfaceCompactionToDepth`・`addSolidOccupancyLayerInColum` | シミュレーション専用 |
-| `terrain_ops[].depth` | float32 | m | 締固めを設定する深さ（compaction_rect だけ） | 同上 | 同上 | シミュレーション専用 |
+| 名称 | データ型 | 単位 | 意味 |
+| --- | --- | --- | --- |
+| `command` | string | − | 指令の種類 `reload`・`setup`・`phase` |
+| `request_id` | int | − | setup の番号 |
+| `episode_name・episode_index・total_episodes` | string・int・int | − | エピソードの名前・番号・総数 |
+| `phase` | string | − | 進行状況（setup では `setup`、phase の指令では `lowering`・`running`・`raising`・`done`・`finished`・`idle`） |
+| `soil.cohesion` | float64 | Pa | 粘着力 c |
+| `soil.friction_angle_deg` | float64 | deg | 内部摩擦角 φ |
+| `soil.density` | float64 | kg/m³ | 密度 ρ |
+| `soil.swell_factor` | float64 | − | 膨張率 s |
+| `soil.youngs_modulus` | float64 | Pa | ヤング率 |
+| `soil.hardening_ke・soil.hardening_ne` | float64 | − | 硬化の係数・指数 |
+| `soil.max_density` | float64 | kg/m³ | 締固めの上限の密度の上書き |
+| `terrain_ops[].type` | string | − | 地形の加工 `compaction_rect`（締固めの程度を設定）・`loose_layer_rect`（緩い土の層を積む） |
+| `terrain_ops[].x_start・x_end・y_min・y_max` | float32 | m | 加工する長方形（エピソード座標系） |
+| `terrain_ops[].value` | float32 | −・m | 締固めの程度（compaction_rect）、または層の厚さ [m]（loose_layer_rect） |
+| `terrain_ops[].depth` | float32 | m | 締固めを設定する深さ（compaction_rect だけ） |
 
 **例**（bull_ope の `test_episode` が 1 エピソード（dirt_1・`ex_design_d12_base`）の間に送ったものを、送った順にすべて。同じ中身の再送は 1 回にまとめた。`data` の文字列の中身）
 
@@ -314,9 +314,9 @@ data:
 - `maneuver` を受け取ると、前の回の推定値（`/estimation/soil`）を消して「—」にする。
 - 知らない値を受け取ったときは、その文字列をそのまま表示する。
 
-| 名称 | データ型 | 単位 | 物理的意味 | ROS 側での作り方 | Unity 側での使われ方 | 実機で何に当たるか |
-| --- | --- | --- | --- | --- | --- | --- |
-| `data` | string | − | 推定の状態。`maneuver`（推定の作業中）・`estimating`（刃を上げた後、推論中）・`realtime`（開始位置に着いた後）・`off`（パネルを消す） | `estimate_demo` が、シーンの読み込み直しの前と lowering に入った時点で `maneuver`、刃を上げ始めた時点で `estimating`、開始位置に着いた時点で `realtime` を送る。`estimate_demo --off` で `off` | 表示の文に直す：`maneuver` → 「Performing estimation maneuver (c, φ)」、`estimating` → 「Estimating (c, φ)」、`realtime` → 「Real-time compaction & soil estimation」（この段は文だけで中身は未実装） | 実機の画面（モニタ）の表示に当たる |
+| 名称 | データ型 | 単位 | 意味 |
+| --- | --- | --- | --- |
+| `data` | string | − | 推定の状態。`maneuver`（推定の作業中）・`estimating`（刃を上げた後、推論中）・`realtime`（開始位置に着いた後）・`off`（パネルを消す） |
 
 **例**（`estimate_demo --points dirt_1` が送ったものを、送った順に）
 
@@ -337,10 +337,10 @@ data: 'realtime'
 - 次に `/estimation/state` で `maneuver` を受け取るまで、最後の値を表示し続ける（`realtime` の間も残る）。
 - 受け取る前は「—」を表示する。
 
-| 名称 | データ型 | 単位 | 物理的意味 | ROS 側での作り方 | Unity 側での使われ方 | 実機で何に当たるか |
-| --- | --- | --- | --- | --- | --- | --- |
-| `data[0]` | float32 | Pa | 推定した粘着力 ĉ | 刃を上げた後、記録の行から作った入力で (i) のモデル（5 seed の平均）が推論した値 | 「Cohesion c」に整数で表示する（Pa のまま） | 推定値の表示（実機でも同じ） |
-| `data[1]` | float32 | deg | 推定した内部摩擦角 φ̂ | 同上 | 「Friction angle φ」に小数 1 桁で表示する（deg） | 同上 |
+| 名称 | データ型 | 単位 | 意味 |
+| --- | --- | --- | --- |
+| `data[0]` | float32 | Pa | 推定した粘着力 ĉ |
+| `data[1]` | float32 | deg | 推定した内部摩擦角 φ̂ |
 
 **例**（同じ実行で、`estimating` と `realtime` の間に送ったもの）
 
