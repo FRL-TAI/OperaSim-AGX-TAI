@@ -3,7 +3,7 @@
 ## 1. 該当ファイル
 | 項目 | 内容 |
 | --- | --- |
-| ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Terrain/SoilSimUtils.cs` |
+| ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Common/SoilSimUtils.cs` |
 | 種類 | 静的クラス（コンポーネントではないので、オブジェクトには取り付けない） |
 
 

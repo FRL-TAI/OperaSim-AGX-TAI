@@ -4,6 +4,7 @@ using UnityEngine;
 namespace PWRISimulator.ROS
 {
     /// <summary>
+    /// 付ける GameObject：Overlay（シーンの「------ RESEARCH ------」の下）。
     /// Play 中、Game ビューの右下にデータ収集の実行状況を表示する。
     /// 表示する土質パラメータは、AGX 本体から読み戻した値（SimEpisodeManager.Status）。
     /// </summary>

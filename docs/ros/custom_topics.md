@@ -1,6 +1,6 @@
 # 自作のトピック
 
-この研究で足したスクリプト（`Assets/Research/` 以下）が出す（受ける）トピック。`DataCollection`・`AutonomousControlOverlay` の GameObject に付いている。
+この研究で足したスクリプト（`Assets/Research/` 以下）が出す（受ける）トピック。`SimControl`・`MachineSensors`・`SimTruth`・`Overlay` の GameObject に付いている（分け方は [FlatTerrainScene](../feature/FlatTerrainScene.md) §3）。
 
 座標系・時刻、表の列の意味（「実機で取得可能か」の書き方）は [README.md](README.md) を参照。
 
@@ -8,7 +8,7 @@
 
 ## Publish
 
-### DataCollection: `/d37pxi_24/blade_state`（`std_msgs/Float64MultiArray`）
+### MachineSensors: `/d37pxi_24/blade_state`（`std_msgs/Float64MultiArray`）
 
 排土板の値（力・刃先の位置・幅・角度）。24 個。AGX の 1 ステップの直後（`PostStepForward`）に読み、`earthmoving_truth` と同じ `sim_time` を入れて送る。
 
@@ -81,9 +81,9 @@ data:
 
 ![blade_stateのイメージ図](images/blade_state/blade_state_model.png)
 
-### DataCollection: `/sim/terrain_truth`（`grid_map_msgs/GridMap`）
+### SimTruth: `/sim/terrain_truth`（`grid_map_msgs/GridMap`）
 
-地形の高さの格子の真値（粒子を含む、LiDAR で見える地表）。`TerrainFieldPublisher`（`DataCollection`）が 10 Hz で送る。将来の LiDAR の地図と同じ型にしてある。
+地形の高さの格子の真値（粒子を含む、LiDAR で見える地表）。`TerrainFieldPublisher`（`SimTruth`）が 10 Hz で送る。将来の LiDAR の地図と同じ型にしてある。
 
 `GridMap` は、格子の置き方（`info`）と、層ごとの値の配列（`layers`・`data`）を 1 つのメッセージに持つ。下の表は、そのフィールドを上から順に並べ、このトピックでの値を書いたもの。
 
@@ -164,7 +164,7 @@ WS-Bulldozer の `bull_ope_viz` パッケージで、走っている機体と地
 - 棒の色を初期の地面からの差にする：起動のときに `color_mode:=change` を付ける（`ros2 launch bull_ope_viz view_terrain.launch.py color_mode:=change`）。棒の高さを強調するときは `z_scale:=3.0` など。
 - 機体のモデルは排土板などの関節を 0 にした見た目だけで、実際の排土板の高さは表さない。
 
-### DataCollection: `/sim/earthmoving_truth`（`std_msgs/Float64MultiArray`）
+### SimTruth: `/sim/earthmoving_truth`（`std_msgs/Float64MultiArray`）
 
 刃の前の土の状態の真値。7 個。`blade_state` と同じステップで、同じ `sim_time` を入れて送る。値の名前は `layout.dim[0].label` にカンマ区切りで入る。推定器の入力にはせず、推定の誤差との関係を調べるのに使う。
 
@@ -209,7 +209,7 @@ data:
 **イメージ図**
 ![earthmoving_truthのイメージ図](images/earthmoving_truth/earthmoving_truth_model.png)
 
-### DataCollection: `/sim/episode_status`（`std_msgs/String`、JSON）
+### SimControl: `/sim/episode_status`（`std_msgs/String`、JSON）
 
 `SimEpisodeManager` の状態。5 Hz（Unity の時刻）と、指令を処理した直後に送る。土質の値は**AGX 本体から読み戻した値**で、学習データのラベルになる。
 
@@ -271,7 +271,7 @@ data:
 
 ## Subscribe
 
-### DataCollection: `/sim/episode_cmd`（`std_msgs/String`、JSON）
+### SimControl: `/sim/episode_cmd`（`std_msgs/String`、JSON）
 
 `command` で 3 種類：`reload`（シーンを読み込み直す）、`setup`（土質の設定 → 粒子の削除 → 地形のリセット → 地形の加工）、`phase`（進行状況だけを更新）。`setup` は `request_id` が `episode_status` に返るまで 1 s ごとに再送し、Unity は同じ番号を無視する。どれもシミュレーション専用。
 
@@ -306,7 +306,7 @@ data:
 {"command": "phase", "phase": "idle"}
 ```
 
-### AutonomousControlOverlay: `/estimation/state`（`std_msgs/String`）
+### Overlay: `/estimation/state`（`std_msgs/String`）
 
 推定の状態。推論のノード `estimate_demo` が状態の変わり目に送り、Unity は右上のパネル（`AutonomousControlOverlay`、タイトル「Autonomous Control」）の「State」の行に文で表示するだけ（物理には何も入らない）。
 
@@ -329,7 +329,7 @@ data: 'estimating'
 data: 'realtime'
 ```
 
-### AutonomousControlOverlay: `/estimation/soil`（`std_msgs/Float32MultiArray`）
+### Overlay: `/estimation/soil`（`std_msgs/Float32MultiArray`）
 
 推定した土質パラメータ [c (Pa), φ (deg)]。`estimate_demo` が推論を終えた時点で 1 回送り、Unity は同じパネルの「Estimation」の 2 行に表示するだけ（物理には何も入らない）。
 

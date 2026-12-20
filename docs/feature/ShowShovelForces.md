@@ -3,8 +3,8 @@
 ## 1. 該当ファイル
 | 項目 | 内容 |
 | --- | --- |
-| ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Experiments/ShowShovelForces.cs` |
-| 取り付け先 | シーンの `Experiments` オブジェクト（検証用のコンポーネントの置き場所） |
+| ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Diagnostics/ShowShovelForces.cs` |
+| 取り付け先 | シーンの `Diagnostics` オブジェクト（検証用のコンポーネントの置き場所） |
 
 
 ## 2. 目的
@@ -56,7 +56,7 @@ Game ビューの右上に「Shovel forces」というウィンドウが開き�
 ## 4. 使い方
 
 ### 設定
-`Experiments` オブジェクトに追加し、Inspector の `Terrain` の欄にシーンの `Terrain` を割り当てる。
+`Diagnostics` オブジェクトに追加し、Inspector の `Terrain` の欄にシーンの `Terrain` を割り当てる。
 
 ### 表示する方法
 1. Play を押す。

@@ -2,7 +2,7 @@ using System.Collections;
 using UnityEngine;
 
 /// <summary>
-/// 検証用（Experiments に付ける）。Play の開始から1秒後に、machineRoot 以下の剛体の質量と合計を Console に出す。
+/// 検証用（Diagnostics に付ける）。Play の開始から1秒後に、machineRoot 以下の剛体の質量と合計を Console に出す。
 /// machineRoot が空なら、このオブジェクト以下を調べる。
 /// </summary>
 public class MassReport : MonoBehaviour

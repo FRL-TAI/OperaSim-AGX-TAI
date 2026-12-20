@@ -56,12 +56,13 @@
 ```
 Assets/Research/SoilAdaptiveControl/
 ├ Scenes/     FlatTerrainScene.unity（研究用のシーン（平らな地面））
-├ Scripts/
-│  ├ ROS/          BladeStatePublisher.cs、SimEpisodeManager.cs、CommandWatchdog.cs、MaterialReadout.cs
-│  ├ Scene/        SceneReloader.cs、ReloadDiagnostics.cs
-│  ├ Terrain/      SoilSimUtils.cs、PileVolume.cs、CompactionProbe.cs、HeightGridProbe.cs
-│  ├ UI/           EpisodeStatusOverlay.cs、AutonomousControlOverlay.cs
-│  └ Experiments/  検証用：ShowShovelForces.cs、MassReport.cs、TrackWheelReport.cs
+├ Scripts/     （フォルダは、付ける GameObject の用途と同じ分け方。docs/feature/FlatTerrainScene.md §3）
+│  ├ Control/      SimControl：SimEpisodeManager.cs、SceneReloader.cs、CommandWatchdog.cs（実行時に d37pxi_24 に付く）
+│  ├ Sensors/      MachineSensors：BladeStatePublisher.cs
+│  ├ Truth/        SimTruth：TerrainFieldPublisher.cs、EarthmovingTruthPublisher.cs
+│  ├ Overlay/      Overlay：EpisodeStatusOverlay.cs、AutonomousControlOverlay.cs
+│  ├ Diagnostics/  Diagnostics（検証用）：ShowShovelForces.cs、MassReport.cs、TrackWheelReport.cs、ReloadDiagnostics.cs、MaterialReadout.cs
+│  └ Common/       GameObject に付けない共通の処理：SoilSimUtils.cs、PileVolume.cs
 └ Terrain/    FlatTerrainData.asset（平らな地形のデータ）
 ```
 
@@ -70,17 +71,17 @@ Assets/Research/SoilAdaptiveControl/
 
 ### 追加機能について
 - [研究用のシーン（平らな地面）](docs/feature/FlatTerrainScene.md)
-- [排土板まわりの状態の配信](docs/feature/BladeStatePublisher.md)
+- [排土板の状態の配信](docs/feature/BladeStatePublisher.md)
+- [刃の前の土の状態の真値の配信](docs/feature/EarthmovingTruthPublisher.md)
 - [データ収集のエピソード管理](docs/feature/SimEpisodeManager.md)
 - [シーンの読み込み直しによる初期化](docs/feature/SceneReloader.md)
 - [データ収集の実行状況の表示](docs/feature/EpisodeStatusOverlay.md)
 - [データ収集用の共通処理](docs/feature/SoilSimUtils.md)
-- [締固めの記録の配信](docs/feature/CompactionProbe.md)
 - [ブルドーザのブレードに生じる抵抗力の表示](docs/feature/ShowShovelForces.md)（検証用）
 - [機体の質量の確認](docs/feature/MassReport.md)（検証用）
 - [履帯の車輪と接地長の確認](docs/feature/TrackWheelReport.md)（検証用）
 
-`CommandWatchdog`・`MaterialReadout`・`ReloadDiagnostics`・`PileVolume`・`HeightGridProbe`・`AutonomousControlOverlay` のページはまだない（各スクリプトの先頭のコメントに説明がある）。
+`TerrainFieldPublisher`・`CommandWatchdog`・`MaterialReadout`・`ReloadDiagnostics`・`PileVolume`・`AutonomousControlOverlay` のページはまだない（`TerrainFieldPublisher` は [custom_topics.md](docs/ros/custom_topics.md) の `/sim/terrain_truth` の節）（各スクリプトの先頭のコメントに説明がある）。
 
 ### Tips
 - [cmd_vel のTopicをpublishしても建機が動かない場合](docs/tips/cmd_vel.md)

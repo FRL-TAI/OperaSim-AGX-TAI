@@ -45,17 +45,17 @@ Unity（OperaSim-AGX-TAI）と ROS 2 が publish・subscribe する際の中身�
 | `d37pxi_24` | `BulldozerBladeSubscriber` | `/d37pxi_24/blade_cmd` | `com3_msgs/JointCmd` | subscribe |
 | `d37pxi_24` | `BulldozerSettingSubscriber` | `/d37pxi_24/emg_stop_cmd` | `std_msgs/Bool` | subscribe |
 | `ROS/WorldClock` | `ROSClockPublisher` | `/clock` | `rosgraph_msgs/Clock`（詳細は [default_topics.md](default_topics.md#rosworldclock-clockrosgraph_msgsclock)） | publish |
-| `DataCollection` | `BladeStatePublisher` | `/d37pxi_24/blade_state` | `std_msgs/Float64MultiArray` | publish |
-| `DataCollection` | `BladeStatePublisher` | `/sim/earthmoving_truth` | `std_msgs/Float64MultiArray` | publish |
-| `DataCollection` | `TerrainFieldPublisher` | `/sim/terrain_truth` | `grid_map_msgs/GridMap` | publish |
-| `DataCollection` | `SimEpisodeManager` | `/sim/episode_status` | `std_msgs/String`（JSON） | publish |
-| `DataCollection` | `SimEpisodeManager` | `/sim/episode_cmd` | `std_msgs/String`（JSON） | subscribe |
-| `AutonomousControlOverlay` | `AutonomousControlOverlay` | `/estimation/state` | `std_msgs/String` | subscribe |
-| `AutonomousControlOverlay` | `AutonomousControlOverlay` | `/estimation/soil` | `std_msgs/Float32MultiArray` | subscribe |
+| `MachineSensors` | `BladeStatePublisher` | `/d37pxi_24/blade_state` | `std_msgs/Float64MultiArray` | publish |
+| `SimTruth` | `EarthmovingTruthPublisher` | `/sim/earthmoving_truth` | `std_msgs/Float64MultiArray` | publish |
+| `SimTruth` | `TerrainFieldPublisher` | `/sim/terrain_truth` | `grid_map_msgs/GridMap` | publish |
+| `SimControl` | `SimEpisodeManager` | `/sim/episode_status` | `std_msgs/String`（JSON） | publish |
+| `SimControl` | `SimEpisodeManager` | `/sim/episode_cmd` | `std_msgs/String`（JSON） | subscribe |
+| `Overlay` | `AutonomousControlOverlay` | `/estimation/state` | `std_msgs/String` | subscribe |
+| `Overlay` | `AutonomousControlOverlay` | `/estimation/soil` | `std_msgs/Float32MultiArray` | subscribe |
 
 - 表のトピックを持つコンポーネントは、すべてシーンに保存されている
   - `d37pxi_24`・`ROS/WorldClock` は本家（OperaSim-AGX）の GameObject
-  - `DataCollection`・`AutonomousControlOverlay` は自作の GameObject
+  - `SimControl`・`MachineSensors`・`SimTruth`・`Overlay` は自作の GameObject（分け方は [FlatTerrainScene](../feature/FlatTerrainScene.md) §3）
 - 実行時に付け足されるコンポーネント（シーンには保存されていない）
   - `ImuSensor`（本家、AWSIM）：`upper_body_rot` を出す `ImuPublisher` が動き始めるときに、`body_link` に無ければ `AddComponent` される。
   - `CommandWatchdog`（自作）：`cmd_vel`・`blade_cmd` が 0.5 s（シミュレーション時刻）来なければブルドーザを止める。

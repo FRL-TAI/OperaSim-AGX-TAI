@@ -23,7 +23,7 @@ AGXUnity 5.0.1（AGX Dynamics 2.37.3.0）から AGXUnity 5.6.1（AGX Dynamics 2.
 | `Assets/Scripts/Terrain/ExcavationArea.cs` | `DeformableTerrain.Shovels` がなくなった（Shovel は地形ではなくシミュレーション全体に足される） | シーンの有効な `DeformableTerrainShovel` を探し、同じ設定（`DEFORM_RIGHT`・`LEFT`・`BACK` を無効）をする |
 | `Assets/Scripts/TerrainNoMergeZone.cs` | `removeNoMergeZoneToGeometry` がなくなり、`addNoMergeZoneToGeometry` の引数が変わった | どのシーンでも使っていないので、何もせず警告だけ出す |
 | `Assets/Machines/DumpTruck/Scripts/DumpDoorLock.cs` | `LockController` が ScriptAsset ではなく `Constraint` の中の要素になった | `backDoorJoint` の有無で判定する（どのシーンでも未使用） |
-| `Assets/Research/SoilAdaptiveControl/Scripts/Experiments/ShowShovelForces.cs`（研究用） | `TempDisplayShovelForces` がなくなった | 警告だけ出す |
+| `Assets/Research/SoilAdaptiveControl/Scripts/Diagnostics/ShowShovelForces.cs`（研究用） | `TempDisplayShovelForces` がなくなった | 警告だけ出す |
 
 ## 5. 無効の `AGXUnity.RuntimeObjects` を消す（`0e8246df`）
 - AGXUnity 5.6.1 は、無効のオブジェクトも含めて `AGXUnity.RuntimeObjects` を探す（5.0.1 は有効なものだけ）。

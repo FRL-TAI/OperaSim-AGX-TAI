@@ -3789,13 +3789,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 118486667}
-  - component: {fileID: 118486665}
   - component: {fileID: 118486664}
-  - component: {fileID: 118486663}
   - component: {fileID: 118486669}
-  - component: {fileID: 118486670}
   m_Layer: 0
-  m_Name: DataCollection
+  m_Name: SimControl
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3807,7 +3804,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 118486662}
+  m_GameObject: {fileID: 1907351201}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1a4f530c25bce9e47b208aa8e63e9821, type: 3}
@@ -3842,20 +3839,16 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 118486662}
+  m_GameObject: {fileID: 2140000001}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6f661d23c06eb4c47b59658f7698c394, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  terrain: {fileID: 573832392}
   shovel: {fileID: 659973830}
   referenceFrame: {fileID: 1892569716}
-  pileFrontLength: 2
-  pileHalfWidth: 1.48
   timingLogInterval: 500
   topicName: /d37pxi_24/blade_state
-  earthTopicName: /sim/earthmoving_truth
   publishRate: 50
 --- !u!114 &118486666
 MonoBehaviour:
@@ -3879,7 +3872,7 @@ Transform:
   m_GameObject: {fileID: 118486662}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -2.436613, y: 0.9803767, z: 2.2162247}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3903,7 +3896,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 118486662}
+  m_GameObject: {fileID: 2140000011}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f7b5a5311d2e4c5fade8d82242b9def2, type: 3}
@@ -43214,7 +43207,7 @@ GameObject:
   - component: {fileID: 1062378304}
   - component: {fileID: 118486666}
   m_Layer: 0
-  m_Name: Experiments
+  m_Name: Diagnostics
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -43229,7 +43222,7 @@ Transform:
   m_GameObject: {fileID: 1062378301}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -4.8431816, y: 1.1049287, z: -5.06679}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -49348,7 +49341,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1230137616}
   m_Layer: 0
-  m_Name: '------ RESEARCH ------ '
+  m_Name: ------ RESEARCH ------
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -313644,9 +313637,10 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1907351202}
+  - component: {fileID: 118486663}
   - component: {fileID: 1907351203}
   m_Layer: 0
-  m_Name: AutonomousControlOverlay
+  m_Name: Overlay
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -323251,6 +323245,90 @@ MonoBehaviour:
     m_parent: {fileID: 7310000006}
     m_localPosition: {x: 0, y: 0, z: 0}
     m_localRotation: {x: 0, y: 0, z: 0, w: 1}
+--- !u!1 &2140000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2140000002}
+  - component: {fileID: 118486665}
+  m_Layer: 0
+  m_Name: MachineSensors
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2140000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2140000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2140000011
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2140000012}
+  - component: {fileID: 118486670}
+  - component: {fileID: 2140000013}
+  m_Layer: 0
+  m_Name: SimTruth
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2140000012
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2140000011}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2140000013
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2140000011}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0dd6f0ca3010424297661690d4655d3d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  terrain: {fileID: 573832392}
+  shovel: {fileID: 659973830}
+  referenceFrame: {fileID: 1892569716}
+  pileFrontLength: 2
+  pileHalfWidth: 1.48
+  topicName: /sim/earthmoving_truth
+  publishRate: 50
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -323287,6 +323365,8 @@ SceneRoots:
   - {fileID: 1801583928}
   - {fileID: 1230137616}
   - {fileID: 118486667}
-  - {fileID: 1062378303}
+  - {fileID: 2140000002}
+  - {fileID: 2140000012}
   - {fileID: 1907351202}
+  - {fileID: 1062378303}
   - {fileID: 1887167541}

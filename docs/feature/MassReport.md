@@ -3,8 +3,8 @@
 ## 1. 該当ファイル
 | 項目 | 内容 |
 | --- | --- |
-| ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Experiments/MassReport.cs` |
-| 取り付け先 | シーンの `Experiments` オブジェクト（普段は無効にしておく） |
+| ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Diagnostics/MassReport.cs` |
+| 取り付け先 | シーンの `Diagnostics` オブジェクト（普段は無効にしておく） |
 
 
 ## 2. 目的
@@ -24,7 +24,7 @@ Total mass: 11000.0 kg (uninitialized bodies: 0)
 
 
 ## 4. 使い方
-1. `Experiments` の `MassReport` を有効にし、`Machine Root` に `d37pxi_24` を設定する（空なら `Experiments` 以下を調べる）。
+1. `Diagnostics` の `MassReport` を有効にし、`Machine Root` に `d37pxi_24` を設定する（空なら `Diagnostics` 以下を調べる）。
 2. Play を押し、1 秒後に Console を見る。
 3. 確認が終わったら無効に戻す（データ収集の読み込み直しのたびに出力されるのを避けるため）。
 

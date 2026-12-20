@@ -11,6 +11,7 @@ using RosMessageTypes.BuiltinInterfaces;
 namespace PWRISimulator.ROS
 {
     /// <summary>
+    /// 付ける GameObject：SimTruth（シーンの「------ RESEARCH ------」の下）。
     /// 地形の場の真値：粒子を含む見える地表の高さの格子を grid_map_msgs/GridMap で配信する
     /// （notes decisions/2026-12-20_soil_stateを地形の場の真値の格子にする.md、T83b6）。
     /// トピック名は /d37pxi_24/soil_state で作り、同じ日に /sim/terrain_truth に替えた（decisions/2026-12-20_地形の格子のトピック名をsim_terrain_truthにする.md）。

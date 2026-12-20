@@ -3,8 +3,8 @@
 ## 1. 該当ファイル
 | 項目 | 内容 |
 | --- | --- |
-| ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Scene/SceneReloader.cs` |
-| 取り付け先 | シーンの `DataCollection` オブジェクト |
+| ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Control/SceneReloader.cs` |
+| 取り付け先 | シーンの `SimControl` オブジェクト |
 | 呼び出し元 | `SimEpisodeManager`（`/sim/episode_cmd` の `{"command":"reload"}`）、Inspector のコンテキストメニュー |
 
 
@@ -43,7 +43,7 @@
 
 ## 4. 使い方
 ### 設定
-`DataCollection` オブジェクトに追加する。設定する欄はない。
+`SimControl` オブジェクトに追加する。設定する欄はない。
 
 ### 手動で読み込み直す
 Play 中に、Inspector の `SceneReloader` の「⋮」→「Reload Scene」を選ぶ。

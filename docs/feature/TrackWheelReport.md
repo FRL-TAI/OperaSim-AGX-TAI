@@ -3,8 +3,8 @@
 ## 1. 該当ファイル
 | 項目 | 内容 |
 | --- | --- |
-| ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Experiments/TrackWheelReport.cs` |
-| 取り付け先 | シーンの `Experiments` オブジェクト（普段は無効にしておく） |
+| ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Diagnostics/TrackWheelReport.cs` |
+| 取り付け先 | シーンの `Diagnostics` オブジェクト（普段は無効にしておく） |
 
 
 ## 2. 目的
@@ -23,6 +23,6 @@ Roller span (approx. contact length): x.xxx m
 
 
 ## 4. 使い方
-1. `Experiments` の `TrackWheelReport` を有効にし、`Track` に `AGXUnity.Model.TrackL`（または `TrackR`）を設定する（空なら同じオブジェクトの `Track` を使う。どちらもなければ警告を出して終わる）。
+1. `Diagnostics` の `TrackWheelReport` を有効にし、`Track` に `AGXUnity.Model.TrackL`（または `TrackR`）を設定する（空なら同じオブジェクトの `Track` を使う。どちらもなければ警告を出して終わる）。
 2. Play を押し、1 秒後に Console を見る。
 3. 確認が終わったら無効に戻す。

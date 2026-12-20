@@ -6,6 +6,7 @@ using UnityEngine;
 namespace PWRISimulator.ROS
 {
     /// <summary>
+    /// 付ける GameObject：Overlay（シーンの「------ RESEARCH ------」の下）。
     /// Play 中、Game ビューの右上に自動制御（推定）の状態と推定値 (c, φ) を表示する。
     /// GameObject は既定で有効。/estimation/state を受け取るまでは何も描かない（収集のときは出ない。T76）。
     ///   /estimation/state : std_msgs/String（"maneuver" / "estimating" / "realtime" / "off"）

@@ -9,43 +9,29 @@ using RosMessageTypes.Std;
 namespace PWRISimulator.ROS
 {
     /// <summary>
-    /// 排土板まわりの状態を、2 つの std_msgs/Float64MultiArray で配信する
-    /// （notes decisions/2026-12-20_blade_stateを排土板と周りの土の2つのトピックに分ける.md、
-    ///   decisions/2026-12-20_soil_truthを推定器に効きそうなマクロな量だけにしearthmoving_truthとする.md、
-    ///   decisions/2026-12-20_debug_soil_truthをT83cの前に消しh0をterrain_truthから求める.md）。
-    ///   topicName（/d37pxi_24/blade_state）       : 排土板そのものの値。sim_time、F_*・T_pen_*、edge_*、blade_width、blade_alpha_deg（24 個）
-    ///   earthTopicName（/sim/earthmoving_truth）  : 推定器に効きそうなマクロな量（T83b7、7 個）。sim_time、
-    ///     wedge_mass        : 土塊（soil aggregate）の質量 [kg]、PRIMARY（Shovel.getSoilAggregateMass）
-    ///     front_flow_mass   : 刃が押している流動土の質量 [kg]（Shovel.getDynamicMass。範囲は AGX の内部の定義）
-    ///     inner_fill_ratio  : inner shape が流動土で埋まった割合 [-]（Shovel.getDeadLoadFraction）
-    ///     pile_static_mass  : V_pile の範囲で、最初のステップより増えた静止土の質量 [kg]（PileVolume.StaticMass）
-    ///     pile_flow_mass    : V_pile の範囲の粒子の質量 [kg]（PileVolume.FlowMass）
-    ///     cut_volume_step   : 直前のステップに静止土から流動土に変わった体積 [m3]（Terrain.getLastExcavatedVolume、地形全体）
-    /// 2 つは同じ PostStepForward で読み、同じ sim_time を入れて続けて送る。
+    /// 排土板そのものの状態を std_msgs/Float64MultiArray で配信する（MachineSensors に付ける）
+    /// （notes decisions/2026-12-20_blade_stateを排土板と周りの土の2つのトピックに分ける.md）。
+    ///   topicName（/d37pxi_24/blade_state） : sim_time、F_*・T_pen_*、edge_*、blade_width、blade_alpha_deg（24 個）
     /// 各値の名前を layout.dim[0].label にカンマ区切りで入れるので、受信側は名前で値を取り出せる。
     ///
-    /// T83b8 段3 で、/sim/debug/soil_truth（72 個）の配信と、そのためだけの計算（地面の高さ・前方の断面・締固めの読み出し・
-    /// PileVolume の収支の窓など）を消した。h0 と地形 3 成分は bull_ope が /sim/terrain_truth の格子から求める。
+    /// /sim/earthmoving_truth（シミュレーションの真値）は EarthmovingTruthPublisher（SimTruth）に分けた。
+    /// どちらも PostStepForward で Time.fixedTimeAsDouble を sim_time に入れ、同じ周期の判定で送るので、
+    /// 同じ publishRate なら同じステップ・同じ sim_time になる（bull_ope はこの sim_time で 2 つを突き合わせる）。
     ///
     /// 力は base_link 基準の ROS FLU 座標（x:前, y:左, z:上）。
     /// 位置は Unity のワールド座標を ROS の並び（x = Unity z, y = -Unity x, z = Unity y）にしたもの。
-    /// pile_static_mass は Player Settings の Scripting Define Symbols の AGX_GRID_CONTROL が無効なら NaN（このプロジェクトでは定義済み）。
     /// </summary>
     public class BladeStatePublisher : MonoBehaviour
     {
         [Header("AGX")]
-        [SerializeField] DeformableTerrain terrain;
         [SerializeField] DeformableTerrainShovel shovel;
         [SerializeField] Transform referenceFrame;   // base_link
 
-        [Header("土の山の範囲（PileVolume）")]
-        [SerializeField] float pileFrontLength = 2.0f;    // 刃先から前方の範囲 [m]
-        [SerializeField] float pileHalfWidth = 1.48f;     // 横の範囲（排土板の中心から）[m]
+        [Header("ログ")]
         [SerializeField] int timingLogInterval = 500;     // この回数の配信ごとに、配信全体の処理時間を Console に出す（0 で出さない）
 
         [Header("ROS")]
         [SerializeField] string topicName = "/d37pxi_24/blade_state";
-        [SerializeField] string earthTopicName = "/sim/earthmoving_truth";
         [SerializeField] float publishRate = 50f;
 
         ROSConnection ros;
@@ -53,9 +39,7 @@ namespace PWRISimulator.ROS
         readonly List<string> names = new List<string>();
         readonly List<double> values = new List<double>();
         string namesLabel = null;       // 排土板の値（blade_state）の名前
-        const string EarthNamesLabel = "sim_time,wedge_mass,front_flow_mass,inner_fill_ratio,pile_static_mass,pile_flow_mass,cut_volume_step";
 
-        PileVolume pile;
         readonly System.Diagnostics.Stopwatch totalWatch = new System.Diagnostics.Stopwatch();
         double totalTimeSum = 0, totalTimeMax = 0;
         int timeCount = 0;
@@ -64,7 +48,6 @@ namespace PWRISimulator.ROS
         {
             ros = ROSConnection.GetOrCreateInstance();
             ros.RegisterPublisher<Float64MultiArrayMsg>(topicName);
-            ros.RegisterPublisher<Float64MultiArrayMsg>(earthTopicName);
             Simulation.Instance.StepCallbacks.PostStepForward += OnPostStepForward;
         }
 
@@ -79,9 +62,8 @@ namespace PWRISimulator.ROS
 
         void OnPostStepForward()
         {
-            var t = terrain != null ? terrain.Native : null;
             var s = shovel != null ? shovel.Native : null;
-            if (t == null || s == null) return;
+            if (s == null) return;
 
             double time = Time.fixedTimeAsDouble;
             // 1ステップ（Time.fixedDeltaTime）は浮動小数点の誤差で 0.02 よりわずかに小さいことがあり、
@@ -119,26 +101,8 @@ namespace PWRISimulator.ROS
             Add("blade_alpha_deg", Mathf.Atan2(Vector3.Dot(bladeVec, Vector3.up),
                                                -Vector3.Dot(bladeVec, referenceFrame.forward)) * Mathf.Rad2Deg);
 
-            // ---- 推定器に効きそうなマクロな量（earthmoving_truth）----
-            if (pile == null) pile = new PileVolume(terrain);
-            pile.FrontLength = pileFrontLength;
-            pile.HalfWidth = pileHalfWidth;
-            pile.Update(edgeMid, SoilSimUtils.TopEdgeMid(shovel), referenceFrame.forward);
-            bool pv = pile.Valid;
-            var earthData = new double[]
-            {
-                time,
-                s.getSoilAggregateMass(agxTerrain.Shovel.ExcavationMode.PRIMARY),
-                s.getDynamicMass(),
-                s.getDeadLoadFraction(),
-                pv ? pile.StaticMass : double.NaN,
-                pv ? pile.FlowMass : double.NaN,
-                t.getLastExcavatedVolume(),
-            };
-
             if (namesLabel == null) namesLabel = string.Join(",", names);
             ros.Publish(topicName, MakeMsg(namesLabel, values.ToArray()));
-            ros.Publish(earthTopicName, MakeMsg(EarthNamesLabel, earthData));
             totalWatch.Stop();
             LogTiming();
         }

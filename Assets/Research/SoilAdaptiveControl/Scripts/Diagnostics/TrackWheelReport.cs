@@ -4,7 +4,7 @@ using UnityEngine;
 using AGXUnity.Model;
 
 /// <summary>
-/// 検証用（Experiments に付ける）。Play の開始から1秒後に、履帯の車輪の種類・半径・位置と、
+/// 検証用（Diagnostics に付ける）。Play の開始から1秒後に、履帯の車輪の種類・半径・位置と、
 /// 転輪（Roller）の前後の間隔（接地長の目安）を Console に出す。track が空なら、このオブジェクトの Track を使う。
 /// </summary>
 public class TrackWheelReport : MonoBehaviour

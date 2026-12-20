@@ -7,6 +7,7 @@ using RosMessageTypes.Std;
 namespace PWRISimulator.ROS
 {
     /// <summary>
+    /// 付ける GameObject：SimControl（シーンの「------ RESEARCH ------」の下）。
     /// データ収集のエピソード管理。
     ///
     /// 受信 /sim/episode_cmd （std_msgs/String, JSON）

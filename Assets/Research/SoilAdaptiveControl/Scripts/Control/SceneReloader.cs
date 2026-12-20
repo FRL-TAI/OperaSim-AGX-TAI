@@ -9,6 +9,7 @@ using UnityEditor.SceneManagement;
 namespace PWRISimulator.ROS
 {
     /// <summary>
+    /// 付ける GameObject：SimControl（シーンの「------ RESEARCH ------」の下）。
     /// Play 中に今のシーンを読み込み直して、機体・地形・AGX の状態をすべて初期状態に戻す。
     ///
     /// 使い方：

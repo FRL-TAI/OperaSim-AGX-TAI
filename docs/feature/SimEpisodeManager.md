@@ -3,9 +3,9 @@
 ## 1. 該当ファイル
 | 項目 | 内容 |
 | --- | --- |
-| ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/ROS/SimEpisodeManager.cs` |
-| 依存するファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Terrain/SoilSimUtils.cs`、`Assets/Research/SoilAdaptiveControl/Scripts/Scene/SceneReloader.cs` |
-| 取り付け先 | シーンの `DataCollection` オブジェクト |
+| ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Control/SimEpisodeManager.cs` |
+| 依存するファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Common/SoilSimUtils.cs`、`Assets/Research/SoilAdaptiveControl/Scripts/Control/SceneReloader.cs` |
+| 取り付け先 | シーンの `SimControl` オブジェクト |
 | 受信するトピック | `/sim/episode_cmd`（`std_msgs/String`、JSON） |
 | 配信するトピック | `/sim/episode_status`（`std_msgs/String`、JSON、5 Hz と指令の処理直後） |
 
@@ -131,7 +131,7 @@
 
 ## 4. 使い方
 ### 設定
-`DataCollection` オブジェクトに追加し、Inspector で次を設定する。
+`SimControl` オブジェクトに追加し、Inspector で次を設定する。
 
 | 欄 | 設定 | 既定値 |
 | --- | --- | --- |

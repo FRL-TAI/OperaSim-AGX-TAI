@@ -3,9 +3,9 @@
 ## 1. 該当ファイル
 | 項目 | 内容 |
 | --- | --- |
-| ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/UI/EpisodeStatusOverlay.cs` |
-| 依存するファイル | `Assets/Research/SoilAdaptiveControl/Scripts/ROS/SimEpisodeManager.cs` |
-| 取り付け先 | シーンの `DataCollection` オブジェクト |
+| ファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Overlay/EpisodeStatusOverlay.cs` |
+| 依存するファイル | `Assets/Research/SoilAdaptiveControl/Scripts/Control/SimEpisodeManager.cs` |
+| 取り付け先 | シーンの `Overlay` オブジェクト |
 
 
 ## 2. 目的
@@ -35,11 +35,11 @@
 ## 4. 使い方
 
 ### 設定
-`DataCollection` オブジェクトに追加し、Inspector で次を設定する。
+`Overlay` オブジェクトに追加し、Inspector で次を設定する。
 
 | 欄 | 設定 | 既定値 |
 | --- | --- | --- |
-| Manager | `DataCollection` 自身（同じオブジェクトの `SimEpisodeManager`） | — |
+| Manager | `SimControl` の `SimEpisodeManager` | — |
 | Font Size | 文字の大きさ | 16 |
 | Size | 枠の幅と高さ [ピクセル] | 380 × 240 |
 | Margin | 画面の端からの余白 [ピクセル] | 12 |
